@@ -212,6 +212,62 @@ enum ArenaText {
     static func todayGoal(_ steps: String, of target: String) -> String {
         return Copy.format("arena_today_goal", "Today on this phone: %1$@ of %2$@ steps. They only count once you post your report.", steps, target)
     }
+    // Routine (check-in) challenges, e.g. the 14-Day Mobility Challenge.
+    static var routineChip: String { return Copy.text("arena_routine_chip", "Routine") }
+    static var every2Weeks: String { return Copy.text("arena_every_2_weeks", "Every 2 weeks") }
+    static var todaysRoutine: String { return Copy.text("arena_todays_routine", "Today's routine") }
+    static func routineMinutes(_ n: Int) -> String { return Copy.format("arena_routine_minutes", "≈ %1$ld min", n) }
+    static var routineStart: String { return Copy.text("arena_routine_start", "Start guided routine") }
+    static func moveOf(_ i: Int, _ total: Int) -> String { return Copy.format("arena_routine_move_of", "Move %1$ld of %2$ld", i, total) }
+    static func minLeft(_ n: Int) -> String { return Copy.format("arena_routine_min_left", "≈ %1$ld min left", n) }
+    static var routineBack: String { return Copy.text("arena_routine_back", "Back") }
+    static var routineNext: String { return Copy.text("arena_routine_next", "Next move") }
+    static var routineFinishCheckin: String { return Copy.text("arena_routine_finish_checkin", "Finish & mark today done") }
+    static var routineFinish: String { return Copy.text("arena_routine_finish", "Finish") }
+    static var routineClose: String { return Copy.text("arena_routine_close", "Close the routine") }
+    static func routinePrize(badge: String, threshold: Int, days: Int) -> String {
+        return Copy.format("arena_routine_prize", "%1$@ badge for everyone who completes %2$ld of %3$ld days.", badge, threshold, days)
+    }
+    static var routinePrizeWhy: String {
+        return Copy.text("arena_routine_prize_why", "Routine challenges are honor-system check-ins, so they award badges, not AFIT.")
+    }
+    static var routineFairPlay: String { return Copy.text("arena_routine_fair_play", "Free to enter. Rewards are badges, never pay-to-win.") }
+    static var metricDays: String { return Copy.text("arena_metric_days", "Days completed") }
+    static var yourProgress: String { return Copy.text("arena_your_progress", "Your progress") }
+    static func progressDay(_ day: Int, of total: Int) -> String { return Copy.format("arena_progress_day", "Day %1$ld of %2$ld", day, total) }
+    static var daysDone: String { return Copy.text("arena_days_done", "days done") }
+    static var dayStreak: String { return Copy.text("arena_day_streak", "day streak") }
+    static var daysLeft: String { return Copy.text("arena_days_left", "days left") }
+    static var daysToGo: String { return Copy.text("arena_days_to_go", "days to go") }
+    static var markTodayDone: String { return Copy.text("arena_mark_today_done", "Mark today done") }
+    static var recording: String { return Copy.text("arena_recording", "Recording on Hive…") }
+    static var doneToday: String { return Copy.text("arena_done_today", "Done for today") }
+    static func statusNotChecked(_ reset: String) -> String {
+        return Copy.format("arena_status_not_checked", "Not checked in today · resets %1$@", reset)
+    }
+    static func statusChecked(_ reset: String) -> String {
+        return Copy.format("arena_status_checked", "Checked in today · next check-in %1$@ (your time)", reset)
+    }
+    static var checkinFailed: String { return Copy.text("arena_checkin_failed", "We couldn't record today's check-in. Nothing was counted.") }
+    static var tryAgain: String { return Copy.text("arena_try_again", "Try again") }
+    static func checkinRecorded(day: Int) -> String { return Copy.format("arena_checkin_recorded", "Day %1$ld recorded on Hive", day) }
+    static var notStarted: String { return Copy.text("arena_not_started", "Check-ins open when the challenge starts.") }
+    static var rankedByDays: String { return Copy.text("arena_ranked_by_days", "by days completed") }
+    static func youSuffix(_ name: String) -> String { return Copy.format("arena_you_suffix", "%1$@ (you)", name) }
+    static func streakLine(_ n: Int) -> String { return Copy.format("arena_streak_line", "🔥 %1$ld day streak", n) }
+    static func dayCell(_ n: Int, _ state: ArenaLogic.DayState) -> String {
+        switch state {
+        case .done: return Copy.format("arena_day_cd_done", "Day %1$ld, done", n)
+        case .missed: return Copy.format("arena_day_cd_missed", "Day %1$ld, missed", n)
+        case .today: return Copy.format("arena_day_cd_today", "Day %1$ld, today, not done yet", n)
+        case .future: return Copy.format("arena_day_cd_future", "Day %1$ld, upcoming", n)
+        }
+    }
+    static var recordingBannerTitle: String { return Copy.text("arena_recording_banner_title", "Recording your check-in on Hive…") }
+    static var recordingBannerBody: String {
+        return Copy.text("arena_recording_banner_body", "Signed with your posting key · usually a few seconds")
+    }
+
     static func badgeRow(_ badge: String, _ challenge: String, community: Bool) -> String {
         if challenge.isEmpty { return community ? badge + " · " + ArenaText.community : badge }
         return community ? Copy.format("arena_badge_row_community", "%1$@ · %2$@ · Community", badge, challenge)
@@ -225,10 +281,25 @@ extension ArenaChallenge {
 
     private var kind: ArenaLogic.Kind { return ArenaLogic.kind(of: type) }
 
-    var recurrenceText: String { return recurrence.isEmpty ? ArenaText.recurrence(kind) : recurrence }
+    var recurrenceText: String {
+        // The routine challenge recurs every 14 days; the doc calls that "Seasonal".
+        if isRoutine && recurrence == "Seasonal" { return ArenaText.every2Weeks }
+        return recurrence.isEmpty ? ArenaText.recurrence(kind) : recurrence
+    }
     var taglineText: String { return tagline.isEmpty ? ArenaText.tagline(kind) : tagline }
     var howItWorksText: String { return howItWorks.isEmpty ? ArenaText.howItWorks(kind) : howItWorks }
-    var prizeText: String { return prizeSummary.isEmpty ? ArenaText.prize(kind) : prizeSummary }
+    var prizeText: String {
+        if isRoutine { return routinePrizeText }
+        return prizeSummary.isEmpty ? ArenaText.prize(kind) : prizeSummary
+    }
+
+    /// "Mobility 14 badge for everyone who completes 10 of 14 days." plus why it isn't AFIT.
+    var routinePrizeText: String {
+        let badge = offeredBadges.first.map { ArenaLogic.badgeLabel($0) } ?? ArenaText.routineChip
+        let days = ArenaLogic.dayCells(start: start, end: end, done: [], now: Date()).count
+        return ArenaText.routinePrize(badge: badge, threshold: Int(threshold), days: days)
+            + "\n" + ArenaText.routinePrizeWhy + "\n" + ArenaText.routineFairPlay
+    }
     var artURL: URL? { return ArenaLogic.artURL(art: art, type: type) }
 
     /// "Community" on a challenge a user created, so its free-text title and prizes can't pass
@@ -279,6 +350,7 @@ extension ArenaChallenge {
         case "activity_count": return ArenaText.metricActivity
         case "steps": return ArenaText.metricSteps
         case "distance": return ArenaText.metricDistance
+        case ArenaLogic.metricRoutine: return ArenaText.metricDays
         case "goal_hit":
             // The target moves between instances, so it always comes from the challenge.
             return threshold > 0 ? ArenaText.metricGoal(target: ArenaFormat.number(threshold)) : ArenaText.metricGoal

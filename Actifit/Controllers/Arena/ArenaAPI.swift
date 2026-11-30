@@ -72,9 +72,37 @@ enum ArenaAPI {
         }
     }
 
+    /// The viewer's check-in status on a routine challenge, read uncached. nil when the request
+    /// failed or the answer is not a status.
+    static func checkinStatus(id: String, user: String, completion: @escaping (ArenaCheckinStatus?) -> Void) {
+        guard !user.isEmpty else { return DispatchQueue.main.async { completion(nil) } }
+        read(baseURL + "arena/challenges/" + enc(id) + "/checkins/" + enc(user)) { data, _ in
+            guard let data = data,
+                  let doc = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else {
+                return completion(nil)
+            }
+            completion(ArenaCheckinStatus(json: doc))
+        }
+    }
+
     /// The signed operation's json, written the same way every time.
     static func opJson(_ op: ArenaLogic.Op, challengeId: String) -> String {
-        return "{\"op\":" + HiveJSON.string(op.rawValue) + ",\"v\":1,\"challenge_id\":" + HiveJSON.string(challengeId) + "}"
+        return ArenaLogic.opJson(op.rawValue, challengeId: challengeId)
+    }
+
+    /// Signs today's routine check-in and broadcasts it. Like join/leave the backend indexes it a
+    /// few seconds later, so the caller polls checkinStatus for confirmation. Not kept in
+    /// ArenaPendingStore (one pending op per user and challenge; a check-in would overwrite a
+    /// pending join). A repeat on the same UTC day is a no-op on the backend, so a retry is safe.
+    static func checkin(user: String, challengeId: String,
+                        completion: @escaping (_ ok: Bool, _ ambiguous: Bool, _ message: String?) -> Void) {
+        guard !user.isEmpty, !challengeId.isEmpty else {
+            return DispatchQueue.main.async { completion(false, false, nil) }
+        }
+        let operation = HiveOp.postingJson(account: user, id: "actifit_arena", json: ArenaLogic.opJson(ArenaLogic.opCheckin, challengeId: challengeId))
+        HiveBroadcaster.broadcast([operation], role: .posting) { r in
+            completion(r.ok, r.ambiguous, r.error)
+        }
     }
 
     /// Signs a join or leave on the device and broadcasts it. ok means it is on chain, not that
@@ -108,6 +136,37 @@ enum ArenaAPI {
 
     /// Strict query/path encoding: rolled-over ids contain "@", which must not pass through raw.
     private static func enc(_ s: String) -> String { return HiveURL.component(s) }
+}
+
+/// Remembers a check-in being recorded (signed, not yet seen by the backend), per user and
+/// challenge, so leaving and reopening the screen, or the app being closed, keeps showing
+/// "Recording" instead of offering a second check-in. Dropped once confirmed, failed, or past
+/// the poll limit.
+enum ArenaCheckinStore {
+
+    private static let defaultsKey = "arenaCheckinRecording"
+
+    private static func key(_ user: String, _ challengeId: String) -> String {
+        return user + "|" + challengeId
+    }
+
+    private static var all: [String: TimeInterval] {
+        get { return UserDefaults.standard.dictionary(forKey: defaultsKey) as? [String: TimeInterval] ?? [:] }
+        set { UserDefaults.standard.set(newValue, forKey: defaultsKey) }
+    }
+
+    /// When the recording check-in was started (taken before signing), if one is in flight.
+    static func recordingSince(user: String, challengeId: String) -> Date? {
+        return all[key(user, challengeId)].map { Date(timeIntervalSince1970: $0) }
+    }
+
+    static func put(user: String, challengeId: String, startedAt: Date) {
+        all[key(user, challengeId)] = startedAt.timeIntervalSince1970
+    }
+
+    static func clear(user: String, challengeId: String) {
+        all[key(user, challengeId)] = nil
+    }
 }
 
 /// Remembers a join/leave the user just broadcast, per user and challenge. The backend only

@@ -16,8 +16,28 @@ struct ArenaParticipant {
     var resultRank: Int?
     var rewardAfit: Double = 0
     var earnedBadges: [String] = []
+    /// score.verified: the materialized score (days completed on a routine challenge).
+    var scoreVerified: Double = 0
+    /// Routine challenges only: UTC days with a check-in; nil when the API sent none.
+    var completedDays: [String]?
 
     var isActive: Bool { return state != "left" }
+}
+
+/// The viewer's live check-in status on a routine challenge, from
+/// `arena/challenges/:id/checkins/:user`.
+struct ArenaCheckinStatus {
+    var participant = false
+    var checkedInToday = false
+    var completedDays: [String] = []
+
+    /// nil for an error body or anything that isn't a status.
+    init?(json o: [String: Any]) {
+        guard o["error"] == nil, o["challenge_id"] != nil || o["completed_days"] != nil else { return nil }
+        participant = (o["participant"] as? Bool) ?? false
+        checkedInToday = (o["checked_in_today"] as? Bool) ?? false
+        completedDays = strings(o["completed_days"])
+    }
 }
 
 struct ArenaStandingRow {
@@ -102,6 +122,10 @@ struct ArenaChallenge {
             var p = ArenaParticipant()
             p.entity = str(po["entity"])
             p.state = str(po["state"])
+            if let score = po["score"] as? [String: Any] {
+                p.scoreVerified = num(score["verified"])
+                if score["completed_days"] is [Any] { p.completedDays = strings(score["completed_days"]) }
+            }
             if let result = po["result"] as? [String: Any] {
                 if let rank = result["rank"] as? NSNumber { p.resultRank = rank.intValue }
                 if let reward = result["reward"] as? [String: Any] {
@@ -115,6 +139,8 @@ struct ArenaChallenge {
         c.participantCount = c.participants.filter { $0.isActive }.count
         return c
     }
+
+    var isRoutine: Bool { return ArenaLogic.isRoutine(metric) }
 
     func participant(_ entity: String) -> ArenaParticipant? {
         return participants.first { $0.entity == entity }
