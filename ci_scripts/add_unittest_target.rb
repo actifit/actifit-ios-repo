@@ -12,7 +12,8 @@ require "xcodeproj"
 PROJECT_PATH = "Actifit.xcodeproj"
 TARGET_NAME  = "ActifitTests"
 TEST_FILES   = ["ActifitTests/ArenaLogicTests.swift", "ActifitTests/FriendsLogicTests.swift", "ActifitTests/HiveTxTests.swift",
-                "ActifitTests/GadgetRulesTests.swift", "ActifitTests/WorkoutLogicTests.swift", "ActifitTests/ArenaRoutineTests.swift"]
+                "ActifitTests/GadgetRulesTests.swift", "ActifitTests/WorkoutLogicTests.swift", "ActifitTests/ArenaRoutineTests.swift",
+                "ActifitTests/BadgeWaveTests.swift"]
 APP_SOURCES  = [
   "Actifit/Controllers/Arena/ArenaLogic.swift",
   "Actifit/Controllers/Arena/ArenaRoutine.swift",
@@ -21,7 +22,8 @@ APP_SOURCES  = [
   "Actifit/Controllers/Friends/FriendsLogic.swift",
   "Actifit/Hive/HiveTx.swift",
   "Actifit/Hive/GadgetRules.swift",
-  "Actifit/Controllers/Workout/WorkoutLogic.swift"
+  "Actifit/Controllers/Workout/WorkoutLogic.swift",
+  "Actifit/Controllers/Badges/BadgeWave.swift"
 ]
 
 project = Xcodeproj::Project.open(PROJECT_PATH)

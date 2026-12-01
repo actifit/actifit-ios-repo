@@ -49,6 +49,7 @@ final class ProfileViewController: UIViewController {
     private let badgesHeader = UILabel()
     private let badgesStack = UIStackView()
     private let badgesCard = UIView()
+    private let badgeProgressButton = UIButton(type: .system)
     private let friendButton = UIButton(type: .system)
     private let mutualHeader = UILabel()
     private let mutualStack = UIStackView()
@@ -80,6 +81,7 @@ final class ProfileViewController: UIViewController {
         loadRecentActivity()
         loadAvatar()
         loadArenaBadges()
+        loadBadgeCount()
         if showsFriendship {
             refreshFriendState()
             loadMutualFriends()
@@ -229,6 +231,19 @@ final class ProfileViewController: UIViewController {
             badgesStack.bottomAnchor.constraint(equalTo: badgesCard.bottomAnchor)
         ])
 
+        // Evolving badges (wave 1): opens Badge progress; the count of claimable ones is added
+        // on the user's own profile once progress has loaded.
+        badgeProgressButton.contentHorizontalAlignment = .leading
+        badgeProgressButton.titleLabel?.font = .systemFont(ofSize: 16, weight: .bold)
+        badgeProgressButton.setTitleColor(onSurface, for: .normal)
+        badgeProgressButton.backgroundColor = .white
+        badgeProgressButton.layer.cornerRadius = 16
+        badgeProgressButton.contentEdgeInsets = UIEdgeInsets(top: 0, left: 16, bottom: 0, right: 16)
+        badgeProgressButton.heightAnchor.constraint(equalToConstant: 54).isActive = true
+        badgeProgressButton.accessibilityIdentifier = "profileBadgeProgress"
+        badgeProgressButton.addTarget(self, action: #selector(openBadgeProgress), for: .touchUpInside)
+        setBadgeProgressTitle(claimable: 0)
+
         // Friend button and mutual friends (someone else's profile only).
         friendButton.titleLabel?.font = .systemFont(ofSize: 16, weight: .bold)
         friendButton.setTitleColor(.white, for: .normal)
@@ -258,7 +273,7 @@ final class ProfileViewController: UIViewController {
 
         [heroContainer, metricsLegend, tierLabel, usernameLabel, subtitleLabel, companionHint,
          spacer(8), tilesRow, share, friendButton, mutualHeader, mutualScroll, spacer(8),
-         badgesHeader, badgesCard, recentHeader, recentCard()].forEach { content.addArrangedSubview($0) }
+         badgeProgressButton, badgesHeader, badgesCard, recentHeader, recentCard()].forEach { content.addArrangedSubview($0) }
         content.setCustomSpacing(4, after: tierLabel)
         content.setCustomSpacing(2, after: usernameLabel)
     }
@@ -413,6 +428,28 @@ final class ProfileViewController: UIViewController {
                 if !self.isSelf { self.applyHero() }
             }
         }, failure: { _ in })
+    }
+
+    private func setBadgeProgressTitle(claimable: Int) {
+        let base = "🏅  " + BadgeText.entry
+        badgeProgressButton.setTitle(claimable > 0 ? base + "  ·  " + BadgeText.toClaim(claimable) + "  ›" : base + "  ›",
+                                     for: .normal)
+        badgeProgressButton.setTitleColor(claimable > 0 ? brandRed : onSurface, for: .normal)
+    }
+
+    /// The claimable count on the user's own profile (others can view, not claim).
+    private func loadBadgeCount() {
+        guard isSelf, username == viewer else { return }
+        BadgesAPI.progress(user: username) { [weak self] p in
+            guard let self = self, let p = p else { return }
+            self.setBadgeProgressTitle(claimable: BadgeLogic.claimableCount(p))
+        }
+    }
+
+    @objc private func openBadgeProgress() {
+        let vc = BadgesViewController(user: username)
+        vc.onClaimed = { [weak self] in self?.loadBadgeCount() }
+        present(vc, animated: true)
     }
 
     /// Badges earned in Arena challenges. A badge name is free text chosen by a challenge
