@@ -79,6 +79,8 @@ struct LimitedBadge {
     let desc: String
     let unit: String
     let target: Double
+    /// Hidden before this moment.
+    let from: Date?
     /// Reports count until this moment.
     let until: Date?
     /// The badge can be claimed until this moment.
@@ -93,6 +95,7 @@ struct LimitedBadge {
         self.desc = json["desc"] as? String ?? ""
         self.unit = json["unit"] as? String ?? ""
         self.target = (json["target"] as? NSNumber)?.doubleValue ?? 0
+        self.from = ArenaLogic.parseDate(json["from"] as? String)
         self.until = ArenaLogic.parseDate(json["until"] as? String)
         self.claimUntil = ArenaLogic.parseDate(json["claim_until"] as? String)
         self.art = json["art"] as? String ?? ""
@@ -211,6 +214,8 @@ enum BadgeLogic {
     }
 
     enum LimitedPhase: Equatable {
+        /// Not started yet: not shown.
+        case upcoming
         /// Reports still count (until `until`).
         case earning
         /// Reports no longer count; a reached target can still be claimed (until `claimUntil`).
@@ -219,6 +224,7 @@ enum BadgeLogic {
     }
 
     static func phase(_ badge: LimitedBadge, now: Date) -> LimitedPhase {
+        if let from = badge.from, now < from { return .upcoming }
         if let until = badge.until, now <= until { return .earning }
         if let end = badge.claimUntil, now <= end { return .claimWindow }
         return badge.until == nil && badge.claimUntil == nil ? .earning : .closed
@@ -227,9 +233,11 @@ enum BadgeLogic {
     /// Android shows the limited card while it is open or claimable; a claimed one stays (as
     /// "Claimed") until its claim window ends.
     static func showsLimited(_ badge: LimitedBadge, _ p: LimitedProgress?, now: Date) -> Bool {
-        guard let p = p else { return phase(badge, now: now) == .earning }
+        let phase = self.phase(badge, now: now)
+        if phase == .upcoming { return false }
+        guard let p = p else { return phase == .earning }
         if p.open || p.claimable { return true }
-        return p.claimed && phase(badge, now: now) != .closed
+        return p.claimed && phase != .closed
     }
 
     /// How many badges the user could claim right now (for the Profile entry).
@@ -288,12 +296,20 @@ enum BadgeText {
     static var claim: String { return Copy.text("badges_claim", "Claim") }
     static var claimed: String { return Copy.text("badges_claimed", "Claimed") }
     static var allTiers: String { return Copy.text("badges_all_tiers", "All tiers earned") }
-    static var claimOk: String { return Copy.text("badges_claim_ok", "Badge claimed!") }
-    static var errRequirements: String { return Copy.text("badges_err_requirements", "Not there yet") }
-    static var errPreviousLevel: String { return Copy.text("badges_err_previous_level", "Claim the earlier tier first") }
-    static var errClosed: String { return Copy.text("badges_err_closed", "This limited badge has closed") }
+    static var errRequirements: String { return Copy.text("badges_err_requirements", "Not there yet: keep going!") }
+    static var errPreviousLevel: String { return Copy.text("badges_err_previous_level", "Claim the earlier tier first.") }
+    static var errClosed: String { return Copy.text("badges_err_closed", "This limited badge has closed.") }
     static var errGeneric: String { return Copy.text("badges_err_generic", "Couldn't claim the badge. Please try again.") }
-    static var loadError: String { return Copy.text("badges_load_error", "Couldn't load badges. Pull down to try again.") }
+    static var loadError: String { return Copy.text("badges_load_error", "Couldn't load badges. Tap to try again.") }
+    static var readyToClaim: String { return Copy.text("badge_state_claimable", "ready to claim") }
+
+    static func claimOk(_ name: String) -> String {
+        return Copy.format("badges_claim_ok", "Badge claimed: %1$@", name)
+    }
+
+    /// The catalog's unit and description, translated when the app knows the badge id.
+    static func unit(_ id: String, _ catalog: String) -> String { return Copy.text("badges_unit_" + id, catalog) }
+    static func desc(_ id: String, _ catalog: String) -> String { return Copy.text("badges_desc_" + id, catalog) }
     static var loginAgain: String { return Copy.text("badges_login_again", "Your session has expired. Please log in again.") }
     static var limitedTag: String { return Copy.text("badges_limited", "Limited edition") }
     static var cosmetic: String { return Copy.text("badges_cosmetic_note", "Badges are for bragging rights: they never pay AFIT.") }

@@ -96,6 +96,7 @@ final class BadgeWaveTests: XCTestCase {
     }
 
     func testLimitedPhases() {
+        XCTAssertEqual(BadgeLogic.phase(rush, now: date("2026-11-20T12:00:00Z")), .upcoming)
         XCTAssertEqual(BadgeLogic.phase(rush, now: date("2026-12-01T12:00:00Z")), .earning)
         XCTAssertEqual(BadgeLogic.phase(rush, now: date("2026-12-31T23:59:59Z")), .earning)
         XCTAssertEqual(BadgeLogic.phase(rush, now: date("2027-01-03T00:00:00Z")), .claimWindow)
@@ -111,6 +112,9 @@ final class BadgeWaveTests: XCTestCase {
         XCTAssertFalse(BadgeLogic.showsLimited(rush, shut.limited["endorphin_rush"], now: jan))
         XCTAssertTrue(BadgeLogic.showsLimited(rush, held.limited["endorphin_rush"], now: jan))
         XCTAssertFalse(BadgeLogic.showsLimited(rush, held.limited["endorphin_rush"], now: date("2027-02-01T00:00:00Z")))
+        // Before its window opens it stays hidden, whatever the progress says.
+        XCTAssertFalse(BadgeLogic.showsLimited(rush, open.limited["endorphin_rush"], now: date("2026-11-20T00:00:00Z")))
+        XCTAssertFalse(BadgeLogic.showsLimited(rush, nil, now: date("2026-11-20T00:00:00Z")))
     }
 
     func testClaimableCount() {
@@ -143,6 +147,11 @@ final class BadgeWaveTests: XCTestCase {
         XCTAssertEqual(BadgeLogic.number(97094.9, locale: Locale(identifier: "en_US")), "97,094")
     }
 
+    func testUnitAndDescFallBackToTheCatalog() {
+        XCTAssertEqual(BadgeText.unit("no_such_badge", "widgets"), "widgets")
+        XCTAssertEqual(BadgeText.desc("no_such_badge", "Do things."), "Do things.")
+    }
+
     func testWindowDatesReadInUTC() {
         // 23:59:59Z is already Jan 1 east of UTC; the label must still say Dec 31.
         XCTAssertTrue(BadgeText.shortDate(rush.until!).contains("31"))
@@ -150,7 +159,7 @@ final class BadgeWaveTests: XCTestCase {
 
     /// Badges are cosmetic: no copy may promise AFIT or read like a payout.
     func testNoRewardLanguage() {
-        let copy = [BadgeText.title, BadgeText.claim, BadgeText.claimOk, BadgeText.allTiers, BadgeText.limitedTag,
+        let copy = [BadgeText.title, BadgeText.claim, BadgeText.claimOk("Explorer"), BadgeText.allTiers, BadgeText.limitedTag,
                     BadgeText.errRequirements, BadgeText.errGeneric].joined(separator: " ").lowercased()
         for word in ["afit", "reward", "win", "prize", "earn afit"] {
             XCTAssertFalse(copy.contains(word), word)

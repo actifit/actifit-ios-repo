@@ -4,7 +4,11 @@
 The iOS copy (ArenaText, FriendsText) looks strings up under Android's keys, falling back to its
 own English, so the two apps share one set of translations. Re-run after Android's strings change:
 
-    python ci_scripts/import_android_strings.py ../actifit/android/app/src/main/res
+    python ci_scripts/import_android_strings.py ../actifit/android/app/src/main/res [more/res ...]
+
+Several res folders are merged in order, later ones winning, so strings Android has since
+dropped or renamed (the Workout dialog parts; arena_days_* became plurals) can still come
+from an older checkout while new ones come from the newest.
 
 Each iOS Localizable.strings gets one generated block between BEGIN/END markers, replaced on
 every run. Android placeholders are converted (%1$s -> %1$@, %1$d -> %1$ld) and plurals become
@@ -17,7 +21,7 @@ from pathlib import Path
 
 # iOS .lproj -> Android values-<qualifier>
 LOCALES = {"ar": "ar", "de": "de", "hi": "hi", "it": "it", "ko": "ko", "nl": "nl", "pt-PT": "pt", "yo": "yo"}
-PREFIXES = ("arena_", "friends_", "profile_friend_", "signing_", "gadget_", "rewards_", "dhf_")
+PREFIXES = ("arena_", "friends_", "profile_friend_", "signing_", "gadget_", "rewards_", "dhf_", "badges_", "badge_state_")
 EXTRA_KEYS = {"footer_arena", "close_button", "error_performing_operation"}
 # The Workout Wizard (WorkoutText.swift): every key it looks up.
 WORKOUT_KEYS_FILE = Path(__file__).resolve().parent.parent / "Actifit" / "Controllers" / "Workout" / "WorkoutText.swift"
@@ -70,12 +74,16 @@ def placeholders(s):
     return sorted((m.group(1) or "") + m.group(2) for m in re.finditer(r"%(\d+\$)?([sd])", s.replace("%%", "")))
 
 
-def main(res):
-    res = Path(res)
-    english = load(res / "values" / "strings.xml")
-    english.update(load(res / "values" / "workout_strings.xml"))   # some workout English lives here
+def main(*dirs):
+    dirs = [Path(d) for d in dirs]
+    english = {}
+    for res in dirs:
+        english.update(load(res / "values" / "strings.xml"))
+        english.update(load(res / "values" / "workout_strings.xml"))   # some workout English lives here
     for ios, android in LOCALES.items():
-        entries = load(res / ("values-" + android) / "strings.xml")
+        entries = {}
+        for res in dirs:
+            entries.update(load(res / ("values-" + android) / "strings.xml"))
         # A translation whose placeholders differ from the English (say %s where a number is
         # passed) would garble or crash String(format:), so it is left out and English shows.
         for key in sorted(entries):
@@ -94,6 +102,6 @@ def main(res):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
+    if len(sys.argv) < 2:
         sys.exit(__doc__)
-    main(sys.argv[1])
+    main(*sys.argv[1:])

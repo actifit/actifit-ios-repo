@@ -127,7 +127,9 @@ final class BadgesViewController: UIViewController {
 
     // MARK: - Data
 
-    private func load() {
+    /// Fetches the catalog and progress. A failed refresh keeps the cards that are on screen;
+    /// `reportFailure` then says so. `then` runs after rendering, with whether both loaded.
+    private func load(reportFailure: Bool = false, then: ((Bool) -> Void)? = nil) {
         generation += 1
         let run = generation
         var cat: BadgeCatalog?
@@ -141,14 +143,38 @@ final class BadgesViewController: UIViewController {
             guard let self = self, run == self.generation else { return }
             self.spinner.stopAnimating()
             self.refresh.endRefreshing()
+            let hadCards = self.catalog != nil && self.progress != nil
             if let cat = cat { self.catalog = cat }
             if let prog = prog { self.progress = prog }
-            // Keep what was shown before when a refresh fails; say so only if there is nothing.
             self.render(failed: self.catalog == nil || self.progress == nil)
+            let ok = cat != nil && prog != nil
+            if !ok && hadCards && reportFailure { self.showAlertWith(title: nil, message: BadgeText.loadError) }
+            then?(ok)
         }
     }
 
-    @objc private func pulled() { load() }
+    @objc private func pulled() { load(reportFailure: true) }
+
+    @objc private func messageTapped() {
+        guard catalog == nil || progress == nil else { return }
+        message.isHidden = true
+        spinner.startAnimating()
+        load()
+    }
+
+    /// Whether the last progress read shows `badge` as held.
+    private func holds(_ badge: String) -> Bool {
+        guard let catalog = catalog, let progress = progress else { return false }
+        for f in catalog.families {
+            if let t = f.tiers.first(where: { $0.badge == badge }) {
+                return (progress.families[f.id]?.claimedLevel ?? 0) >= t.level
+            }
+        }
+        if let l = catalog.limited.first(where: { $0.badge == badge }) {
+            return progress.limited[l.id]?.claimed ?? false
+        }
+        return false
+    }
 
     // MARK: - Rendering
 
@@ -179,15 +205,16 @@ final class BadgesViewController: UIViewController {
         art.set(art: shown.art, tier: shown.tier, lit: c.artLit)
         art.accessibilityIdentifier = "badgeArt_" + family.id
 
+        let unit = BadgeText.unit(family.id, family.unit)
         var rows: [UIView] = [label(family.name, size: 17, weight: .bold, colour: onSurface),
-                              label(family.desc, size: 13, colour: textSecondary)]
+                              label(BadgeText.desc(family.id, family.desc), size: 13, colour: textSecondary)]
         if c.maxed {
             rows.append(label("✓ " + BadgeText.allTiers, size: 14, weight: .semibold, colour: brandRed))
         } else {
             rows.append(bar(c.fraction))
-            rows.append(label(BadgeText.value(p?.value ?? 0, c.target, family.unit), size: 13, colour: onSurface))
+            rows.append(label(BadgeText.value(p?.value ?? 0, c.target, unit), size: 13, colour: onSurface))
         }
-        rows.append(tierRow(family, claimedLevel: c.claimedLevel))
+        rows.append(tierRow(family, claimedLevel: c.claimedLevel, claimableLevel: c.claimable ? c.shownLevel : nil))
         let text = UIStackView(arrangedSubviews: rows)
         text.axis = .vertical
         text.spacing = 6
@@ -200,7 +227,7 @@ final class BadgesViewController: UIViewController {
 
         var stack: [UIView] = [top]
         if c.claimable && canClaim {
-            stack.append(claimButton(badge: shown.badge, id: family.id))
+            stack.append(claimButton(badge: shown.badge, id: family.id, name: family.name))
         }
         return card(stack, id: "badgeFamily_" + family.id)
     }
@@ -214,20 +241,21 @@ final class BadgesViewController: UIViewController {
         art.heightAnchor.constraint(equalToConstant: 72).isActive = true
 
         let tag = label("✦ " + BadgeText.limitedTag.uppercased(), size: 11, weight: .bold, colour: brandRed)
+        let unit = BadgeText.unit(badge.id, badge.unit)
         var rows: [UIView] = [tag, label(badge.name, size: 18, weight: .bold, colour: onSurface),
-                              label(badge.desc, size: 13, colour: textSecondary)]
+                              label(BadgeText.desc(badge.id, badge.desc), size: 13, colour: textSecondary)]
         let target = p?.target ?? badge.target
         if claimed {
             rows.append(label("✓ " + BadgeText.claimed, size: 14, weight: .semibold, colour: brandRed))
         } else {
             rows.append(bar(BadgeLogic.fraction(p?.value ?? 0, target)))
-            rows.append(label(BadgeText.value(p?.value ?? 0, target, badge.unit), size: 13, colour: onSurface))
+            rows.append(label(BadgeText.value(p?.value ?? 0, target, unit), size: 13, colour: onSurface))
             switch BadgeLogic.phase(badge, now: now) {
             case .earning:
                 if let d = badge.until { rows.append(label(BadgeText.endsOn(d), size: 13, weight: .semibold, colour: onSurface)) }
             case .claimWindow:
                 if let d = badge.claimUntil { rows.append(label(BadgeText.claimBy(d), size: 13, weight: .semibold, colour: onSurface)) }
-            case .closed:
+            case .upcoming, .closed:
                 break
             }
         }
@@ -238,7 +266,7 @@ final class BadgesViewController: UIViewController {
         top.spacing = 14
         top.alignment = .top
         var stack: [UIView] = [top]
-        if claimable && canClaim { stack.append(claimButton(badge: badge.badge, id: badge.id)) }
+        if claimable && canClaim { stack.append(claimButton(badge: badge.badge, id: badge.id, name: badge.name)) }
         let v = card(stack, id: "badgeLimited_" + badge.id)
         v.layer.borderWidth = 1.5
         v.layer.borderColor = brandRed.withAlphaComponent(0.35).cgColor
@@ -246,7 +274,7 @@ final class BadgesViewController: UIViewController {
     }
 
     /// Every tier as a small medal: claimed ones in colour, the rest grey.
-    private func tierRow(_ family: BadgeFamily, claimedLevel: Int) -> UIView {
+    private func tierRow(_ family: BadgeFamily, claimedLevel: Int, claimableLevel: Int?) -> UIView {
         let row = UIStackView()
         row.spacing = 6
         for t in family.tiers {
@@ -255,7 +283,8 @@ final class BadgesViewController: UIViewController {
             dot.widthAnchor.constraint(equalToConstant: 22).isActive = true
             dot.heightAnchor.constraint(equalToConstant: 22).isActive = true
             dot.isAccessibilityElement = true
-            dot.accessibilityLabel = t.tier.rawValue.capitalized + (t.level <= claimedLevel ? ", " + BadgeText.claimed : "")
+            let state = t.level <= claimedLevel ? BadgeText.claimed : (t.level == claimableLevel ? BadgeText.readyToClaim : nil)
+            dot.accessibilityLabel = family.name + " " + t.tier.rawValue.capitalized + (state.map { ", " + $0 } ?? "")
             row.addArrangedSubview(dot)
         }
         row.addArrangedSubview(UIView())
@@ -273,7 +302,7 @@ final class BadgesViewController: UIViewController {
         return p
     }
 
-    private func claimButton(badge: String, id: String) -> UIButton {
+    private func claimButton(badge: String, id: String, name: String) -> UIButton {
         let b = UIButton(type: .system)
         let busy = BadgesAPI.isClaiming(badge)
         b.setTitle(busy ? "…" : BadgeText.claim, for: .normal)
@@ -284,31 +313,37 @@ final class BadgesViewController: UIViewController {
         b.layer.cornerRadius = 12
         b.heightAnchor.constraint(equalToConstant: 46).isActive = true
         b.accessibilityIdentifier = "badgeClaim_" + id
+        b.accessibilityLabel = BadgeText.claim + ", " + name
         b.addAction(UIAction { [weak self, weak b] _ in
             guard let self = self, let b = b else { return }
-            self.claim(badge: badge, button: b)
+            self.claim(badge: badge, name: name, button: b)
         }, for: .touchUpInside)
         return b
     }
 
-    private func claim(badge: String, button: UIButton) {
+    private func claim(badge: String, name: String, button: UIButton) {
         button.isEnabled = false
         button.setTitle("…", for: .normal)
         BadgesAPI.claim(user: user, badge: badge) { [weak self] reply in
-            guard let self = self else { return }
-            switch reply {
-            case .success:
-                self.onClaimed?()
-                self.showAlertWith(title: nil, message: BadgeText.claimOk)
-            case .refused(let reason):
-                self.showAlertWith(title: nil, message: BadgeLogic.refusalText(reason))
-            case .auth:
-                self.showAlertWith(title: nil, message: BadgeText.loginAgain)
-            case .unknown:
-                self.showAlertWith(title: nil, message: BadgeText.errGeneric)
+            // The server is the truth in every case: re-read progress, then say what happened.
+            self?.load { [weak self] _ in
+                guard let self = self else { return }
+                let held = self.holds(badge)
+                let message: String
+                switch reply {
+                case .success:
+                    message = BadgeText.claimOk(name)
+                case .refused(let reason):
+                    message = BadgeLogic.refusalText(reason)
+                case .auth:
+                    message = BadgeText.loginAgain
+                case .unknown:
+                    // The reply was lost, but the claim may have been stored.
+                    message = held ? BadgeText.claimOk(name) : BadgeText.errGeneric
+                }
+                if reply == .success || held { self.onClaimed?() }
+                self.showAlertWith(title: nil, message: message)
             }
-            // The server is the truth in every case (a lost reply may still have been stored).
-            self.load()
         }
     }
 
@@ -381,6 +416,9 @@ final class BadgesViewController: UIViewController {
         message.numberOfLines = 0
         message.isHidden = true
         message.accessibilityIdentifier = "badgesMessage"
+        message.isUserInteractionEnabled = true
+        message.accessibilityTraits = UIAccessibilityTraitButton
+        message.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(messageTapped)))
         for v in [spinner, message] as [UIView] {
             v.translatesAutoresizingMaskIntoConstraints = false
             view.addSubview(v)
