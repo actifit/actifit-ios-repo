@@ -77,6 +77,7 @@ final class ArenaChallengeViewController: UIViewController {
     private let howLabel = ArenaChallengeViewController.bodyLabel()
     private let prizeLabel = ArenaChallengeViewController.bodyLabel()
     private let badgesLabel = ArenaChallengeViewController.bodyLabel()
+    private let fairPlay = ArenaChallengeViewController.bodyLabel()
     private let updatedLabel = UILabel()
     private let standingsEmpty = ArenaChallengeViewController.bodyLabel()
     private let standingsStack = UIStackView()
@@ -213,8 +214,11 @@ final class ArenaChallengeViewController: UIViewController {
 
         howLabel.text = c.howItWorksText
         prizeLabel.text = c.prizeText
-        badgesLabel.isHidden = c.offeredBadges.isEmpty
+        // A routine's prize text already names the badge and its own fair-play line ("badges,
+        // not AFIT"); the general lines would contradict it.
+        badgesLabel.isHidden = c.offeredBadges.isEmpty || c.isRoutine
         badgesLabel.text = ArenaText.badgeAward + " " + c.offeredBadges.joined(separator: ", ")
+        fairPlay.isHidden = c.isRoutine
 
         // The reminder only helps while there is still something to score; step reports don't
         // score a routine challenge.
@@ -444,7 +448,6 @@ final class ArenaChallengeViewController: UIViewController {
         factsStack.axis = .vertical
         factsStack.spacing = 6
 
-        let fairPlay = ArenaChallengeViewController.bodyLabel()
         fairPlay.text = ArenaText.fairPlay
         fairPlay.font = .systemFont(ofSize: 12)
         fairPlay.textColor = .gray
@@ -1113,7 +1116,7 @@ extension ArenaChallengeViewController {
         row.tag = index
         row.isAccessibilityElement = true
         row.accessibilityLabel = (name.text ?? "") + ", " + (detail.text ?? "")
-        row.accessibilityTraits = .button
+        row.accessibilityTraits = UIAccessibilityTraitButton
         row.accessibilityIdentifier = "arenaMove\(index + 1)"
         row.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(moveTapped(_:))))
         return row
