@@ -17,8 +17,8 @@ import UIKit
 /// the loop is missing. Callers play only what is on screen.
 final class ArenaMoveLoopView: UIImageView {
 
-    /// The loops' own background (#FFF1F3), so the square GIF blends into its rounded box.
-    static let background = UIColor(red: 1, green: 241 / 255.0, blue: 243 / 255.0, alpha: 1)
+    /// The loops' card colour (#FDECEF), so the square GIF blends into its rounded box.
+    static let background = UIColor(red: 253 / 255.0, green: 236 / 255.0, blue: 239 / 255.0, alpha: 1)
 
     private var key = ""
     /// Bumped to stop the running animation: its frame callback checks it and stops itself.
