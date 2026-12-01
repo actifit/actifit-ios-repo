@@ -58,6 +58,8 @@ final class ArenaChallengeViewController: UIViewController {
     private let routineMinutesLabel = UILabel()
     private let routineMoves = UIStackView()
     private let routineSafety = ArenaPaddedLabel()
+    /// The move cards' animated loops; only the ones on screen play.
+    private var moveLoops: [ArenaMoveLoopView] = []
 
     private let brandRed = UIColor.primaryRedColor()
     private let scroll = UIScrollView()
@@ -98,6 +100,14 @@ final class ArenaChallengeViewController: UIViewController {
         super.viewDidLoad()
         view.backgroundColor = .white
         buildUI()
+        scroll.delegate = self
+        NotificationCenter.default.addObserver(self, selector: #selector(reduceMotionChanged),
+                                               name: .UIAccessibilityReduceMotionStatusDidChange, object: nil)
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        updateMoveLoops()
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -115,6 +125,7 @@ final class ArenaChallengeViewController: UIViewController {
         clock?.invalidate()
         clock = nil
         stopPolling()
+        moveLoops.forEach { $0.stop() }
     }
 
     private func tick() {
@@ -719,6 +730,8 @@ extension ArenaChallengeViewController {
         routineMinutesLabel.text = ArenaText.routineMinutes(routine.minutes)
         if routineMoves.arrangedSubviews.isEmpty {
             for (i, m) in routine.moves.enumerated() { routineMoves.addArrangedSubview(moveRow(m, index: i)) }
+            // Once laid out, start the loops that are on screen.
+            DispatchQueue.main.async { [weak self] in self?.updateMoveLoops() }
         }
         routineSafety.text = "⚠  " + routine.safety
 
@@ -994,6 +1007,20 @@ extension ArenaChallengeViewController {
         present(player, animated: true)
     }
 
+    /// Plays the move loops that are on screen and stops the rest, so scrolling stays smooth.
+    private func updateMoveLoops() {
+        let live = viewIfLoaded?.window != nil && !scroll.isHidden && !routineSection.isHidden
+        for loop in moveLoops {
+            let onScreen = live && loop.convert(loop.bounds, to: scroll).intersects(scroll.bounds)
+            if onScreen { loop.play() } else { loop.stop() }
+        }
+    }
+
+    @objc private func reduceMotionChanged() {
+        moveLoops.forEach { $0.stop() }
+        updateMoveLoops()
+    }
+
     @objc private func startRoutineTapped() { openPlayer(0) }
 
     @objc private func moveTapped(_ g: UITapGestureRecognizer) { openPlayer(g.view?.tag ?? 0) }
@@ -1081,9 +1108,12 @@ extension ArenaChallengeViewController {
     }
 
     private func moveRow(_ m: ArenaRoutine.Move, index: Int) -> UIView {
-        let art = UIImageView(image: UIImage(named: "arena_move_" + m.key))
+        let art = ArenaMoveLoopView()
+        art.show(key: m.key)
+        art.accessibilityIdentifier = "arenaMoveArt\(index + 1)"
+        moveLoops.append(art)
         art.contentMode = .scaleAspectFit
-        art.backgroundColor = UIColor(red: 1, green: 0.95, blue: 0.96, alpha: 1)
+        art.backgroundColor = ArenaMoveLoopView.background
         art.layer.cornerRadius = 10
         art.clipsToBounds = true
         art.widthAnchor.constraint(equalToConstant: 64).isActive = true
@@ -1252,6 +1282,12 @@ extension ArenaChallengeViewController {
         row.accessibilityIdentifier = entity
         row.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(rowTapped(_:))))
         return row
+    }
+}
+
+extension ArenaChallengeViewController: UIScrollViewDelegate {
+    func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        updateMoveLoops()
     }
 }
 

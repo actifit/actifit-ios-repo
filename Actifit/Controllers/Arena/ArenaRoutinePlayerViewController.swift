@@ -8,7 +8,53 @@
 //  is "Finish & mark today done" and hands off to the check-in through `onFinish(true)`.
 //
 
+import ImageIO
 import UIKit
+
+/// A move's animated loop (a 4 s GIF from the asset catalog, "arena_loop_<key>"), decoded frame
+/// by frame with ImageIO so only the current frame is held in memory. Shows the still picture
+/// ("arena_move_<key>", the loop's first frame) while stopped, while Reduce Motion is on, or if
+/// the loop is missing. Callers play only what is on screen.
+final class ArenaMoveLoopView: UIImageView {
+
+    /// The loops' own background (#FFF1F3), so the square GIF blends into its rounded box.
+    static let background = UIColor(red: 1, green: 241 / 255.0, blue: 243 / 255.0, alpha: 1)
+
+    private var key = ""
+    /// Bumped to stop the running animation: its frame callback checks it and stops itself.
+    private var generation = 0
+    private(set) var isPlaying = false
+
+    func show(key: String) {
+        stop()
+        self.key = key
+        image = UIImage(named: "arena_move_" + key)
+    }
+
+    func play() {
+        guard !isPlaying, !key.isEmpty, !UIAccessibilityIsReduceMotionEnabled(),
+              let data = NSDataAsset(name: "arena_loop_" + key)?.data else { return }
+        isPlaying = true
+        generation += 1
+        let run = generation
+        // The block runs on the main queue, once per frame, looping as the GIF says (forever).
+        let status = CGAnimateImageDataWithBlock(data as CFData, nil) { [weak self] _, frame, stop in
+            guard let self = self, self.generation == run else {
+                stop.pointee = true
+                return
+            }
+            self.image = UIImage(cgImage: frame)
+        }
+        if status != noErr { isPlaying = false }
+    }
+
+    func stop() {
+        generation += 1
+        guard isPlaying else { return }
+        isPlaying = false
+        image = UIImage(named: "arena_move_" + key)
+    }
+}
 
 final class ArenaRoutinePlayerViewController: UIViewController {
 
@@ -22,7 +68,7 @@ final class ArenaRoutinePlayerViewController: UIViewController {
     private let countLabel = UILabel()
     private let leftLabel = UILabel()
     private let bar = UIStackView()
-    private let art = UIImageView()
+    private let art = ArenaMoveLoopView()
     private let focusLabel = UILabel()
     private let nameLabel = UILabel()
     private let repsLabel = UILabel()
@@ -48,6 +94,23 @@ final class ArenaRoutinePlayerViewController: UIViewController {
         view.backgroundColor = .white
         buildUI()
         render()
+        NotificationCenter.default.addObserver(self, selector: #selector(reduceMotionChanged),
+                                               name: .UIAccessibilityReduceMotionStatusDidChange, object: nil)
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        art.play()
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        art.stop()
+    }
+
+    @objc private func reduceMotionChanged() {
+        art.stop()
+        if viewIfLoaded?.window != nil { art.play() }
     }
 
     private func render() {
@@ -58,8 +121,10 @@ final class ArenaRoutinePlayerViewController: UIViewController {
         for (i, seg) in bar.arrangedSubviews.enumerated() {
             seg.backgroundColor = i <= index ? brandRed : UIColor(white: 0.88, alpha: 1)
         }
-        art.image = UIImage(named: "arena_move_" + m.key)
+        art.show(key: m.key)
+        if viewIfLoaded?.window != nil { art.play() }
         art.accessibilityLabel = m.name
+        art.accessibilityIdentifier = "arenaPlayerArt"
         focusLabel.text = m.focus.uppercased()
         nameLabel.text = m.name
         repsLabel.text = m.reps
@@ -128,7 +193,7 @@ final class ArenaRoutinePlayerViewController: UIViewController {
 
         art.contentMode = .scaleAspectFit
         art.isAccessibilityElement = true
-        art.backgroundColor = UIColor(red: 1, green: 0.95, blue: 0.96, alpha: 1)
+        art.backgroundColor = ArenaMoveLoopView.background
         art.layer.cornerRadius = 16
         art.clipsToBounds = true
         art.heightAnchor.constraint(equalTo: art.widthAnchor, multiplier: 0.75).isActive = true
