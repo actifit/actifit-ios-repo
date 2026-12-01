@@ -36,7 +36,21 @@ enum BadgesAPI {
         }
     }
 
+    /// The badge ids `user` holds (public: any profile); nil when the request failed.
+    static func held(user: String, completion: @escaping (Set<String>?) -> Void) {
+        guard !user.isEmpty, let url = URL(string: base + "userBadges/" + enc(user)) else {
+            return DispatchQueue.main.async { completion(nil) }
+        }
+        let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: readTimeout)
+        URLSession.shared.dataTask(with: request) { data, response, error in
+            let ok = error == nil && (200..<300).contains((response as? HTTPURLResponse)?.statusCode ?? 0)
+            let json = ok ? data.flatMap { try? JSONSerialization.jsonObject(with: $0) } : nil
+            DispatchQueue.main.async { completion(json is [Any] ? BadgeLogic.heldIds(json) : nil) }
+        }.resume()
+    }
+
     static func isClaiming(_ badge: String) -> Bool { return inFlight[badge] != nil }
+    static var isClaimingAny: Bool { return !inFlight.isEmpty }
 
     /// Claims `badge` for the logged-in `user`. A refused or missing session token is renewed
     /// once from the stored posting key and the claim sent again (nothing was stored on a
@@ -76,11 +90,21 @@ enum BadgesAPI {
         URLSession.shared.dataTask(with: request) { data, _, _ in
             let json = data.flatMap { (try? JSONSerialization.jsonObject(with: $0)) as? [String: Any] }
             let reply = BadgeLogic.classifyClaim(json)
+            let stored = json?["status"] as? String == "success"
             DispatchQueue.main.async {
                 if reply == .auth, mayRefresh, let refresh = refresh { return refresh() }
+                if stored { recordOnChain(user: user, badge: badge) }
                 finish(reply)
             }
         }.resume()
+    }
+
+    /// Best effort, as on Android: the server's claim is the truth, so a failed (or skipped, with
+    /// no posting key saved) Hive record is neither retried nor reported.
+    private static func recordOnChain(user: String, badge: String) {
+        guard !HiveBroadcaster.storedPostingKey.isEmpty else { return }
+        let op = HiveOp.postingJson(account: user, id: "actifit", json: BadgeLogic.claimedJson(badge))
+        HiveBroadcaster.broadcast([op], role: .posting) { _ in }
     }
 
     private static func getJSON(_ urlString: String, completion: @escaping ([String: Any]?) -> Void) {

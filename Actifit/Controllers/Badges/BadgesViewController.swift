@@ -50,7 +50,7 @@ final class BadgeArtView: UIView {
     func set(art: String, tier: BadgeTier, lit: Bool) {
         let c = tier.rgb
         let colour = UIColor(red: CGFloat(c.r), green: CGFloat(c.g), blue: CGFloat(c.b), alpha: 1)
-        alpha = lit ? 1 : 0.45
+        alpha = lit ? 1 : 0.4
         url = BadgeLogic.artURL(art)
         imageView.image = nil
         backgroundColor = lit ? colour : UIColor(white: 0.78, alpha: 1)
@@ -107,6 +107,7 @@ final class BadgesViewController: UIViewController {
     private var progress: BadgeProgress?
     /// Bumped per load so a slow earlier answer can't overwrite a newer one.
     private var generation = 0
+    private var claimButtons: [UIButton] = []
 
     init(user: String) {
         self.user = user.byTrimming(string: "@").lowercased()
@@ -180,6 +181,7 @@ final class BadgesViewController: UIViewController {
 
     private func render(failed: Bool) {
         content.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        claimButtons = []
         guard !failed, let catalog = catalog, let progress = progress else {
             message.text = BadgeText.loadError
             message.isHidden = false
@@ -187,7 +189,7 @@ final class BadgesViewController: UIViewController {
         }
         message.isHidden = true
         let now = Date()
-        for badge in catalog.limited where BadgeLogic.showsLimited(badge, progress.limited[badge.id], now: now) {
+        for badge in catalog.limited where BadgeLogic.showsLimited(badge, now: now) {
             content.addArrangedSubview(limitedCard(badge, progress.limited[badge.id], now: now))
         }
         for family in catalog.families {
@@ -304,9 +306,10 @@ final class BadgesViewController: UIViewController {
 
     private func claimButton(badge: String, id: String, name: String) -> UIButton {
         let b = UIButton(type: .system)
-        let busy = BadgesAPI.isClaiming(badge)
-        b.setTitle(busy ? "…" : BadgeText.claim, for: .normal)
-        b.isEnabled = !busy
+        // One claim at a time, as on Android: every Claim button waits while one is in flight.
+        b.setTitle(BadgesAPI.isClaiming(badge) ? "…" : BadgeText.claim, for: .normal)
+        b.isEnabled = !BadgesAPI.isClaimingAny
+        claimButtons.append(b)
         b.setTitleColor(.white, for: .normal)
         b.titleLabel?.font = .systemFont(ofSize: 16, weight: .bold)
         b.backgroundColor = brandRed
@@ -322,7 +325,7 @@ final class BadgesViewController: UIViewController {
     }
 
     private func claim(badge: String, name: String, button: UIButton) {
-        button.isEnabled = false
+        claimButtons.forEach { $0.isEnabled = false }
         button.setTitle("…", for: .normal)
         BadgesAPI.claim(user: user, badge: badge) { [weak self] reply in
             // The server is the truth in every case: re-read progress, then say what happened.

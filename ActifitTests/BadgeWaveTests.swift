@@ -103,18 +103,27 @@ final class BadgeWaveTests: XCTestCase {
         XCTAssertEqual(BadgeLogic.phase(rush, now: date("2027-01-08T00:00:00Z")), .closed)
     }
 
-    func testLimitedCardVisibility() {
-        let open = progress("[]", limited: #"[{"id":"endorphin_rush","value":3,"target":20,"open":true,"claimed":false,"claimable":false}]"#)!
-        let shut = progress("[]", limited: #"[{"id":"endorphin_rush","value":3,"target":20,"open":false,"claimed":false,"claimable":false}]"#)!
-        let held = progress("[]", limited: #"[{"id":"endorphin_rush","value":20,"target":20,"open":false,"claimed":true,"claimable":false}]"#)!
-        let jan = date("2027-01-03T00:00:00Z")
-        XCTAssertTrue(BadgeLogic.showsLimited(rush, open.limited["endorphin_rush"], now: jan))
-        XCTAssertFalse(BadgeLogic.showsLimited(rush, shut.limited["endorphin_rush"], now: jan))
-        XCTAssertTrue(BadgeLogic.showsLimited(rush, held.limited["endorphin_rush"], now: jan))
-        XCTAssertFalse(BadgeLogic.showsLimited(rush, held.limited["endorphin_rush"], now: date("2027-02-01T00:00:00Z")))
-        // Before its window opens it stays hidden, whatever the progress says.
-        XCTAssertFalse(BadgeLogic.showsLimited(rush, open.limited["endorphin_rush"], now: date("2026-11-20T00:00:00Z")))
-        XCTAssertFalse(BadgeLogic.showsLimited(rush, nil, now: date("2026-11-20T00:00:00Z")))
+    func testLimitedCardShowsFromOpeningUntilClaimDeadline() {
+        XCTAssertFalse(BadgeLogic.showsLimited(rush, now: date("2026-11-20T00:00:00Z")))
+        XCTAssertTrue(BadgeLogic.showsLimited(rush, now: date("2026-12-01T12:00:00Z")))
+        XCTAssertTrue(BadgeLogic.showsLimited(rush, now: date("2027-01-03T00:00:00Z")))
+        XCTAssertFalse(BadgeLogic.showsLimited(rush, now: date("2027-01-08T00:00:00Z")))
+    }
+
+    func testHeldBadgesInCatalogOrderWithEveryTier() {
+        let ids = BadgeLogic.heldIds(try! JSONSerialization.jsonObject(with: Data("""
+        [{"user":"u","badge":"endorphin_rush"},{"user":"u","badge":"iso"},
+         {"user":"u","badge":"explorer_lev_2"},{"user":"u","badge":"explorer_lev_1"}]
+        """.utf8)))
+        let held = catalog.held(ids)
+        XCTAssertEqual(held.map { $0.name }, ["Explorer I", "Explorer II", "Endorphin Rush"])   // "iso" is not a wave badge
+        XCTAssertEqual(held[1].art, "/img/badges/explorer_lev_2.png")
+        XCTAssertTrue(catalog.held(BadgeLogic.heldIds(nil)).isEmpty)
+        XCTAssertEqual([1, 2, 3, 4, 5, 9].map(BadgeLogic.roman), ["I", "II", "III", "IV", "V", "IX"])
+    }
+
+    func testClaimedRecordMatchesAndroid() {
+        XCTAssertEqual(BadgeLogic.claimedJson("explorer_lev_1"), #"{"claimed_badge":"explorer_lev_1"}"#)
     }
 
     func testClaimableCount() {
@@ -145,6 +154,11 @@ final class BadgeWaveTests: XCTestCase {
     func testValueTextGroupsNumbers() {
         XCTAssertEqual(BadgeLogic.number(1_000_000, locale: Locale(identifier: "en_US")), "1,000,000")
         XCTAssertEqual(BadgeLogic.number(97094.9, locale: Locale(identifier: "en_US")), "97,094")
+    }
+
+    func testValueTextStopsAtTheTarget() {
+        XCTAssertEqual(BadgeText.value(14, 5, "activity types"), "5 / 5 activity types")
+        XCTAssertEqual(BadgeText.value(3, 20, "report days"), "3 / 20 report days")
     }
 
     func testUnitAndDescFallBackToTheCatalog() {

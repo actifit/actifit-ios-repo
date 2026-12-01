@@ -111,6 +111,32 @@ struct BadgeCatalog {
         families = fams.compactMap(BadgeFamily.init)
         limited = (json["limited"] as? [[String: Any]] ?? []).compactMap(LimitedBadge.init)
     }
+
+    /// A wave badge someone holds, as the profile shows it.
+    struct Held: Equatable {
+        let badge: String
+        /// "Explorer II", or the limited edition's name.
+        let name: String
+        let desc: String
+        let art: String
+        let tier: BadgeTier
+    }
+
+    /// The wave badges among `ids` (from /userBadges), in catalog order: every held tier of each
+    /// family, then the limited editions. Other ids (the older badges) are left out.
+    func held(_ ids: Set<String>) -> [Held] {
+        var out: [Held] = []
+        for f in families {
+            for t in f.tiers where ids.contains(t.badge) {
+                out.append(Held(badge: t.badge, name: f.name + " " + BadgeLogic.roman(t.level),
+                                desc: BadgeText.desc(f.id, f.desc), art: t.art, tier: t.tier))
+            }
+        }
+        for l in limited where ids.contains(l.badge) {
+            out.append(Held(badge: l.badge, name: l.name, desc: BadgeText.desc(l.id, l.desc), art: l.art, tier: .gold))
+        }
+        return out
+    }
 }
 
 struct FamilyProgress {
@@ -230,14 +256,15 @@ enum BadgeLogic {
         return badge.until == nil && badge.claimUntil == nil ? .earning : .closed
     }
 
-    /// Android shows the limited card while it is open or claimable; a claimed one stays (as
-    /// "Claimed") until its claim window ends.
-    static func showsLimited(_ badge: LimitedBadge, _ p: LimitedProgress?, now: Date) -> Bool {
+    /// As on Android, the limited card shows from `from` until `claim_until`.
+    static func showsLimited(_ badge: LimitedBadge, now: Date) -> Bool {
         let phase = self.phase(badge, now: now)
-        if phase == .upcoming { return false }
-        guard let p = p else { return phase == .earning }
-        if p.open || p.claimable { return true }
-        return p.claimed && phase != .closed
+        return phase == .earning || phase == .claimWindow
+    }
+
+    /// The Hive record of a claim, as Android and the website write it (custom_json "actifit").
+    static func claimedJson(_ badge: String) -> String {
+        return "{\"claimed_badge\":" + HiveJSON.string(badge) + "}"
     }
 
     /// How many badges the user could claim right now (for the Profile entry).
@@ -278,6 +305,19 @@ enum BadgeLogic {
         }
     }
 
+    /// Tier levels as Android writes them ("Explorer II").
+    static func roman(_ n: Int) -> String {
+        let table: [(Int, String)] = [(10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I")]
+        var n = n, s = ""
+        for (v, r) in table { while n >= v { s += r; n -= v } }
+        return s.isEmpty ? String(n) : s
+    }
+
+    /// The badge ids in a /userBadges reply ([{badge, ...}]).
+    static func heldIds(_ json: Any?) -> Set<String> {
+        return Set((json as? [[String: Any]] ?? []).compactMap { $0["badge"] as? String })
+    }
+
     /// Whole numbers with the language's grouping ("1,000,000").
     static func number(_ v: Double, locale: Locale = Copy.locale) -> String {
         let f = NumberFormatter()
@@ -314,9 +354,10 @@ enum BadgeText {
     static var limitedTag: String { return Copy.text("badges_limited", "Limited edition") }
     static var cosmetic: String { return Copy.text("badges_cosmetic_note", "Badges are for bragging rights: they never pay AFIT.") }
 
+    /// "5 / 5 types": capped at the target, as on Android.
     static func value(_ value: Double, _ target: Double, _ unit: String) -> String {
         return Copy.format("badges_progress_value", "%1$@ / %2$@ %3$@",
-                           BadgeLogic.number(value), BadgeLogic.number(target), unit)
+                           BadgeLogic.number(min(value, target)), BadgeLogic.number(target), unit)
     }
 
     static func endsOn(_ date: Date) -> String {
@@ -325,6 +366,11 @@ enum BadgeText {
 
     static func claimBy(_ date: Date) -> String {
         return Copy.format("badges_limited_claim_by", "Claim by %1$@", shortDate(date))
+    }
+
+    /// The profile section of held badges: "Badges (3)".
+    static func header(_ n: Int) -> String {
+        return Copy.plural("badges_header", n, one: "Badge (%1$ld)", other: "Badges (%1$ld)", n)
     }
 
     static func toClaim(_ n: Int) -> String {
