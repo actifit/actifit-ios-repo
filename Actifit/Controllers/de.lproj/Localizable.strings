@@ -9,16 +9,16 @@
 
 
 "app_name"  = "Actifit-Fitness-Tracker";
-"sending_post"  = "Ihr Beitrag wird auf der Steem-Blockchain gepostet...";
-"success_post"  = "Ihr Beitrag wurde erfolgreich an die Steem-Blockchain gesendet";
-"failed_post"  = "Es gab einen Fehler beim Senden Ihres Beitrages an die Steem-Blockchain";
-"connection_timeout"  = "Die Verbindung zum Steem-Netzknoten hat zu lange gedauert. Bitte versuchen Sie es noch einmal.";
+"sending_post"  = "Ihr Beitrag wird auf der Hive-Blockchain gepostet...";
+"success_post"  = "Ihr Beitrag wurde erfolgreich an die Hive-Blockchain gesendet";
+"failed_post"  = "Es gab einen Fehler beim Senden Ihres Beitrages an die Hive-Blockchain";
+"connection_timeout"  = "Die Verbindung zum Hive-Netzknoten hat zu lange gedauert. Bitte versuchen Sie es noch einmal.";
 "default_post_title"  = "Meine Actifit-Report-Card:";
 "error_need_select_one_activity"  = "Sie müssen mindestens eine Art der Aktivität auswählen um fortzufahren";
 "fetching_leaderboard"  = "Die Bestenliste wird aktualisiert...";
 "leader_no_results"  = "Es sind gerade keine Benutzer auf der Bestenliste";
 "leader_error"  = "Bei der Abfrage der Bestenliste ist ein Fehler aufgetreten. Bitte versuchen Sie es zu einem anderen Zeitpunkt noch einmal.";
-"username_missing"  = "Bitte geben Sie einen korrekten vorhandenen Steem-Benutzernamen ein";
+"username_missing"  = "Bitte geben Sie einen korrekten vorhandenen Hive-Benutzernamen ein";
 "fetching_user_balance"  = "Erfasse Nutzer-Guthaben...";
 "metric_system"  = "Metrisches System";
 "us_system"  = "US-System";
@@ -37,7 +37,6 @@
 "characters_plural_label"  = "Zeichen";
 "current_workout_going_charity"  = "Ihre aktuellen Aktivitäts-Belohnungen werden gespendet";
 "current_workout_settings_based"  = "basierend auf den Einstellungen Ihrer Wahl. Sind Sie sicher, dass Sie fortfahren wollen?";
-"steemit_url"  = "https://www.steemit.com/";
 "actifit_usermedia_url"  = "https://usermedia.actifit.io/";
 //"actifit_find_posting_key_vid"  = <a href="https://d.tube/#!/v/raserrano/h7rze7he">Hilf mir beim Finden meines privaten Posting-Keys</a>
 "welcome_user"  = "Willkommen USER_NAME USER_RANK";
@@ -52,15 +51,15 @@
 "activity_history_chart_title"  = "Grafik der Aktivitäten-Historie";
 "activity_details_chart_title"  = "Details der Tages-Aktivität";
 "activity_leaderboard_title"  = "Tägliche Bestenliste";
-"post_to_steem_btn_txt"  = "Auf Steem posten";
+"post_to_steem_btn_txt"  = "Auf Hive posten";
 "snap_picture_btn_txt"  = "Mach einen Acti-Schnappschuss";
 "view_history_btn_txt"  = "Tracking-Historie ansehen";
 "daily_leaderboard_btn_txt"  = "Tägliche Bestenliste ansehen";
 "view_wallet_btn_txt"  = "Wallet ansehen";
 "settings_btn_txt"  = "Einstellungen";
 "settings_title"  = "Einstellungen";
-"steem_username_lbl"  = "Steem-Username";
-"steem_pvt_posting_key"  = "Privater Steem-Posting-Key (NICHT das Passwort)";
+"steem_username_lbl"  = "Hive-Username";
+"steem_pvt_posting_key"  = "Privater Hive-Posting-Key (NICHT das Passwort)";
 "report_title"  = "Titel des Berichts";
 "full_report_AFIT_pay"  = "Ausführlicher Auszahlungs-Bericht in AFIT";
 "full_AFIT_checkbox"  = "Maximieren Sie die AFIT-Token-Einnahmen";
@@ -91,7 +90,7 @@
 "fitbit_settings_lbl"  = "Fitbit Einstellungen";
 "fitbit_measurements_lbl"  = "Erfasse Messungen";
 "fitbit_fetch_steps"  = "Erfasse Schritte";
-"steem_post_payout"  = "STEEM Post-Auszahlung";
+"steem_post_payout"  = "Post-Auszahlung";
 "pay_option_50_50"  = "50% HBD - 50% HP";
 "pay_option_full_sp"  = "100% HP";
 "measure_system_lbl"  = "Messdaten-System";

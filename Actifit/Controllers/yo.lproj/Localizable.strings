@@ -8,16 +8,16 @@
 
 
 "app_name"  = "Actifit Fitness Tracker";
-"sending_post"  = "N fi atẹjade rẹ ranṣẹ si blockchain Steem...";
-"success_post"  = "Atẹjade rẹ ti jẹ fifijiṣẹ si ori blockchain Steem pẹlu aṣeyọri";
-"failed_post"  = "Aṣiṣe kan waye nigbati ifijiṣẹ atẹjade rẹ si blockchain Steem n waye";
-"connection_timeout"  = "Sisopọ mọ oju ipade Steem ti pẹ ju. Jọwọ gbiyanju lẹẹkansi.";
+"sending_post"  = "N fi atẹjade rẹ ranṣẹ si blockchain Hive...";
+"success_post"  = "Atẹjade rẹ ti jẹ fifijiṣẹ si ori blockchain Hive pẹlu aṣeyọri";
+"failed_post"  = "Aṣiṣe kan waye nigbati ifijiṣẹ atẹjade rẹ si blockchain Hive n waye";
+"connection_timeout"  = "Sisopọ mọ oju ipade Hive ti pẹ ju. Jọwọ gbiyanju lẹẹkansi.";
 "default_post_title"  = "Kaadi Akọọlẹ Actifit Mi:";
 "error_need_select_one_activity"  = "O nilo lati yan o kere ju Iru Iṣẹ kan lati tẹsiwaju";
 "fetching_leaderboard"  = "N samupeye patako-ipo...";
 "leader_no_results"  = "Ko ti si awọn olumulo kankan lori patako-ipo asaaju bayii";
 "leader_error"  = "Aṣiṣe kan ṣẹlẹ nigba ti igbiyanju lati pese akojọ patako-ipo asaaju n lọ lọwọ. Jọwọ gbiyanju lẹẹkansi nigbamiiran.";
-"username_missing"  = "Jọwọ pese orukọ olumulo Steem to tọ to ti n bẹ tẹlẹ";
+"username_missing"  = "Jọwọ pese orukọ olumulo Hive to tọ to ti n bẹ tẹlẹ";
 "fetching_user_balance"  = "N se adimu balaansi olumulo...";
 "metric_system"  = "Ilana Mẹtiriki";
 "us_system"  = "Ilana US";
@@ -38,7 +38,6 @@
 "characters_plural_label"  = "awọn lẹta";
 "current_workout_going_charity"  = "Iṣẹ rẹ to n ṣe lọwọlọwọ yoo lọ si itọrẹ aanu";
 "current_workout_settings_based"  = "dida lori awọn ipinnu iseto rẹ. Ṣe o da ẹ loju pe o fẹ lati tẹsiwaju?";
-"steemit_url"  = "https://www.steemit.com/";
 "actifit_usermedia_url"  = "https://usermedia.actifit.io/";
 //"actifit_find_posting_key_vid"  = <a href="https://d.tube/#!/v/raserrano/h7rze7he">Ranmilọwọ lati wa Bọtini Atẹjade Ikọkọ mi</a>
 "welcome_user"  = "Kaabọ USER_NAME USER_RANK";
@@ -53,15 +52,15 @@
 "activity_history_chart_title"  = "Atẹ Itan Iṣẹ";
 "activity_details_chart_title"  = "Activity Day Details";
 "activity_leaderboard_title"  = "Patako-ipo Ojoojumọ";
-"post_to_steem_btn_txt"  = "Se atẹjade si Steem";
+"post_to_steem_btn_txt"  = "Se atẹjade si Hive";
 "snap_picture_btn_txt"  = "Ya Acti Pic kan";
 "view_history_btn_txt"  = "Wo Itan Isatẹle";
 "daily_leaderboard_btn_txt"  = "Wo Patako-ipo Ojoojumọ";
 "view_wallet_btn_txt"  = "Wo Apo owo";
 "settings_btn_txt"  = "Iseto";
 "settings_title"  = "Iseto";
-"steem_username_lbl"  = "Orukọ olumulo Steem";
-"steem_pvt_posting_key"  = "Kọkọrọ Atẹjade Akọkọ ti Steem (KO kin ṣe ọrọ igbaniwọle naa)";
+"steem_username_lbl"  = "Orukọ olumulo Hive";
+"steem_pvt_posting_key"  = "Kọkọrọ Atẹjade Akọkọ ti Hive (KO kin ṣe ọrọ igbaniwọle naa)";
 "report_title"  = "Akọle Ijabọ";
 "full_report_AFIT_pay"  = "Ijabọ Kikun ti Isanjade ni AFIT";
 "full_AFIT_checkbox"  = "Samulo Awọn ere Aami AFIT de oju aami";
@@ -92,7 +91,7 @@
 "fitbit_settings_lbl"  = "Iseto Fitbit";
 "fitbit_measurements_lbl"  = "Sawari Awọn iwọn";
 "fitbit_fetch_steps"  = "Sawajade Awọn igbesẹ";
-"steem_post_payout"  = "Isanjade Atẹjade STEEM";
+"steem_post_payout"  = "Isanjade Atẹjade";
 "pay_option_50_50"  = "50% HBD - 50% HP";
 "pay_option_full_sp"  = "100% HP";
 "measure_system_lbl"  = "Ilana Isodiwọn";

@@ -15,7 +15,7 @@
 "fitbit_settings_lbl"                        = "Definições do Fitbit";
 "fitbit_measurements_lbl"                    = "Buscar Medições";
 "fitbit_fetch_steps"                         = "Buscar Passos";
-"steem_post_payout"                          = "Pagamento da Publicação STEEM";
+"steem_post_payout"                          = "Pagamento da Publicação";
 "pay_option_50_50"  = "50% HBD - 50% HP";
 "pay_option_full_sp"  = "100% HP";
 "Language"                                   = "Language";
@@ -35,7 +35,7 @@
 //Wallet Screen
 
 "your_wallet_title"  = "Sua Carteira";
-"steem_username_lbl"  = "Nome de utilizador da Steem";
+"steem_username_lbl"  = "Nome de utilizador da Hive";
 "get_balance_btn_lbl"  = "Verificar Saldo";
 "afit_token_balance"  = "Tokens AFIT";
 "unable_fetch_balance"  = "Não foi possível buscar o saldo";
@@ -50,7 +50,7 @@
 //ActivityTracking Screen
 
 "fitbit_tracking_mode_active"  = "Modo de Rastreamento Fitbit Ativado";
-"post_to_steem_btn_txt"  = "Publicar no Steem";
+"post_to_steem_btn_txt"  = "Publicar no Hive";
 "snap_picture_btn_txt"  = "Tirar uma Acti Foto";
 "view_history_btn_txt"  = "Visualizar Histórico de Rastreamento";
 "daily_leaderboard_btn_txt"  = "Ver o Quadro de Classificações Diário";
@@ -68,7 +68,7 @@
 
 //PostToSteem Screen
 
-"steem_pvt_posting_key"  = "Chave de Publicações Privada da Steem (NÃO a palavra-passe)";
+"steem_pvt_posting_key"  = "Chave de Publicações Privada da Hive (NÃO a palavra-passe)";
 "report_title"  = "Título do Relatório";
 "full_report_AFIT_pay"  = "Relatório Completo do Pagamento em AFIT";
 "full_AFIT_checkbox"  = "Maximizar Ganhos de Tokens AFIT";
@@ -95,16 +95,16 @@
 
 
 "app_name"  = "Actifit Fitness Tracker";
-"sending_post"  = "Enviando a sua publicação para o blockchain Steem...";
-"success_post"  = "A sua publicação foi submetida com sucesso no blockchain do Steem";
-"failed_post"  = "Ocorreu um erro ao submeter a sua publicação no blockchain do Steem";
-"connection_timeout"  = "A conexão ao nó da Steem demorou muito. Por favor, tente novamente.";
+"sending_post"  = "Enviando a sua publicação para o blockchain Hive...";
+"success_post"  = "A sua publicação foi submetida com sucesso no blockchain do Hive";
+"failed_post"  = "Ocorreu um erro ao submeter a sua publicação no blockchain do Hive";
+"connection_timeout"  = "A conexão ao nó da Hive demorou muito. Por favor, tente novamente.";
 "default_post_title"  = "Meu Cartão de Relatório de Actifit:";
 "error_need_select_one_activity"  = "Precisa selecionar pelo menos um Tipo de Atividade para proceder";
 "fetching_leaderboard"  = "Atualizando a tabela de classificação...";
 "leader_no_results"  = "Não existem utilizadores na tabela de classificação neste momento";
 "leader_error"  = "Ocorreu um erro ao tentar buscar o quadro de classificações. Por favor, tente novamente mais tarde.";
-"username_missing"  = "Por favor, forneça um nome de utilizador existente no Steem";
+"username_missing"  = "Por favor, forneça um nome de utilizador existente no Hive";
 "fetching_user_balance"  = "Obtendo o saldo do utilizador...";
 "metric_system"  = "Sistema Métrico";
 "us_system"  = "Sistema Americano";
@@ -126,7 +126,6 @@
 "characters_plural_label"  = "caracteres";
 "current_workout_going_charity"  = "Suas recompensas de atividade atuais irão para a caridade";
 "current_workout_settings_based"  = "baseado na escolha de definições. Tem certeza que deseja continuar?";
-"steemit_url"  = "https://www.steemit.com/";
 "actifit_usermedia_url"  = "https://usermedia.actifit.io/";
 //"actifit_find_posting_key_vid"  = <a href="https://d.tube/#!/v/raserrano/h7rze7he">Ajude-me a encontrar minha Chave de Publicações Privada</a>
 "welcome_user"  = "Bem-vindo USER_NAME USER_RANK";

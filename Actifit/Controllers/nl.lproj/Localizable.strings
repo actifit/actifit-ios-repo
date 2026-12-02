@@ -7,16 +7,16 @@
 */
 
 "app_name"  = "Actifit Fitness Tracker";
-"sending_post"  = "Je bericht verzenden naar de Steem blockchain...";
-"success_post"  = "Je bericht is succesvol geplaatst op de Steem blockchain";
-"failed_post"  = "Er is een fout opgetreden bij het plaatsen van je bericht op de Steem blockchain";
-"connection_timeout"  = "Verbinding maken met de Steem-node duurde te lang. Probeer het opnieuw.";
+"sending_post"  = "Je bericht verzenden naar de Hive blockchain...";
+"success_post"  = "Je bericht is succesvol geplaatst op de Hive blockchain";
+"failed_post"  = "Er is een fout opgetreden bij het plaatsen van je bericht op de Hive blockchain";
+"connection_timeout"  = "Verbinding maken met de Hive-node duurde te lang. Probeer het opnieuw.";
 "default_post_title"  = "Mijn Actifit Rapportkaart:";
 "error_need_select_one_activity"  = "Je moet ten minste één Activiteitstype selecteren om verder te gaan";
 "fetching_leaderboard"  = "Het scorebord bijwerken...";
 "leader_no_results"  = "Er zijn nu geen gebruikers op het scorebord";
 "leader_error"  = "Er is een fout opgetreden bij het ophalen van de scorebordlijst. Probeer het later opnieuw.";
-"username_missing"  = "Geef een correcte bestaande Steem-gebruikersnaam op";
+"username_missing"  = "Geef een correcte bestaande Hive-gebruikersnaam op";
 "fetching_user_balance"  = "Gebruikerssaldo ophalen...";
 "metric_system"  = "Metriek Stelsel";
 "us_system"  = "Amerikaans Stelsel";
@@ -35,7 +35,6 @@
 "characters_plural_label"  = "karakters";
 "current_workout_going_charity"  = "Je huidige activiteitsbeloningen zullen naar Goede Doelen gaan";
 "current_workout_settings_based"  = "gebaseerd op je gekozen instellingen. Weet je zeker dat je wilt doorgaan?";
-"steemit_url"  = "https://www.steemit.com/";
 "actifit_usermedia_url"  = "https://usermedia.actifit.io/";
 //"actifit_find_posting_key_vid"  = <a href="https://d.tube/#!/v/raserrano/h7rze7he">Help me mijn Persoonlijke Posting Key te vinden</a>
 "welcome_user"  = "Welkom USER_NAAM USER_RANK";
@@ -51,15 +50,15 @@
 "activity_history_chart_title"  = "Activiteiten Geschiedenis Grafiek";
 "activity_details_chart_title"  = "Activiteitendetails";
 "activity_leaderboard_title"  = "Dagelijkse Scorebord";
-"post_to_steem_btn_txt"  = "Plaats op Steem";
+"post_to_steem_btn_txt"  = "Plaats op Hive";
 "snap_picture_btn_txt"  = "Neem een Acti-Foto";
 "view_history_btn_txt"  = "Bekijk Behaalde Resultaten";
 "daily_leaderboard_btn_txt"  = "Bekijk Dagelijkse Scorebord";
 "view_wallet_btn_txt"  = "Bekijk Wallet";
 "settings_btn_txt"  = "Instellingen";
 "settings_title"  = "Instellingen";
-"steem_username_lbl"  = "Steem Gebruikersnaam";
-"steem_pvt_posting_key"  = "Steem Persoonlijke Posting Key (NIET het wachtwoord)";
+"steem_username_lbl"  = "Hive Gebruikersnaam";
+"steem_pvt_posting_key"  = "Hive Persoonlijke Posting Key (NIET het wachtwoord)";
 "report_title"  = "Rapporttitel";
 "full_report_AFIT_pay"  = "Volledige Rapport Uitbetaling in AFIT";
 "full_AFIT_checkbox"  = "Maximaliseer AFIT-token Inkomsten";
@@ -90,7 +89,7 @@
 "fitbit_settings_lbl"  = "Fitbit Instellingen";
 "fitbit_measurements_lbl"  = "Afmetingen Ophalen";
 "fitbit_fetch_steps"  = "Stappen Ophalen";
-"steem_post_payout"  = "STEEM Bericht Uitbetaling";
+"steem_post_payout"  = "Bericht Uitbetaling";
 "pay_option_50_50"  = "50% HBD - 50% HP";
 "pay_option_full_sp"  = "100% HP";
 "measure_system_lbl"  = "Meet Systeem";

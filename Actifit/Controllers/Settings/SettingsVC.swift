@@ -1054,7 +1054,7 @@ class SettingsVC: UIViewController {
   }
 
   func setTextViewLinkString() {
-    self.charityLinkTextView.attributedText = self.charitySteemitUrl().attributedString(font: UIFont.systemFont(ofSize: 14), textColor: ColorTheme)
+    self.charityLinkTextView.attributedText = self.charityProfileUrl().attributedString(font: UIFont.systemFont(ofSize: 14), textColor: ColorTheme)
     self.charityLinkTextView.linkTextAttributes = [NSAttributedStringKey.link.rawValue : ColorTheme]
   }
 
@@ -1174,8 +1174,8 @@ class SettingsVC: UIViewController {
     self.view.layoutIfNeeded()
   }
 
-  func charitySteemitUrl() -> String {
-    return "https://steemit.com/@" + self.charityName
+  func charityProfileUrl() -> String {
+    return "https://hive.blog/@" + self.charityName
   }
 
   //MARK: WEB SERVICES

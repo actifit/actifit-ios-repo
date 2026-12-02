@@ -7,10 +7,10 @@
 */
 
 "app_name"  = "Actifit Fitness Tracker";
-"sending_post"  = "Inviando il tuo post alla blockchain di Steem...";
-"success_post"  = "Il tuo post é stato inviato con successo alla blockchain di Steem";
-"failed_post"  = "C\'é stato un errore inviando il tuo post alla blockchain di Steem";
-"connection_timeout"  = "La connessione ai nodi di Steem ci ha messo troppo. Per favore riprova.";
+"sending_post"  = "Inviando il tuo post alla blockchain di Hive...";
+"success_post"  = "Il tuo post é stato inviato con successo alla blockchain di Hive";
+"failed_post"  = "C\'é stato un errore inviando il tuo post alla blockchain di Hive";
+"connection_timeout"  = "La connessione ai nodi di Hive ci ha messo troppo. Per favore riprova.";
 "default_post_title"  = "Il mio Report Actifit:";
 "error_need_select_one_activity"  = "Devi selezionare almeno un tipo di attività per procedere";
 "fetching_leaderboard"  = "Aggiornando la classifica...";
@@ -35,7 +35,6 @@
 "characters_plural_label"  = "caratteri";
 "current_workout_going_charity"  = "La tua ricompensa per l\'attività in corso verrà devoluta in beneficenza";
 "current_workout_settings_based"  = "sulla base delle impostazioni de te scelte. Sei sicuro di voler procedere?";
-"steemit_url"  = "https://www.steemit.com/";
 "actifit_usermedia_url"  = "https://usermedia.actifit.io/";
 //"actifit_find_posting_key_vid"  = "<a href="https://d.tube/#!/v/raserrano/h7rze7he">Aiutami a trovare la mia Private Posting Key</a>
 "welcome_user"  = "Benvenuto USER_NAME USER_RANK";
@@ -51,15 +50,15 @@
 "activity_history_chart_title"  = "Grafico Storico delle Attività";
 "activity_details_chart_title"  = "Dettagli dell\'attività giornaliera";
 "activity_leaderboard_title"  = "Classifica giornaliera";
-"post_to_steem_btn_txt"  = "Posta su Steem";
+"post_to_steem_btn_txt"  = "Posta su Hive";
 "snap_picture_btn_txt"  = "Scatta un\'ActiFoto";
 "view_history_btn_txt"  = "Visualizza lo storico delle tue attività";
 "daily_leaderboard_btn_txt"  = "Guarda la Classifica Giornaliera";
 "view_wallet_btn_txt"  = "Guarda il tuo Wallet";
 "settings_btn_txt"  = "Impostazioni";
 "settings_title"  = "Impostazioni";
-"steem_username_lbl"  = "Nome utente Steem";
-"steem_pvt_posting_key"  = "Steem Private Posting Key (NON la password)";
+"steem_username_lbl"  = "Nome utente Hive";
+"steem_pvt_posting_key"  = "Hive Private Posting Key (NON la password)";
 "report_title"  = "Titolo del report";
 "full_report_AFIT_pay"  = "Pagamento Totale del report in AFIT";
 "full_AFIT_checkbox"  = "Massimizza Guadagni Token AFIT";
@@ -90,7 +89,7 @@
 "fitbit_settings_lbl"  = "Impostazioni Fitbit";
 "fitbit_measurements_lbl"  = "Recupera Dati Biometrici";
 "fitbit_fetch_steps"  = "Recupera Numero Passi";
-"steem_post_payout"  = "Pagamento post STEEM";
+"steem_post_payout"  = "Pagamento post";
 "pay_option_50_50"  = "50% HBD - 50% HP";
 "pay_option_full_sp"  = "100% HP";
 "measure_system_lbl"  = "Sistema di misurazione";
