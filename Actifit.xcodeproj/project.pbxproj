@@ -252,6 +252,8 @@
 		485C0E876E5860DB84BA811A /* ArenaRoutinePlayerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58E417874B6AFB45E158FB48 /* ArenaRoutinePlayerViewController.swift */; };
 		61D1915FD6E1724A1DB0F6A1 /* BadgeWave.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02B111180B0D1B095A12002C /* BadgeWave.swift */; };
 		B8C0AD582EECE41B71A6F05A /* BadgesAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 459FD9AAE0D346E4041B012B /* BadgesAPI.swift */; };
+		6E07A64A1387261E53A2B33F /* PhishingList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BA6C6B2E3ACFED58CD0882B /* PhishingList.swift */; };
+		EDE7F14A855B03BBB98C52EF /* PhishingGuardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59837F28F8F1C00213601848 /* PhishingGuardView.swift */; };
 		8A218A15049833421F0758B8 /* BadgesViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C2CFBD5B65482E62B34E243 /* BadgesViewController.swift */; };
 		F22F3DD028B3E45AF8CE5761 /* ArenaModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E14684D3FF95786DF013422 /* ArenaModels.swift */; };
 		78A195AA8E11361B1C3FAA89 /* ArenaAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E2DCDB8047278865426D4EA /* ArenaAPI.swift */; };
@@ -539,6 +541,8 @@
 		58E417874B6AFB45E158FB48 /* ArenaRoutinePlayerViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ArenaRoutinePlayerViewController.swift; path = Actifit/Controllers/Arena/ArenaRoutinePlayerViewController.swift; sourceTree = "<group>"; };
 		02B111180B0D1B095A12002C /* BadgeWave.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = BadgeWave.swift; path = Actifit/Controllers/Badges/BadgeWave.swift; sourceTree = "<group>"; };
 		459FD9AAE0D346E4041B012B /* BadgesAPI.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = BadgesAPI.swift; path = Actifit/Controllers/Badges/BadgesAPI.swift; sourceTree = "<group>"; };
+		7BA6C6B2E3ACFED58CD0882B /* PhishingList.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = PhishingList.swift; path = Actifit/Controllers/Phishing/PhishingList.swift; sourceTree = "<group>"; };
+		59837F28F8F1C00213601848 /* PhishingGuardView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = PhishingGuardView.swift; path = Actifit/Controllers/Phishing/PhishingGuardView.swift; sourceTree = "<group>"; };
 		3C2CFBD5B65482E62B34E243 /* BadgesViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = BadgesViewController.swift; path = Actifit/Controllers/Badges/BadgesViewController.swift; sourceTree = "<group>"; };
 		6E14684D3FF95786DF013422 /* ArenaModels.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ArenaModels.swift; path = Actifit/Controllers/Arena/ArenaModels.swift; sourceTree = "<group>"; };
 		1E2DCDB8047278865426D4EA /* ArenaAPI.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ArenaAPI.swift; path = Actifit/Controllers/Arena/ArenaAPI.swift; sourceTree = "<group>"; };
@@ -1719,6 +1723,8 @@
 				58E417874B6AFB45E158FB48 /* ArenaRoutinePlayerViewController.swift */,
 				02B111180B0D1B095A12002C /* BadgeWave.swift */,
 				459FD9AAE0D346E4041B012B /* BadgesAPI.swift */,
+				7BA6C6B2E3ACFED58CD0882B /* PhishingList.swift */,
+				59837F28F8F1C00213601848 /* PhishingGuardView.swift */,
 				3C2CFBD5B65482E62B34E243 /* BadgesViewController.swift */,
 				6E14684D3FF95786DF013422 /* ArenaModels.swift */,
 				1E2DCDB8047278865426D4EA /* ArenaAPI.swift */,
@@ -2248,6 +2254,8 @@
 				485C0E876E5860DB84BA811A /* ArenaRoutinePlayerViewController.swift in Sources */,
 				61D1915FD6E1724A1DB0F6A1 /* BadgeWave.swift in Sources */,
 				B8C0AD582EECE41B71A6F05A /* BadgesAPI.swift in Sources */,
+				6E07A64A1387261E53A2B33F /* PhishingList.swift in Sources */,
+				EDE7F14A855B03BBB98C52EF /* PhishingGuardView.swift in Sources */,
 				8A218A15049833421F0758B8 /* BadgesViewController.swift in Sources */,
 				F22F3DD028B3E45AF8CE5761 /* ArenaModels.swift in Sources */,
 				78A195AA8E11361B1C3FAA89 /* ArenaAPI.swift in Sources */,

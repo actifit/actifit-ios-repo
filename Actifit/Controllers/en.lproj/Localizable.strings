@@ -271,3 +271,8 @@ Power (SP/HP)
 "chat_with_other" = "Chat with other actifitters and other hive communities on the go. Have fun while walking or at your leisure.";
 "minimum_characters_required_title" = "Minimum Characters Requirement";
 "minimum_characters_required_description" = "A minimum of 100 characters is required in your post content. The more quality/lengthier content you provide, the better!";
+
+/* Posts, comments and memos by accounts on @hiveio's phishing list */
+"phishing_hidden_notice" = "Hidden: @hiveio lists @%1$@ as an account spreading phishing or scam links. The account may have been hacked.";
+"phishing_show_text" = "Show text (links disabled)";
+"phishing_hide_text" = "Hide text";

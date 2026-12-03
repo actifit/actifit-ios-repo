@@ -52,6 +52,10 @@ struct CommentRow: View {
     let comment: PostComments
     var onActionTap: (Actions) -> ()
     @State var estimatedHeight: CGFloat = 100.0
+    /// Bumped when @hiveio's phishing list changes, so a row already on screen is checked again.
+    @State private var listVersion = 0
+    /// Reads listVersion so SwiftUI evaluates it again after a list change.
+    private var listed: Bool { return listVersion >= 0 && PhishingList.isListed(comment.author) }
     var body: some View {
         VStack {
             HStack {
@@ -69,17 +73,22 @@ struct CommentRow: View {
                 Text(Date().timeDifference(from: comment.created) ?? "")
                     .foregroundStyle(Color(uiColor: .primaryRedColor()))
             }
-            HStack {
-                Spacer()
-                Button {
-                    print("")
-                } label: {
-                    Image("translate")
-                        .resizable()
-                        .frame(width: 50, height: 35)
+            if listed {
+                // @hiveio lists the author as spreading phishing links: plain text on request only.
+                PhishingGuard(author: comment.author, text: comment.body)
+            } else {
+                HStack {
+                    Spacer()
+                    Button {
+                        print("")
+                    } label: {
+                        Image("translate")
+                            .resizable()
+                            .frame(width: 50, height: 35)
+                    }
                 }
+                DownViewRepresentable(markdownText: comment.body, contentHeight: $estimatedHeight)
             }
-            DownViewRepresentable(markdownText: comment.body, contentHeight: $estimatedHeight)
 
             HStack {
                 Spacer()
@@ -152,7 +161,11 @@ struct CommentRow: View {
                 .buttonStyle(BorderlessButtonStyle())
             }
         }
-        .frame(height: 300)
+        // The warning's revealed text sets its own height.
+        .frame(height: listed ? nil : 300)
+        .onReceive(NotificationCenter.default.publisher(for: PhishingList.changed)) { _ in
+            listVersion += 1
+        }
 
     }
 }

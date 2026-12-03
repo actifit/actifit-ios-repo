@@ -2046,6 +2046,7 @@ extension ActivityTrackingVC {
         nameStack.setContentHuggingPriority(.defaultLow, for: .horizontal)
 
         let bell = revampIconButton(system: "bell.fill", action: #selector(notificationsTapped(_:)))
+        bell.accessibilityIdentifier = "dashboardNotifications"
         let walletBtn = revampIconButton(system: "creditcard.fill", action: #selector(walletTapped(_:)))
         let settingsBtn = revampIconButton(system: "gearshape.fill", action: #selector(settingstapped(_:)))
 
@@ -2299,6 +2300,7 @@ extension ActivityTrackingVC {
         let refer = revampRedActionButton(system: "person.badge.plus.fill", action: #selector(referralsBtnTapped(_:)))
         let buy = revampRedActionButton(system: "chart.line.uptrend.xyaxis", action: #selector(exchangeBtnTapped(_:)))
         let waves = revampRedActionButton(system: "bubble.left.and.bubble.right.fill", action: #selector(wavesBtnTapped(_:)))
+        waves.accessibilityIdentifier = "dashboardWaves"
         let row = UIStackView(arrangedSubviews: [gift, refer, buy, waves])
         row.axis = .horizontal
         row.distribution = .fillEqually
@@ -2544,7 +2546,7 @@ extension ActivityTrackingVC {
     private func populateCommunity(_ posts: [SocialPost]) {
         guard let hstack = revampCommunityStack else { return }
         hstack.arrangedSubviews.forEach { $0.removeFromSuperview() }
-        for post in posts.prefix(12) {
+        for post in PhishingList.withoutListed(posts, author: { $0.author }).prefix(12) {
             hstack.addArrangedSubview(communityMember(author: post.author, steps: post.jsonMetadata.stepCount.first ?? "0"))
         }
     }

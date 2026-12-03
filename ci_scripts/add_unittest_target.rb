@@ -13,7 +13,7 @@ PROJECT_PATH = "Actifit.xcodeproj"
 TARGET_NAME  = "ActifitTests"
 TEST_FILES   = ["ActifitTests/ArenaLogicTests.swift", "ActifitTests/FriendsLogicTests.swift", "ActifitTests/HiveTxTests.swift",
                 "ActifitTests/GadgetRulesTests.swift", "ActifitTests/WorkoutLogicTests.swift", "ActifitTests/ArenaRoutineTests.swift",
-                "ActifitTests/BadgeWaveTests.swift"]
+                "ActifitTests/BadgeWaveTests.swift", "ActifitTests/PhishingTests.swift"]
 APP_SOURCES  = [
   "Actifit/Controllers/Arena/ArenaLogic.swift",
   "Actifit/Controllers/Arena/ArenaRoutine.swift",
@@ -23,7 +23,9 @@ APP_SOURCES  = [
   "Actifit/Hive/HiveTx.swift",
   "Actifit/Hive/GadgetRules.swift",
   "Actifit/Controllers/Workout/WorkoutLogic.swift",
-  "Actifit/Controllers/Badges/BadgeWave.swift"
+  "Actifit/Controllers/Badges/BadgeWave.swift",
+  "Actifit/Controllers/Phishing/PhishingList.swift",
+  "Actifit/Models/Notifications/NotificationsModel.swift"
 ]
 
 project = Xcodeproj::Project.open(PROJECT_PATH)
@@ -40,7 +42,8 @@ else
   group.set_path(TARGET_NAME)
   # Reuse the app's existing file references so the sources are not listed twice.
   APP_SOURCES.each do |path|
-    ref = project.files.find { |f| f.path == path } or raise "#{path} is not in the project"
+    # Older files are stored relative to their group, so also match on the resolved path.
+    ref = project.files.find { |f| f.path == path || f.real_path.to_s.end_with?("/#{path}") } or raise "#{path} is not in the project"
     refs << ref
   end
   target.add_file_references(refs)

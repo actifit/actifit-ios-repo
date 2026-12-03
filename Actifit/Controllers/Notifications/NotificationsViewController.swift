@@ -7,6 +7,7 @@
 
 import UIKit
 import SafariServices
+import Combine
 class NotificationsViewController: UIViewController {
     @IBOutlet weak var backButton: UIButton!
     let refreshControl = UIRefreshControl()
@@ -25,6 +26,11 @@ class NotificationsViewController: UIViewController {
             self.setLoaderStatus(showLoader: showLoader)
         }.store(in: &notificationModel.cancellables)
         
+        // Rows already on screen are checked again when @hiveio's phishing list changes.
+        NotificationCenter.default.publisher(for: PhishingList.changed).receive(on: DispatchQueue.main).sink { [weak self] _ in
+            self?.tableView.reloadData()
+        }.store(in: &notificationModel.cancellables)
+
         notificationModel.notificationsPublisher.receive(on: DispatchQueue.main).sink { dataReceived in
             if dataReceived {
                 self.tableView.reloadData()

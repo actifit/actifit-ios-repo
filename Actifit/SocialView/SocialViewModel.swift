@@ -52,6 +52,21 @@ class SocialViewModel: ObservableObject {
         Task {
            await getSocialPosts()
         }
+        // Posts by accounts on @hiveio's phishing list are left out of the feed, also when the
+        // list arrives after the posts.
+        phishingObserver = NotificationCenter.default.addObserver(forName: PhishingList.changed, object: nil, queue: .main) { [weak self] _ in
+            guard let self = self else { return }
+            self.socialPosts = PhishingList.withoutListed(self.socialPosts) { $0.author }
+        }
+    }
+
+    private var phishingObserver: NSObjectProtocol?
+    /// The last post of the last page fetched, shown or not: where the next page starts, so
+    /// posts left out of the feed (phishing list) cannot stop the paging.
+    private(set) var pageCursor: SocialPost?
+
+    deinit {
+        if let o = phishingObserver { NotificationCenter.default.removeObserver(o) }
     }
 
     /// Reloads the newest page of the feed. The feed is otherwise only fetched once at app
@@ -67,9 +82,12 @@ class SocialViewModel: ObservableObject {
         lastRefresh = Date()
         await MainActor.run {
             let existing = Set(socialPosts.map { $0.uid })
-            let fresh = page.result.filter { !existing.contains($0.uid) }
-            if replace || fresh.count == page.result.count {
-                socialPosts = page.result
+            let visible = PhishingList.withoutListed(page.result) { $0.author }
+            let fresh = visible.filter { !existing.contains($0.uid) }
+            // A page whose posts are all left out (phishing list) never replaces the feed.
+            if replace || (fresh.count == visible.count && !visible.isEmpty) {
+                socialPosts = visible
+                pageCursor = page.result.last
             } else if !fresh.isEmpty {
                 socialPosts.insert(contentsOf: fresh, at: 0)
             }
@@ -85,19 +103,31 @@ class SocialViewModel: ObservableObject {
          return item == socialPosts.last
      }
 
-    func getSocialPosts(author: String? = nil, permlink: String? = nil) async {
-        showLoader = true
+    func getSocialPosts(author: String? = nil, permlink: String? = nil, attempt: Int = 1) async {
+        await MainActor.run { showLoader = true }
         let posts = await HTTPClient().getSocialPosts(author: author, permlink: permlink)
-        showLoader = false
+        await MainActor.run { showLoader = false }
         switch posts {
         case .success(let posts):
-            if socialPosts.isEmpty {
-                socialPosts = posts.result
-            } else {
+            let result = PhishingList.withoutListed(posts.result) { $0.author }
+            let added: Int = await MainActor.run {
+                if let last = posts.result.last { pageCursor = last }
+                if socialPosts.isEmpty {
+                    socialPosts = result
+                    return result.count
+                }
                 // Only append posts we don't already have (keyed by author+permlink) so overlapping
                 // pagination fetches can't duplicate the feed.
                 let existing = Set(socialPosts.map { $0.uid })
-                socialPosts.append(contentsOf: posts.result.filter { !existing.contains($0.uid) })
+                let new = result.filter { !existing.contains($0.uid) }
+                socialPosts.append(contentsOf: new)
+                return new.count
+            }
+            // A page that shows nothing new (all left out) would leave the last row unchanged,
+            // and paging would stop: go on to the next page, a few times at most.
+            if added == 0, author != nil, attempt < 3, let next = pageCursor,
+               next.author != author || next.permlink != permlink {
+                await getSocialPosts(author: next.author, permlink: next.permlink, attempt: attempt + 1)
             }
         case .failure(let failure):
             print(failure.localizedDescription)

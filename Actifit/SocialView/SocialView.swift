@@ -45,8 +45,10 @@ struct SocialView: View {
                             .padding(.horizontal, 8)
                             .onAppear{
                                 if viewModel.isLastItem(socialPost) {
+                                    // From the last post fetched, which may be one left out of the feed.
+                                    let from = viewModel.pageCursor ?? socialPost
                                     Task {
-                                        await viewModel.getSocialPosts(author: socialPost.author, permlink: socialPost.permlink)
+                                        await viewModel.getSocialPosts(author: from.author, permlink: from.permlink)
                                         }
                                     }
                             }

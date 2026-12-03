@@ -537,3 +537,8 @@
 "workout_plan_overview" = "Visão Geral do Plano de Treino";
 "workout_planning" = "Planeamento de Treino";
 /* END Arena and Friends */
+
+/* Posts, comments and memos by accounts on @hiveio's phishing list */
+"phishing_hidden_notice" = "Oculto: a @hiveio indica @%1$@ como uma conta que espalha links de phishing ou burla. A conta pode ter sido pirateada.";
+"phishing_show_text" = "Mostrar texto (links desativados)";
+"phishing_hide_text" = "Ocultar texto";

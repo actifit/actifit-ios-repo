@@ -72,6 +72,16 @@ class WavesPopupViewModel {
             await getSnaps()
             await getLeoThreads()
         }
+        // Also when @hiveio's phishing list arrives after the waves.
+        phishingObserver = NotificationCenter.default.addObserver(forName: PhishingList.changed, object: nil, queue: .main) { [weak self] _ in
+            self?.sortComments()
+        }
+    }
+
+    private var phishingObserver: NSObjectProtocol?
+
+    deinit {
+        if let o = phishingObserver { NotificationCenter.default.removeObserver(o) }
     }
 
     let dateFormatter: DateFormatter = {
@@ -218,13 +228,16 @@ class WavesPopupViewModel {
             comments.result.forEach { comment in
                 comment.updateSnapStatus(isSnap: source == .snaps)
             }
-            self.postResult = wavePost
-            switch source {
-            case .waves: self.ecencyComments = comments.result
-            case .snaps: self.snapComments = comments.result
-            case .leo:   self.leoComments = comments.result
+            // On the main actor, like the phishing-list observer that also calls sortComments().
+            await MainActor.run {
+                self.postResult = wavePost
+                switch source {
+                case .waves: self.ecencyComments = comments.result
+                case .snaps: self.snapComments = comments.result
+                case .leo:   self.leoComments = comments.result
+                }
+                self.sortComments()
             }
-            self.sortComments()
             self.loaderSubject.send(false)
         case .failure(let failure):
             print(failure.localizedDescription)
@@ -233,7 +246,9 @@ class WavesPopupViewModel {
     }
 
     func sortComments() {
-        commentsAndSnaps = (ecencyComments + snapComments + leoComments).sorted {
+        // Like a feed: waves by accounts on @hiveio's phishing list are left out.
+        let all = PhishingList.withoutListed(ecencyComments + snapComments + leoComments) { $0.author }
+        commentsAndSnaps = all.sorted {
             guard let date1 = dateFormatter.date(from: $0.created),
                   let date2 = dateFormatter.date(from: $1.created) else { return false }
             return date1 > date2
