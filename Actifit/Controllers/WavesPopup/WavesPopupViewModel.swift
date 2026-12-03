@@ -8,9 +8,24 @@
 import Foundation
 import Combine
 import UIKit
+
+/// The short-form Hive sources aggregated in the Discussions modal (Android parity).
+enum ThreadSource {
+    case waves   // ecency.waves
+    case snaps   // peak.snaps
+    case leo     // leothreads (InLeo)
+}
+
+/// `@MainActor`: the discussions data is filled by three concurrent Tasks (waves/snaps/leo),
+/// each of which writes its comment array and then merges all three in `sortComments`. Pinning
+/// the view model to the main actor serializes those writes so the shared arrays can't race /
+/// corrupt. Network `await`s inside still run off-main; only the state mutations are serialized.
+/// The sole consumer (WavesPopupViewController) is already main-actor, so callers are unaffected.
+@MainActor
 class WavesPopupViewModel {
     var hivePosts: HivePosts?
     var snapPost: HivePosts?
+    var leoPosts: HivePosts?
     var upvotesId: [Int] = []
     var cancellables = Set<AnyCancellable>()
     private let loaderSubject = PassthroughSubject<Bool, Never>()
@@ -19,6 +34,11 @@ class WavesPopupViewModel {
     }
 
     private let clearTextSubject = PassthroughSubject<Bool, Never>()
+    /// A failed broadcast's reason (signed on the device: wrong key, no RC, network...).
+    private let errorSubject = PassthroughSubject<String, Never>()
+    var errorPublisher: AnyPublisher<String, Never> {
+        return errorSubject.receive(on: DispatchQueue.main).eraseToAnyPublisher()
+    }
     var clearTextPublisher: AnyPublisher<Bool, Never> {
         return clearTextSubject.receive(on: DispatchQueue.main).eraseToAnyPublisher()
     }
@@ -43,12 +63,14 @@ class WavesPopupViewModel {
 //    var permlink = ""
     private var ecencyComments: [PostComments] = []
     private var snapComments: [PostComments] = []
+    private var leoComments: [PostComments] = []
     var postResult: PostsResults? = nil
     var commentsAndSnaps: [PostComments] = []
     init(){
         Task {
             await getWaveContent()
             await getSnaps()
+            await getLeoThreads()
         }
     }
 
@@ -101,6 +123,8 @@ class WavesPopupViewModel {
                 case .success(let success):
                     if success.success {
                         self.clearTextSubject.send(true)
+                    } else {
+                        self.errorSubject.send(success.message ?? HiveText.generic)
                     }
                 case .failure(let failure):
                     print(failure.localizedDescription)
@@ -119,78 +143,97 @@ class WavesPopupViewModel {
     }
 
     private func getWaveContent() async {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-            self.loaderSubject.send(true)
-        }
+        // Show the loader immediately (a *delayed* send(true) could fire AFTER a fast
+        // load's send(false) and re-show the spinner forever over loaded content).
+        self.loaderSubject.send(true)
         let waveContent = await HTTPClient().getWave()
         switch waveContent {
         case .success(let success):
             self.hivePosts = success
-            guard let post = success.result.first else { return }
+            guard let post = success.result.first else { self.loaderSubject.send(false); return }
             Task {
-                await self.getWavePostComments(wavePost: post, isSnap: false)
+                await self.getWavePostComments(wavePost: post, source: .waves)
             }
         case .failure(let failure):
             print(failure.localizedDescription)
+            self.loaderSubject.send(false)
         }
     }
 
     private func getSnaps() async {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-            self.loaderSubject.send(true)
-        }
+        self.loaderSubject.send(true)
         let waveContent = await HTTPClient().getSnaps()
         switch waveContent {
         case .success(let success):
             self.snapPost = success
-            guard let post = success.result.first else { return }
+            guard let post = success.result.first else { self.loaderSubject.send(false); return }
             Task {
-                await self.getWavePostComments(wavePost: post, isSnap: true)
+                await self.getWavePostComments(wavePost: post, source: .snaps)
             }
         case .failure(let failure):
             print(failure.localizedDescription)
+            self.loaderSubject.send(false)
+        }
+    }
+
+    private func getLeoThreads() async {
+        self.loaderSubject.send(true)
+        let content = await HTTPClient().getLeoThreads()
+        switch content {
+        case .success(let success):
+            self.leoPosts = success
+            guard let post = success.result.first else { self.loaderSubject.send(false); return }
+            Task {
+                await self.getWavePostComments(wavePost: post, source: .leo)
+            }
+        case .failure(let failure):
+            print(failure.localizedDescription)
+            self.loaderSubject.send(false)
         }
     }
 
 
     func getPastWaveCommentsOnPagination(isSnap: Bool) {
+        // Guard the index: result[1] force-subscripts and would crash when the account
+        // returned fewer than two posts.
         if isSnap {
-            if let post = self.snapPost?.result[1] {
-                Task {
-                    await getWavePostComments(wavePost: post, isSnap: true)
-                }
+            guard let posts = self.snapPost?.result, posts.count > 1 else { return }
+            let post = posts[1]
+            Task {
+                await getWavePostComments(wavePost: post, source: .snaps)
             }
         } else {
-            if let post = self.hivePosts?.result[1] {
-                Task {
-                    await getWavePostComments(wavePost: post, isSnap: false)
-                }
+            guard let posts = self.hivePosts?.result, posts.count > 1 else { return }
+            let post = posts[1]
+            Task {
+                await getWavePostComments(wavePost: post, source: .waves)
             }
         }
     }
 
-    private func getWavePostComments(wavePost: PostsResults, isSnap: Bool) async {
+    private func getWavePostComments(wavePost: PostsResults, source: ThreadSource) async {
         let comments = await HTTPClient().getComments(author: wavePost.author ?? "", permlink: wavePost.permlink ?? "")
         switch comments {
         case .success(let comments):
             comments.result.forEach { comment in
-                comment.updateSnapStatus(isSnap: isSnap)
+                comment.updateSnapStatus(isSnap: source == .snaps)
             }
             self.postResult = wavePost
-            if isSnap {
-                self.snapComments = comments.result
-            } else {
-                self.ecencyComments = comments.result
+            switch source {
+            case .waves: self.ecencyComments = comments.result
+            case .snaps: self.snapComments = comments.result
+            case .leo:   self.leoComments = comments.result
             }
             self.sortComments()
             self.loaderSubject.send(false)
         case .failure(let failure):
             print(failure.localizedDescription)
+            self.loaderSubject.send(false)   // never leave the spinner running on a failed fetch
         }
     }
 
     func sortComments() {
-        commentsAndSnaps = (ecencyComments + snapComments).sorted {
+        commentsAndSnaps = (ecencyComments + snapComments + leoComments).sorted {
             guard let date1 = dateFormatter.date(from: $0.created),
                   let date2 = dateFormatter.date(from: $1.created) else { return false }
             return date1 > date2

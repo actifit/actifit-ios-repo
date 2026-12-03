@@ -8,8 +8,8 @@
 import Foundation
 import UIKit
 import SwiftUI
-import CryptoKit
 import HealthKit
+import Combine
 enum PostState {
     case none
     case success
@@ -25,13 +25,11 @@ class PostToSeemitViewModel2: ObservableObject {
     var activityDate = ""
     var activityDateToSave = Date()
     var detailedActivityStepsDataString = ""
-    var encyptedFitBit = ""
     var healthStore = HKHealthStore()
     var postPayout = ""
     @Published var postTitle: String = ""
     @Published var reportTags: String = ""
     @Published var isToday: Bool = true
-    @Published var isFitBit: Bool = false
     @Published var isHealthStore: Bool = false
     @Published var stepCount: String = "0"
     @Published var showActivityTypes = false
@@ -44,6 +42,12 @@ class PostToSeemitViewModel2: ObservableObject {
     @Published var chest: String = ""
     @Published var markDownCharacterCount: Int = 0
     @Published var markDownContent: String = ""
+    /// Debounced mirror of `markDownContent` used to drive the (expensive) Markdown
+    /// preview. Rendering the live value on every keystroke re-parsed the whole
+    /// document each character and made the editor flicker; this updates ~300ms
+    /// after the user pauses instead.
+    @Published var previewContent: String = ""
+    private var cancellables = Set<AnyCancellable>()
     @Published var showLoader = false
     @Published var showMarkDownInfoAlert = false
     var activityPostModel: PostActivityModel? = nil
@@ -59,18 +63,21 @@ class PostToSeemitViewModel2: ObservableObject {
         selectedActivities.joined(separator: ", ")
     }
 
-    var isFitbitSensor: Bool {
-        return UserDefaults.standard.isThirdPartySensor ?? false
-    }
-
     init() {
         self.activityDate = AppDelegate.todayStartDate().dateString()
-        if isFitbitSensor {
-            let fitbitSteps = UserDefaults.standard.lastSynchronizedSteps
-            isFitBit = true
-            stepCount = String(fitbitSteps)
-        }
         self.btnTodayTapped()
+
+        // Drive the preview off a debounced copy of the editor text and persist
+        // the draft here (instead of re-writing `markDownContent` on every
+        // keystroke), so typing no longer re-parses Markdown each character.
+        $markDownContent
+            .debounce(for: .milliseconds(300), scheduler: RunLoop.main)
+            .removeDuplicates()
+            .sink { [weak self] value in
+                self?.previewContent = value
+                UserDefaults.standard.postContent = value
+            }
+            .store(in: &cancellables)
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 1, execute: {
             self.getHealthKitPermission()//Todo: remove this
@@ -80,8 +87,6 @@ class PostToSeemitViewModel2: ObservableObject {
         return Int(stepCount) ?? 0
     }
 
-    var fitbitUserId: String? = nil
-    var measurmentKeys: [String: String] = [:]
     func updatePostContent(content: String) {
         UserDefaults.standard.postContent = content
         markDownContent = content
@@ -97,6 +102,7 @@ class PostToSeemitViewModel2: ObservableObject {
 
     func getInitialMarkdownContent() {
         markDownContent =  UserDefaults.standard.postContent ?? ""
+        previewContent = markDownContent
     }
 
     func todayDateStringWithFormat(format : String) -> String {
@@ -158,46 +164,21 @@ class PostToSeemitViewModel2: ObservableObject {
         return User.current()?.steemit_username ?? ""
     }
 
-    func authorizationDidFinish(authToken: String, fitbitId: String? = nil) {
-        self.fitbitUserId = fitbitId
-        FitbitAPI.sharedInstance.authorize(with: authToken)
-        let _ = StepStat.fetchTodaysStepStat(forDate: self.activityDateToSave) { [weak self] stepStat, error in
-            let steps = stepStat?.steps ?? 0
-            print(steps)
-            self?.isFitBit = true
-            self?.isHealthStore = false
-            self?.stepCount = String(steps)
-        }
-        var fetchMeasurments = false
-        if let settings = self.settings {
-            fetchMeasurments = settings.fitBitMeasurement
-        }
-
-        if fetchMeasurments {
-            let _ = StepStat.fetchUser() { [weak self] userStat, error in
-                self?.measurmentKeys.updateValue("\(userStat!["height"] as! NSNumber)", forKey: PostKeys.height)
-                self?.measurmentKeys.updateValue("\(userStat!["weight"] as! NSNumber)", forKey: PostKeys.weight)
-            }
-        }
-    }
-
     func btnTodayTapped() {
         isToday = true
-        if !isFitbitSensor {
-            stepCount = "\(0)"
+        stepCount = "\(0)"
 
-            // Get today's start date
-            let todayStartDate = AppDelegate.todayStartDate()
+        // Get today's start date
+        let todayStartDate = AppDelegate.todayStartDate()
+        self.activityDate = todayStartDate.dateString()   // undo a previous Yesterday tap
+        self.activityDateToSave = todayStartDate
 
-            // Filter and find the activity for today
-            if let activity = Activity.allWithoutCountZero().first(where: { resetTime(date: $0.date) == resetTime(date: todayStartDate) }) {
-                stepCount = "\(activity.steps)"
-                isFitBit = false
-                self.activityDateToSave = todayStartDate
-                self.makeTodayAllEnteriesAsDetailedActivityString()
-            } else {
-                self.getHealthKitPermission()
-            }
+        // Filter and find the activity for today
+        if let activity = Activity.allWithoutCountZero().first(where: { resetTime(date: $0.date) == resetTime(date: todayStartDate) }) {
+            stepCount = "\(activity.steps)"
+            self.makeTodayAllEnteriesAsDetailedActivityString()
+        } else {
+            self.getHealthKitPermission()
         }
     }
 
@@ -215,15 +196,15 @@ class PostToSeemitViewModel2: ObservableObject {
 
     func btnYesterdayTapped() {
         isToday = false
-        if !isFitBit {
-            retrieveStepCount { steps in
-                DispatchQueue.main.async {
-                    self.stepCount = "\(Int(steps))"
-                }
+        // the post must carry yesterday's date; the 15-minute breakdown is only kept for today
+        let yesterday = AppDelegate.todayStartDate().yesterday
+        activityDate = yesterday.dateString()
+        activityDateToSave = yesterday
+        detailedActivityStepsDataString = ""
+        retrieveStepCount { steps in
+            DispatchQueue.main.async {
+                self.stepCount = "\(Int(steps))"
             }
-        } else {
-            self.activityDate = AppDelegate.todayStartDate().yesterday.dateString()
-            self.activityDateToSave = AppDelegate.todayStartDate().yesterday
         }
     }
 
@@ -264,29 +245,26 @@ class PostToSeemitViewModel2: ObservableObject {
 
 
     func getHealthKitPermission() {
-        if !isFitbitSensor {
-            //TODO: use healthkit Manager
-            guard HKHealthStore.isHealthDataAvailable() else {
-                print("Health kit is unavailable")
-                return
+        //TODO: use healthkit Manager
+        guard HKHealthStore.isHealthDataAvailable() else {
+            print("Health kit is unavailable")
+            return
+        }
+        let stepsCount = HKObjectType.quantityType(forIdentifier: HKQuantityTypeIdentifier.stepCount)!
+        self.healthStore.requestAuthorization(toShare: [], read: [stepsCount]) { (success, error) in
+            if success {
+                self.retrieveStepCount { (steps) in
+                    DispatchQueue.main.async{
+                        self.isHealthStore = true
+                        self.stepCount = String(Int(steps))
+                    }
+                }
             }
-            let stepsCount = HKObjectType.quantityType(forIdentifier: HKQuantityTypeIdentifier.stepCount)!
-            self.healthStore.requestAuthorization(toShare: [], read: [stepsCount]) { (success, error) in
-                if success {
-                    self.retrieveStepCount { (steps) in
-                        DispatchQueue.main.async{
-                            self.isHealthStore = true
-                            self.stepCount = String(Int(steps))
-                            self.isFitBit = false
-                        }
-                    }
+            else {
+                if error != nil {
+                    print(error ?? "")
                 }
-                else {
-                    if error != nil {
-                        print(error ?? "")
-                    }
-                    print("Permission denied.")
-                }
+                print("Permission denied.")
             }
         }
     }
@@ -341,14 +319,6 @@ class PostToSeemitViewModel2: ObservableObject {
         markDownContent = content
     }
 
-
-    func SHA512Conversion(fitbitId:String) {
-        guard let data = fitbitId.data(using: .utf8) else { return }
-        let digest = SHA512.hash(data: data)
-        print(digest.data) // 64 bytes
-        print(digest.hexStr) //
-        encyptedFitBit = digest.hexStr
-    }
 
     func postToSteemitBtnAction() {
         var charityDisplayName = ""
@@ -406,15 +376,11 @@ class PostToSeemitViewModel2: ObservableObject {
         }
 
         var activityJson = json
-        if isFitBit {
-            activityJson[PostKeys.dataTrackingSource] = "Fitbit Tracking"
-        }
-        else if isHealthStore{
+        if isHealthStore {
             activityJson[PostKeys.dataTrackingSource] = "healthapp"
         }
         else if Activity.allWithoutCountZero().first(where: {resetTime(date: $0.date) == resetTime(date: AppDelegate.todayStartDate())}) != nil{//else if let activity =
             activityJson[PostKeys.dataTrackingSource] = "Device Tracking"
-            activityJson[PostKeys.fitbitUserId] = ""
         }
 
         let contentText = markDownContent.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -440,13 +406,7 @@ class PostToSeemitViewModel2: ObservableObject {
         activityJson[PostKeys.bodyfat] = bodyFat
         activityJson[PostKeys.activityDate] = self.activityDate.replacingOccurrences(of: "-", with: "")
         activityJson[PostKeys.detailedActivity] = self.detailedActivityStepsDataString
-        if fitbitUserId != nil {
-            SHA512Conversion(fitbitId: fitbitUserId!)
-            activityJson[PostKeys.fitbitUserId] = encyptedFitBit
-        }
-        else{
-            activityJson[PostKeys.fitbitUserId] = ""
-        }
+        activityJson[PostKeys.fitbitUserId] = ""   // Fitbit login is retired; the field stays for the API
 
         activityJson[PostKeys.reportSTEEMPayMode] = postPayout
         if let actifitUserId = UserDefaults.standard.string(forKey: "actifitUserID") {
@@ -496,6 +456,7 @@ class PostToSeemitViewModel2: ObservableObject {
             self.selectedVideo = nil
             self.postState = .success
             UserDefaults.standard.postContent = ""
+            UserDefaults.standard.set(true, forKey: DhfVotePrompt.justPostedKey)
             if let currentUser =  User.current() {
                 
                 currentUser.updateUser(steemit_username: currentUser.steemit_username, private_posting_key: currentUser.private_posting_key, last_post_date: self.activityDateToSave)
@@ -601,12 +562,3 @@ extension Data {
     }
 }
 
-
-extension Digest {
-    var bytes: [UInt8] { Array(makeIterator()) }
-    var data: Data { Data(bytes) }
-
-    var hexStr: String {
-        bytes.map { String(format: "%02X", $0) }.joined()
-    }
-}

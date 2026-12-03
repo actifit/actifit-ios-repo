@@ -16,7 +16,7 @@ import Charts
 enum TrackingMode: Int {
     case device = 0   // CoreMotion (default, auto)
     case health = 1   // Apple Watch / Apple Health (manual sync)
-    case fitbit = 2   // Fitbit (manual sync)
+    case fitbit = 2   // legacy: Fitbit login is retired; counts phone steps and shows the move-to-Apple-Health reminder
 }
 
 class ActivityTrackingViewModel {
@@ -47,9 +47,12 @@ class ActivityTrackingViewModel {
     return percentageSubscriber.receive(on: DispatchQueue.main).eraseToAnyPublisher()
   }
 
-  private let bannerImagesSubject = PassthroughSubject<[BannerImageModel], Never> ()
+  // Keeps the latest value: the news request is started in init and usually finishes before
+  // the dashboard subscribes, and a PassthroughSubject dropped that result, leaving the
+  // carousel empty. The empty initial value is filtered out.
+  private let bannerImagesSubject = CurrentValueSubject<[BannerImageModel], Never>([])
   var bannerImagesPublisher: AnyPublisher<[BannerImageModel], Never> {
-    return bannerImagesSubject.receive(on: DispatchQueue.main).eraseToAnyPublisher()
+    return bannerImagesSubject.filter { !$0.isEmpty }.receive(on: DispatchQueue.main).eraseToAnyPublisher()
   }
 
   private let votingStatus = PassthroughSubject<VotingStatusModel, Never>()
@@ -95,9 +98,10 @@ class ActivityTrackingViewModel {
     if  UserDefaults.standard.getLatestAdDate != Date().currentDay() {
             initializePrizesValues()
     }
-    DispatchQueue.main.asyncAfter(deadline: .now() + 1, execute: {
-        self.loaderSubject.send(true)
-    })
+    // Show the loader immediately, not after a 1s delay. A *delayed* send(true) can fire
+    // AFTER the chain's send(false) calls on a fast/cached load, re-showing the HUD over
+    // already-loaded content until the safety timeout below. (Same fix as WavesPopupViewModel.)
+    self.loaderSubject.send(true)
 
         Task {
             await getNewsBannerAPI()
@@ -113,6 +117,15 @@ class ActivityTrackingViewModel {
             } else {
                 await callSurveyAPI()
             }
+            // Ensure the loader is down once the chain finishes (belt-and-suspenders).
+            self.loaderSubject.send(false)
+        }
+
+        // Safety net: the data chain above awaits several requests with no per-request
+        // timeout, so a single hanging call would otherwise trap the user behind the
+        // "Loading" HUD forever. Never keep it up longer than this bound.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 15) {
+            self.loaderSubject.send(false)
         }
     }
 
@@ -162,10 +175,6 @@ class ActivityTrackingViewModel {
         return UserDefaults.standard.getLatestAdDate != Date().currentDay() && isLoggedIn
     }
 
-    var isFitSystemSelected: Bool {
-        return UserDefaults.standard.bool(forKey: "isFitSystemSelected") == true
-    }
-
     func initializePrizesValues() {
         UserDefaults.standard.latestPrizeType = ""
         UserDefaults.standard.getLatestPrizeAmount = ""
@@ -191,16 +200,6 @@ class ActivityTrackingViewModel {
     }
 
 
-  func switchToFitbitSensor(steps: Int) {
-    UserDefaults.standard.isThirdPartySensor = true
-    updateDateSync()
-    UserDefaults.standard.lastSynchronizedSteps =  Int(steps)
-  }
-
-  func updateDateSync() {
-    UserDefaults.standard.lastDateStepSynchronization = Date().dateTimeString()
-  }
-
   var isThirdPartySensor: Bool {
     if let isThirdPartySensor = UserDefaults.standard.isThirdPartySensor {
         return isThirdPartySensor
@@ -208,19 +207,17 @@ class ActivityTrackingViewModel {
     return false
   }
 
-  var lastFitbitSteps: Int {
-    return UserDefaults.standard.lastSynchronizedSteps
-  }
-
-  func switchSensor(isThirdParty: Bool) {
-    UserDefaults.standard.isThirdPartySensor = isThirdParty
-  }
-
-  // MARK: - Tracking mode (3-way cycle: device -> Apple Health/Watch -> Fitbit)
+  // MARK: - Tracking mode (device / Apple Health; .fitbit is a legacy saved value)
 
   private static let trackingModeKey = "actifitTrackingMode"
 
   var trackingMode: TrackingMode {
+    get { return Self.storedTrackingMode }
+    set { Self.storedTrackingMode = newValue }
+  }
+
+  /// The saved mode, usable without a view model (whose init starts network requests).
+  static var storedTrackingMode: TrackingMode {
     get {
       // Migrate from the legacy boolean the first time.
       if UserDefaults.standard.object(forKey: Self.trackingModeKey) == nil {
@@ -237,7 +234,8 @@ class ActivityTrackingViewModel {
 
   @discardableResult
   func cycleTrackingMode() -> TrackingMode {
-    let next = TrackingMode(rawValue: (trackingMode.rawValue + 1) % 3) ?? .device
+    // Fitbit is retired (Google turned off its legacy API), so the cycle is device <-> Apple Health
+    let next: TrackingMode = (trackingMode == .device) ? .health : .device
     trackingMode = next
     return next
   }
@@ -256,17 +254,6 @@ class ActivityTrackingViewModel {
     UserDefaults.standard.set(Date().dateTimeString(), forKey: "lastHealthSyncDate")
   }
 
-  func clearFitBitSteps() {
-    let todaysDate = Date().dateTimeString()
-    if let lastSyncDate = UserDefaults.standard.lastDateStepSynchronization, let difference =  
-        Date().dateDifferenceByNumberOfDates(startDate: lastSyncDate, endDate: todaysDate, dateFormat: "yyyy-MM-dd HH:mm") {
-      if difference != 0 {
-        UserDefaults.standard.lastDateStepSynchronization = nil
-        UserDefaults.standard.lastSynchronizedSteps = 0
-      }
-    }
-
-  }
 
   private func callSurveyAPI() async {
      await self.getSurveyPolls()
@@ -678,10 +665,6 @@ class ActivityTrackingViewModel {
     } else {
       return false
     }
-  }
-
-  var lastSyncFitbitDate: String? {
-    return UserDefaults.standard.lastDateStepSynchronization
   }
 
 //  private func checkIfCanPost() -> Bool {

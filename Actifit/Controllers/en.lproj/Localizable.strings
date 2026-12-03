@@ -42,7 +42,6 @@
 "characters_plural_label"  = "characters";
 "current_workout_going_charity"  = "Your current activity rewards will go to charity ";
 "current_workout_settings_based"  = "based on your settings choice. Are you sure you want to proceed? ";
-"steemit_url"  = "https://www.steemit.com/";
 "actifit_usermedia_url"  = "https://usermedia.actifit.io/";
 //"actifit_find_posting_key_vid"  = "<a href="https://d.tube/#!/v/raserrano/h7rze7he">Help me find my Private Posting Key</a>""
 "welcome_user"  = "Welcome USER_NAME USER_RANK";
@@ -90,7 +89,7 @@
 "percent_lbl"  = "%";
 "activity_source_lbl"  = "Activity Data Source";
 "device_sensors_option_lbl"  = "Phone Sensors";
-"fitbit_option_lbl"  = "3rd Party";
+"fitbit_option_lbl"  = "Fitbit";
 "background_move_track_lbl"  = "Background Movement Tracking";
 "enable_agg_mode_checkbox"  = "Enable Aggressive Background Tracking*";
 "fitbit_settings_lbl"  = "Fitbit Settings";
@@ -221,7 +220,7 @@ You can also power up more HIVE to replenish your RC";
 "user_rand_desc" = "Your user rank plays a role in your daily actifit rewards, as well as provides extra access to gadgets and cool things around Actifit ecosystem.
 User Rank determines 25% of the total reward value. The ranking system is scaled from 0 (lowest) to 100+, and is affected by a multitude of factors, while making it a dynamic system, as follows:
 
-•Amount of Delegated Steem/HIVE
+•Amount of Delegated HIVE
 Power (SP/HP)
 
 •Amount of Held AFIT Tokens
@@ -230,7 +229,7 @@ Power (SP/HP)
 
 •Last 10 Days Activity Count
 
-•Amount of AFITX held on Hive-Engine, Steem-Engine and on BSC, whether liquid or locked as liquidity vs BB or BUSD";
+•Amount of AFITX held on Hive-Engine and on BSC, whether liquid or locked as liquidity vs BB or BUSD";
 
 "close_upper" = "CLOSE";
 "user_rank_Details_upper" = "USER RANK DETAILS";

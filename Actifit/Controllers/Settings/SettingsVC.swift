@@ -178,11 +178,14 @@ class SettingsVC: UIViewController {
   var settings =  Settings.current()
 
   override var preferredStatusBarStyle: UIStatusBarStyle {
-    return .lightContent
+    // White area above the "Settings" title (matches Social/Market/Leaders/History),
+    // so the status bar needs dark content to stay visible.
+    return .darkContent
   }
 
   override func viewDidLoad() {
     super.viewDidLoad()
+    view.backgroundColor = .white
     UIApplication.shared.unregisterForRemoteNotifications()
     UserDefaults.standard.setValue(self.notification, forKey: "notifications")
     if User.current()?.private_posting_key != nil && User.current()?.steemit_username != nil{
@@ -200,7 +203,7 @@ class SettingsVC: UIViewController {
     if let settings = self.settings {
       self.isMetricSystemSelected = settings.measurementSystem == MeasurementSystem.metric.rawValue
       self.isDonateToCharitySelected = settings.isDonatingCharity
-      self.isDeviceSensorSystemSelected = settings.isDeviceSensorSystemSelected
+      self.isDeviceSensorSystemSelected = true   // Fitbit is retired, so a saved Fitbit choice shows as device
       self.fitBitMeasurement = settings.fitBitMeasurement
       self.isReminderSelected = settings.isReminderSelected
       self.isSbdSPPaySystemSelected = settings.isSbdSPPaySystemSelected
@@ -254,7 +257,10 @@ class SettingsVC: UIViewController {
     }
 
     activeKeyTextField.text =   UserDefaults.standard.activeKey
-    fundsPasswordTextField.text =  UserDefaults.standard.fundPassword
+    // The funds password is retired on the backend and must be treated as leaked: wipe any
+    // saved copy and hide its row (the field's stack view sits in the row's container).
+    UserDefaults.standard.fundPassword = ""
+    fundsPasswordTextField.superview?.superview?.isHidden = true
    // self.navigationController?.navigationBar.barTintColor = .primaryRedColor()
 
     if DeviceType.isSmallScreen {
@@ -560,10 +566,10 @@ class SettingsVC: UIViewController {
   }
 
   @IBAction func fitBitSystemBtnAction(_ sender : UIButton) {
-    self.isDeviceSensorSystemSelected = false
-    self.selectDeviceSensorSystem(select: false)
-    self.selectFitBitSystem(select: true)
-    applyFinihingTouchToUIElements()
+    // Fitbit login is retired by Google: keep the device option selected and offer Apple Health
+    // (the dashboard switches and syncs when it next appears)
+    deviceSensorSystemBtnAction(sender)
+    showFitbitRetiredAlert(onUseAppleHealth: { ActivityTrackingViewModel.storedTrackingMode = .health })
   }
 
   @IBAction func sbdSPPaySystemBtnAction(_ sender : UIButton) {
@@ -668,9 +674,7 @@ class SettingsVC: UIViewController {
     //metric system
     self.updateLanguage(self.selectedIndex)
     UserDefaults.standard.set(self.languageButton.titleLabel?.text ?? "English", forKey: "SelectedLanguage")
-    UserDefaults.standard.set(!isDeviceSensorSystemSelected, forKey: "isFitSystemSelected")
     UserDefaults.standard.activeKey = activeKeyTextField.text ?? ""
-    UserDefaults.standard.fundPassword = fundsPasswordTextField.text ?? ""
     UserDefaults.standard.synchronize()
 
 
@@ -1017,15 +1021,10 @@ class SettingsVC: UIViewController {
 
     }
 
-    if !self.isDeviceSensorSystemSelected{
-      fitBitSettingView.isHidden = false
-      fitBitSettingHeightCons.constant = 100
-      updateViewConstraints()
-    }else{
-      fitBitSettingView.isHidden = true
-      fitBitSettingHeightCons.constant = 0
-      updateViewConstraints()
-    }
+    // Fitbit options (fetch measurements) are gone with the retired Fitbit login
+    fitBitSettingView.isHidden = true
+    fitBitSettingHeightCons.constant = 0
+    updateViewConstraints()
 
     if self.isFirstNotificationSelected {
       self.firstNotificationBtn.isSelected = true
@@ -1055,7 +1054,7 @@ class SettingsVC: UIViewController {
   }
 
   func setTextViewLinkString() {
-    self.charityLinkTextView.attributedText = self.charitySteemitUrl().attributedString(font: UIFont.systemFont(ofSize: 14), textColor: ColorTheme)
+    self.charityLinkTextView.attributedText = self.charityProfileUrl().attributedString(font: UIFont.systemFont(ofSize: 14), textColor: ColorTheme)
     self.charityLinkTextView.linkTextAttributes = [NSAttributedStringKey.link.rawValue : ColorTheme]
   }
 
@@ -1175,8 +1174,8 @@ class SettingsVC: UIViewController {
     self.view.layoutIfNeeded()
   }
 
-  func charitySteemitUrl() -> String {
-    return "https://steemit.com/@" + self.charityName
+  func charityProfileUrl() -> String {
+    return "https://hive.blog/@" + self.charityName
   }
 
   //MARK: WEB SERVICES

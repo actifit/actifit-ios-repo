@@ -11,7 +11,6 @@
 //
 
 import SwiftUI
-import SafariServices
 import _PhotosUI_SwiftUI
 import Combine
 import MarkdownUI
@@ -19,10 +18,9 @@ import MarkdownUI
 struct PostToSeemitView: View {
   @State private var isVideoPickerPresented = false
   @ObservedObject var viewModel = PostToSeemitViewModel2()
-  @StateObject private var authManager = FitBitAuthenticationManager()
   @StateObject var coordinator: Coordinator
-  @State var showSyncSheet = false
-  @State private var showFitbitLogin = false
+  @State private var showFitbitRetired = false
+  @State private var showFitbitHelp = false
   @State var showImagePicker = false
   @State private var isPickerPresented = false
   @State private var selectedImage: UIImage?
@@ -37,12 +35,40 @@ struct PostToSeemitView: View {
       case markdown, postTitle, tagInput
   }
   @FocusState var focusedField: FocusedField?
+  @State private var keyboardVisible = false
+
+  /// True while the user is typing in any field (title, tags or content).
+  private var isEditing: Bool { keyboardVisible || focusedField != nil }
+
+  /// Reloads the post's steps from this device / Apple Health.
+  private func syncFromAppleHealth() {
+    if viewModel.isToday {
+      viewModel.btnTodayTapped()
+    } else {
+      viewModel.btnYesterdayTapped()
+    }
+  }
+
+  private func useAppleHealth() {
+    ActivityTrackingViewModel.storedTrackingMode = .health   // the dashboard follows too
+    syncFromAppleHealth()
+  }
+
+  /// Ends editing for every field, including the UIKit content editor that
+  /// clearing focusedField alone does not reach.
+  private func dismissKeyboard() {
+    focusedField = nil
+    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+  }
 
   // MARK: Design tokens (Android parity)
   private let pageBg = Color(red: 245/255, green: 245/255, blue: 245/255)
   private let inputBg = Color(red: 245/255, green: 245/255, blue: 245/255)
   private let separator = Color(red: 224/255, green: 224/255, blue: 224/255)
   private let chipBg = Color(red: 238/255, green: 238/255, blue: 238/255)
+  // Selected tag/activity chips use a slate fill (not brand red) so the red Post CTA stands out
+  // instead of blending into a wall of red chips (tester feedback).
+  private let chipSelectedBg = Color(red: 0.20, green: 0.23, blue: 0.26)
   private let textSecondary = Color(red: 117/255, green: 117/255, blue: 117/255)
   private let successGreen = Color(red: 0, green: 200/255, blue: 83/255)
   private var brandRed: Color { Color(.primaryRedColor()) }
@@ -69,13 +95,30 @@ struct PostToSeemitView: View {
         }
       }
 
-      if !isEditorExpanded { postFab }
+      // Hide the Post FAB whenever the keyboard is up: it otherwise floats right next
+      // to the keyboard's "Done" button, so users aiming for "Done" overshoot and hit
+      // "Post" (tester report). Fading it out and disabling hit-testing means the two
+      // buttons are never on screen together; dismissing the keyboard brings it back.
+      // Driven by the real keyboard (not just @FocusState) because the iOS 16+ content
+      // editor is a UITextView that never updates focusedField.
+      if !isEditorExpanded {
+        postFab
+          .opacity(isEditing ? 0 : 1)
+          .allowsHitTesting(!isEditing)
+          .animation(.easeInOut(duration: 0.2), value: isEditing)
+      }
+    }
+    .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name.UIKeyboardWillShow)) { _ in
+      keyboardVisible = true
+    }
+    .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name.UIKeyboardWillHide)) { _ in
+      keyboardVisible = false
     }
     .toolbar {
         ToolbarItemGroup(placement: .keyboard) {
           Spacer()
             Button("Done") {
-              focusedField = nil
+              dismissKeyboard()
             }
             .foregroundColor(.blue)
         }
@@ -85,27 +128,22 @@ struct PostToSeemitView: View {
       viewModel.postTitle =  "\(Messages.default_post_title)\(viewModel.todayDateStringWithFormat(format: "MMMM d yyyy"))"
       viewModel.getInitialMarkdownContent()
     }
-    .actionSheet(isPresented: $showSyncSheet) {
-      ActionSheet(
-        title: Text("Sync your data from"),
-        message: Text("Please Select an Option"),
-        buttons: [
-          .default(Text("FitBit")) {
-            authManager.login()
-          },
-          .default(Text("Watch/Health App")) {
-            UserDefaults.standard.isThirdPartySensor = false
-            if viewModel.isToday {
-              viewModel.btnTodayTapped()
-            } else {
-              viewModel.btnYesterdayTapped()
-            }
-          },
-
-          .cancel()
-        ]
-      )
-    }
+    .alert(FitbitRetired.title, isPresented: $showFitbitRetired, actions: {
+      Button(FitbitRetired.useAppleHealth) { useAppleHealth() }
+      Button(FitbitRetired.showMeHow) {
+        // after this alert has closed: SwiftUI can drop an alert started while one is dismissing
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { showFitbitHelp = true }
+      }
+      Button("Later", role: .cancel) {}
+    }, message: {
+      Text(FitbitRetired.message)
+    })
+    .alert(FitbitRetired.helpTitle, isPresented: $showFitbitHelp, actions: {
+      Button(FitbitRetired.useAppleHealth) { useAppleHealth() }
+      Button("Close", role: .cancel) {}
+    }, message: {
+      Text(FitbitRetired.helpMessage)
+    })
     .alert("", isPresented: $viewModel.showMinStepsAlert, actions: {
       Button("OK") {
         viewModel.showMinStepsAlert = false
@@ -148,7 +186,10 @@ struct PostToSeemitView: View {
       }
 
     }, message: {
-      Text(Messages.success_post)
+      // Uses what the dashboard's Arena card last loaded, so posting makes no extra calls.
+      Text(ArenaHomeCardView.inChallenge(arenaCurrentUser())
+           ? Messages.success_post + "\n\n" + ArenaText.reportCounts
+           : Messages.success_post)
     })
     .alert("", isPresented: $viewModel.showNotReachedMinimumAlert, actions: {
       Button("YES") {
@@ -162,16 +203,8 @@ struct PostToSeemitView: View {
       Text("You have not reached the minimum 5,000 activity count yet to earn rewards. Post anyway?")
     })
 
-    .sheet(isPresented: $authManager.showSafari) {
-      SafariView(url: URL(string: "https://www.fitbit.com/oauth2/authorize?response_type=token&client_id=" + AppCenter.clientID + "&redirect_uri=" + AppCenter.redirectURI + "&scope=" + AppCenter.defaultScope + "&expires_in=604800")!)
-    }
     .sheet(isPresented: $isPickerPresented) {
       PhotoPicker(isPresented: $isPickerPresented, selectedImage: $selectedImage)
-    }
-    .onChange(of: authManager.isAuthorized) { newValue in
-      if let authenticationToken = authManager.authenticationToken {
-        viewModel.authorizationDidFinish(authToken: authenticationToken, fitbitId: authManager.fitBitUserId)
-      }
     }
     .onChange(of: selectedImage, perform: { value in
             if let image = value {
@@ -189,9 +222,6 @@ struct PostToSeemitView: View {
     })
     .onDisappear{
       coordinator.action = nil
-    }
-    .onChange(of: viewModel.markDownContent) { value in
-      viewModel.updatePostContent(content: value)
     }
     .overlay {
       if viewModel.showLoader {
@@ -320,7 +350,8 @@ struct PostToSeemitView: View {
           .background(inputBg)
           .overlay(RoundedRectangle(cornerRadius: 12).stroke(separator, lineWidth: 1))
           .clipShape(RoundedRectangle(cornerRadius: 12))
-        Button(action: { showSyncSheet = true }, label: {
+        // Fitbit is no longer a separate source: steps come from this phone and Apple Health
+        Button(action: { syncFromAppleHealth() }, label: {
           Text("SYNC DATA")
             .font(.system(size: 14, weight: .semibold))
             .foregroundStyle(.white)
@@ -331,6 +362,15 @@ struct PostToSeemitView: View {
         })
         Spacer()
       }
+      Button(action: {
+        FitbitRetired.shownThisLaunch = true   // no repeat on the dashboard
+        showFitbitRetired = true
+      }, label: {
+        Text("Using a Fitbit? See how to sync it")
+          .underline()   // Text.underline works on iOS 15; the View version needs iOS 16
+          .font(.system(size: 14, weight: .semibold))
+          .foregroundStyle(brandRed)
+      })
     }
   }
 
@@ -525,7 +565,7 @@ struct PostToSeemitView: View {
       Text("Preview")
         .font(.system(size: 14, weight: .bold))
         .foregroundStyle(Color(red: 0.13, green: 0.13, blue: 0.13))
-      Markdown(viewModel.markDownContent)
+      Markdown(viewModel.previewContent)
         .padding(12)
         .frame(maxWidth: .infinity, minHeight: 60, alignment: .topLeading)
         .background(inputBg)
@@ -586,7 +626,7 @@ struct PostToSeemitView: View {
       }
       .padding(.horizontal, 14)
       .padding(.vertical, 8)
-      .background(selected ? brandRed : chipBg)
+      .background(selected ? chipSelectedBg : chipBg)
       .clipShape(Capsule())
     })
   }
@@ -763,14 +803,4 @@ struct MarkdownComponent: Hashable {
         case subheadline   // If you need another text style
         // You can add more styles as needed
     }
-}
-
-struct SafariView: UIViewControllerRepresentable {
-    let url: URL
-
-    func makeUIViewController(context: Context) -> SFSafariViewController {
-        return SFSafariViewController(url: url)
-    }
-
-    func updateUIViewController(_ uiViewController: SFSafariViewController, context: Context) {}
 }

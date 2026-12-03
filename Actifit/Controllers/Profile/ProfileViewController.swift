@@ -46,6 +46,25 @@ final class ProfileViewController: UIViewController {
     private let tile3 = ProfileViewController.statTile()
     private let recentStack = UIStackView()
     private let recentEmpty = UILabel()
+    private let badgesHeader = UILabel()
+    private let badgesStack = UIStackView()
+    private let badgesCard = UIView()
+    private let badgeProgressButton = UIButton(type: .system)
+    private let waveHeader = UILabel()
+    private let waveStack = UIStackView()
+    private let waveScroll = UIScrollView()
+    private let friendButton = UIButton(type: .system)
+    private let mutualHeader = UILabel()
+    private let mutualStack = UIStackView()
+    private let mutualScroll = UIScrollView()
+    /// nil until the viewer's friend lists have loaded (or after a failed load).
+    private var friendState: FriendState?
+    /// Bumped per refresh, so a slow earlier answer can't overwrite a newer button state.
+    private var friendGeneration = 0
+    /// The logged-in user looking at this profile ("" for a guest).
+    private let viewer = arenaCurrentUser()
+    /// Friend actions only make sense on someone else's profile, for a logged-in viewer.
+    private var showsFriendship: Bool { return !isSelf && !viewer.isEmpty && viewer != username }
 
     init(username: String, isSelf: Bool) {
         self.username = username.byTrimming(string: "@").lowercased()
@@ -64,6 +83,13 @@ final class ProfileViewController: UIViewController {
         loadRank()
         loadRecentActivity()
         loadAvatar()
+        loadArenaBadges()
+        loadBadgeCount()
+        loadHeldBadges()
+        if showsFriendship {
+            refreshFriendState()
+            loadMutualFriends()
+        }
     }
 
     // MARK: - Layout
@@ -192,8 +218,83 @@ final class ProfileViewController: UIViewController {
         recentEmpty.font = .systemFont(ofSize: 14); recentEmpty.textColor = textSecondary
         recentEmpty.textAlignment = .center; recentEmpty.isHidden = true
 
+        // Arena badges: hidden until the user has earned at least one.
+        badgesHeader.font = .systemFont(ofSize: 16, weight: .bold); badgesHeader.textColor = onSurface
+        badgesHeader.isHidden = true
+        badgesStack.axis = .vertical
+        badgesCard.backgroundColor = .white; badgesCard.layer.cornerRadius = 16
+        badgesCard.isHidden = true
+        badgesStack.isLayoutMarginsRelativeArrangement = true
+        badgesStack.layoutMargins = UIEdgeInsets(top: 6, left: 12, bottom: 6, right: 12)
+        badgesStack.translatesAutoresizingMaskIntoConstraints = false
+        badgesCard.addSubview(badgesStack)
+        NSLayoutConstraint.activate([
+            badgesStack.topAnchor.constraint(equalTo: badgesCard.topAnchor),
+            badgesStack.leadingAnchor.constraint(equalTo: badgesCard.leadingAnchor),
+            badgesStack.trailingAnchor.constraint(equalTo: badgesCard.trailingAnchor),
+            badgesStack.bottomAnchor.constraint(equalTo: badgesCard.bottomAnchor)
+        ])
+
+        // Evolving badges (wave 1): opens Badge progress; the count of claimable ones is added
+        // on the user's own profile once progress has loaded.
+        badgeProgressButton.contentHorizontalAlignment = .leading
+        badgeProgressButton.titleLabel?.font = .systemFont(ofSize: 16, weight: .bold)
+        badgeProgressButton.setTitleColor(onSurface, for: .normal)
+        badgeProgressButton.backgroundColor = .white
+        badgeProgressButton.layer.cornerRadius = 16
+        badgeProgressButton.contentEdgeInsets = UIEdgeInsets(top: 0, left: 16, bottom: 0, right: 16)
+        badgeProgressButton.heightAnchor.constraint(equalToConstant: 54).isActive = true
+        badgeProgressButton.accessibilityIdentifier = "profileBadgeProgress"
+        badgeProgressButton.addTarget(self, action: #selector(openBadgeProgress), for: .touchUpInside)
+        setBadgeProgressTitle(claimable: 0)
+        // Wave badges held (anyone's profile), as tiles; hidden until there is one.
+        waveHeader.font = .systemFont(ofSize: 16, weight: .bold); waveHeader.textColor = onSurface
+        waveHeader.isHidden = true
+        waveStack.axis = .horizontal; waveStack.spacing = 10; waveStack.alignment = .top
+        waveStack.translatesAutoresizingMaskIntoConstraints = false
+        waveScroll.showsHorizontalScrollIndicator = false
+        waveScroll.isHidden = true
+        waveScroll.accessibilityIdentifier = "profileWaveBadges"
+        waveScroll.addSubview(waveStack)
+        NSLayoutConstraint.activate([
+            waveScroll.heightAnchor.constraint(equalToConstant: 132),
+            waveStack.topAnchor.constraint(equalTo: waveScroll.contentLayoutGuide.topAnchor),
+            waveStack.leadingAnchor.constraint(equalTo: waveScroll.contentLayoutGuide.leadingAnchor),
+            waveStack.trailingAnchor.constraint(equalTo: waveScroll.contentLayoutGuide.trailingAnchor),
+            waveStack.bottomAnchor.constraint(equalTo: waveScroll.contentLayoutGuide.bottomAnchor),
+            waveStack.heightAnchor.constraint(equalTo: waveScroll.frameLayoutGuide.heightAnchor)
+        ])
+
+        // Friend button and mutual friends (someone else's profile only).
+        friendButton.titleLabel?.font = .systemFont(ofSize: 16, weight: .bold)
+        friendButton.setTitleColor(.white, for: .normal)
+        friendButton.layer.cornerRadius = 12
+        friendButton.heightAnchor.constraint(equalToConstant: 48).isActive = true
+        friendButton.addTarget(self, action: #selector(friendTapped), for: .touchUpInside)
+        friendButton.isHidden = !showsFriendship
+        friendButton.isEnabled = false
+        friendButton.backgroundColor = textSecondary
+        friendButton.setTitle("…", for: .normal)
+        friendButton.accessibilityIdentifier = "profileFriendButton"
+        mutualHeader.font = .systemFont(ofSize: 16, weight: .bold); mutualHeader.textColor = onSurface
+        mutualHeader.isHidden = true
+        mutualStack.axis = .horizontal; mutualStack.spacing = 12; mutualStack.alignment = .top
+        mutualStack.translatesAutoresizingMaskIntoConstraints = false
+        mutualScroll.showsHorizontalScrollIndicator = false
+        mutualScroll.isHidden = true
+        mutualScroll.addSubview(mutualStack)
+        NSLayoutConstraint.activate([
+            mutualScroll.heightAnchor.constraint(equalToConstant: 76),
+            mutualStack.topAnchor.constraint(equalTo: mutualScroll.contentLayoutGuide.topAnchor),
+            mutualStack.leadingAnchor.constraint(equalTo: mutualScroll.contentLayoutGuide.leadingAnchor),
+            mutualStack.trailingAnchor.constraint(equalTo: mutualScroll.contentLayoutGuide.trailingAnchor),
+            mutualStack.bottomAnchor.constraint(equalTo: mutualScroll.contentLayoutGuide.bottomAnchor),
+            mutualStack.heightAnchor.constraint(equalTo: mutualScroll.frameLayoutGuide.heightAnchor)
+        ])
+
         [heroContainer, metricsLegend, tierLabel, usernameLabel, subtitleLabel, companionHint,
-         spacer(8), tilesRow, share, spacer(8), recentHeader, recentCard()].forEach { content.addArrangedSubview($0) }
+         spacer(8), tilesRow, share, friendButton, mutualHeader, mutualScroll, spacer(8),
+         badgeProgressButton, waveHeader, waveScroll, badgesHeader, badgesCard, recentHeader, recentCard()].forEach { content.addArrangedSubview($0) }
         content.setCustomSpacing(4, after: tierLabel)
         content.setCustomSpacing(2, after: usernameLabel)
     }
@@ -348,6 +449,210 @@ final class ProfileViewController: UIViewController {
                 if !self.isSelf { self.applyHero() }
             }
         }, failure: { _ in })
+    }
+
+    private func setBadgeProgressTitle(claimable: Int) {
+        let base = "🏅  " + BadgeText.entry
+        badgeProgressButton.setTitle(claimable > 0 ? base + "  ·  " + BadgeText.toClaim(claimable) + "  ›" : base + "  ›",
+                                     for: .normal)
+        badgeProgressButton.setTitleColor(claimable > 0 ? brandRed : onSurface, for: .normal)
+    }
+
+    /// The claimable count on the user's own profile (others can view, not claim).
+    private func loadBadgeCount() {
+        guard isSelf, username == viewer else { return }
+        BadgesAPI.progress(user: username) { [weak self] p in
+            guard let self = self, let p = p else { return }
+            self.setBadgeProgressTitle(claimable: BadgeLogic.claimableCount(p))
+        }
+    }
+
+    @objc private func openBadgeProgress() {
+        let vc = BadgesViewController(user: username)
+        vc.onClaimed = { [weak self] in self?.loadBadgeCount(); self?.loadHeldBadges() }
+        present(vc, animated: true)
+    }
+
+    /// Wave badges the user holds (public /userBadges, filtered to the catalog), in catalog
+    /// order, as on Android's profile badge strip. Kept apart from the Arena badges.
+    private func loadHeldBadges() {
+        let group = DispatchGroup()
+        var catalog: BadgeCatalog?
+        var ids: Set<String>?
+        group.enter(); BadgesAPI.catalog { catalog = $0; group.leave() }
+        group.enter(); BadgesAPI.held(user: username) { ids = $0; group.leave() }
+        group.notify(queue: .main) { [weak self] in
+            guard let self = self, let held = catalog?.held(ids ?? []), !held.isEmpty else { return }
+            self.held = held
+            self.waveStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
+            held.enumerated().forEach { self.waveStack.addArrangedSubview(self.heldTile($1, index: $0)) }
+            self.waveHeader.text = BadgeText.header(held.count)
+            self.waveHeader.isHidden = false
+            self.waveScroll.isHidden = false
+        }
+    }
+
+    private func heldTile(_ b: BadgeCatalog.Held, index: Int) -> UIView {
+        let art = BadgeArtView()
+        art.set(art: b.art, tier: b.tier, lit: true)
+        art.widthAnchor.constraint(equalToConstant: 56).isActive = true
+        art.heightAnchor.constraint(equalToConstant: 56).isActive = true
+        let name = UILabel()
+        name.text = b.name; name.font = .systemFont(ofSize: 13, weight: .semibold); name.textColor = onSurface
+        name.textAlignment = .center; name.numberOfLines = 2
+        let state = UILabel()
+        state.text = "✓ " + BadgeText.claimed; state.font = .systemFont(ofSize: 12, weight: .semibold)
+        state.textColor = UIColor(red: 0.18, green: 0.55, blue: 0.24, alpha: 1)
+        let stack = UIStackView(arrangedSubviews: [art, name, state])
+        stack.axis = .vertical; stack.alignment = .center; stack.spacing = 4
+        stack.isLayoutMarginsRelativeArrangement = true
+        stack.layoutMargins = UIEdgeInsets(top: 10, left: 8, bottom: 10, right: 8)
+        stack.backgroundColor = .white; stack.layer.cornerRadius = 14
+        stack.widthAnchor.constraint(equalToConstant: 104).isActive = true
+        stack.isAccessibilityElement = true
+        stack.accessibilityTraits = UIAccessibilityTraitButton
+        stack.accessibilityLabel = b.name + ", " + BadgeText.claimed
+        stack.accessibilityIdentifier = "profileWaveBadge_" + b.badge
+        stack.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(heldTileTapped(_:))))
+        stack.tag = index
+        return stack
+    }
+
+    private var held: [BadgeCatalog.Held] = []
+
+    @objc private func heldTileTapped(_ g: UITapGestureRecognizer) {
+        guard let i = g.view?.tag, held.indices.contains(i) else { return }
+        showAlertWith(title: held[i].name, message: held[i].desc)
+    }
+
+    /// Badges earned in Arena challenges. A badge name is free text chosen by a challenge
+    /// creator, so anything not official is marked "Community".
+    private func loadArenaBadges() {
+        ArenaAPI.badges(user: username) { [weak self] badges, total in
+            guard let self = self, !badges.isEmpty else { return }
+            self.badgesHeader.text = ArenaText.badgesHeader(total)
+            self.badgesStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
+            for b in badges {
+                let row = UILabel()
+                row.text = "🏅 " + ArenaText.badgeRow(b.name, b.challengeTitle, community: !b.official)
+                row.font = .systemFont(ofSize: 14); row.textColor = self.onSurface; row.numberOfLines = 0
+                let wrap = UIStackView(arrangedSubviews: [row])
+                wrap.isLayoutMarginsRelativeArrangement = true
+                wrap.layoutMargins = UIEdgeInsets(top: 10, left: 0, bottom: 10, right: 0)
+                self.badgesStack.addArrangedSubview(wrap)
+            }
+            self.badgesHeader.isHidden = false
+            self.badgesCard.isHidden = false
+        }
+    }
+
+    // MARK: - Friendship
+
+    /// Reads the viewer's friends and pending requests, then labels the button to match.
+    private func refreshFriendState() {
+        friendButton.isEnabled = false
+        friendGeneration += 1
+        let gen = friendGeneration
+        var friends: [String]?
+        var requests: (received: [String], sent: [String])?
+        var pending = 2
+        let finish = { [weak self] in
+            pending -= 1
+            guard pending == 0, let self = self, gen == self.friendGeneration else { return }
+            // If either read failed the state is unknown: don't guess an action, offer a retry.
+            guard let friends = friends, let requests = requests else {
+                self.friendState = nil
+                self.friendButton.setTitle(FriendsText.stateUnknown, for: .normal)
+                self.friendButton.backgroundColor = self.textSecondary
+                self.friendButton.isEnabled = true
+                return
+            }
+            let state = FriendsLogic.state(of: self.username, friends: friends, received: requests.received, sent: requests.sent)
+            self.friendState = state
+            let title: String
+            let color: UIColor
+            switch state {
+            case .friends: title = FriendsText.profileFriends; color = self.textSecondary
+            case .received: title = FriendsText.profileAccept; color = .primaryGreenColor()
+            case .sent: title = FriendsText.profilePending; color = self.textSecondary
+            case .none: title = FriendsText.profileAdd; color = self.brandRed
+            }
+            self.friendButton.setTitle(title, for: .normal)
+            self.friendButton.backgroundColor = color
+            self.friendButton.isEnabled = true
+        }
+        FriendsAPI.friends(of: viewer) { friends = $0; finish() }
+        FriendsAPI.requests(of: viewer) { requests = $0; finish() }
+    }
+
+    @objc private func friendTapped() {
+        // Unknown state (a failed read): the button is a retry, never a guessed action.
+        guard let state = friendState else { return refreshFriendState() }
+        switch state {
+        case .friends:
+            let alert = UIAlertController(title: nil, message: FriendsText.confirmUnfriend(username), preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: FriendsText.unfriend, style: .destructive) { [weak self] _ in self?.performFriend(.unfriend) })
+            alert.addAction(UIAlertAction(title: FriendsText.close, style: .cancel))
+            present(alert, animated: true)
+        case .received: performFriend(.accept)
+        case .sent: performFriend(.cancelRequest)
+        case .none: performFriend(.add)
+        }
+    }
+
+    private func performFriend(_ action: FriendsAPI.Action) {
+        friendButton.isEnabled = false
+        FriendsAPI.perform(action, me: viewer, target: username) { [weak self] ok, message in
+            guard let self = self else { return }
+            self.showToast(message: ok ? (action == .add ? FriendsText.requestSent : FriendsText.done) : (message ?? FriendsText.failed),
+                           width: 320, height: 90)
+            self.refreshFriendState()
+        }
+    }
+
+    /// Friends this profile shares with the viewer, as a count and tappable avatars.
+    private func loadMutualFriends() {
+        var mine: [String]?
+        var theirs: [String]?
+        var pending = 2
+        let finish = { [weak self] in
+            pending -= 1
+            guard pending == 0, let self = self, let mine = mine, let theirs = theirs else { return }
+            let mutual = FriendsLogic.mutualFriends(mine: mine, theirs: theirs)
+            guard !mutual.isEmpty else { return }
+            self.mutualHeader.text = FriendsText.mutual(mutual.count)
+            self.mutualStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
+            for user in mutual { self.mutualStack.addArrangedSubview(self.mutualChip(user)) }
+            self.mutualHeader.isHidden = false
+            self.mutualScroll.isHidden = false
+        }
+        FriendsAPI.friends(of: viewer) { mine = $0; finish() }
+        FriendsAPI.friends(of: username) { theirs = $0; finish() }
+    }
+
+    private func mutualChip(_ user: String) -> UIView {
+        let avatar = UIImageView()
+        avatar.backgroundColor = separator
+        avatar.layer.cornerRadius = 24; avatar.clipsToBounds = true; avatar.contentMode = .scaleAspectFill
+        avatar.widthAnchor.constraint(equalToConstant: 48).isActive = true
+        avatar.heightAnchor.constraint(equalToConstant: 48).isActive = true
+        ArenaImageLoader.load(URL(string: "https://images.hive.blog/u/\(user)/avatar/small"), into: avatar)
+        let name = UILabel()
+        name.text = "@" + user; name.font = .systemFont(ofSize: 10); name.textColor = textSecondary
+        name.textAlignment = .center; name.lineBreakMode = .byTruncatingTail
+        let chip = UIStackView(arrangedSubviews: [avatar, name])
+        chip.axis = .vertical; chip.spacing = 4; chip.alignment = .center
+        chip.widthAnchor.constraint(equalToConstant: 64).isActive = true
+        chip.accessibilityIdentifier = user
+        chip.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(mutualTapped(_:))))
+        return chip
+    }
+
+    @objc private func mutualTapped(_ g: UITapGestureRecognizer) {
+        guard let user = g.view?.accessibilityIdentifier else { return }
+        let profile = ProfileViewController(username: user, isSelf: user == viewer)
+        if let nav = navigationController { nav.pushViewController(profile, animated: true) }
+        else { present(profile, animated: true) }
     }
 
     private func loadAvatar() {

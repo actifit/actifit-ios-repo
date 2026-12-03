@@ -50,7 +50,6 @@ struct Messages {
     static let current_workout_settings_based = "based on your settings choice. Are you sure you want to proceed? "
     static let min_activity_steps_count_error = "You have not reached the minimum "
     static let validatingCredentials = "Validating Credentials..."
-    static let steemit_url = "https://www.steemit.com/"
     
     static let loginMessage = "Login Successful"
     static let updatedSettings = "Settings Updated"
@@ -76,9 +75,6 @@ struct Messages {
 //MARK: AppCenter Secrets
 struct AppCenter {
     static let SecretKey = Secrets.appCenterSecret
-    static let redirectURI = "actifitcb%3A%2F%2Ffitbitcallback"//"redirectURI"
-    static let clientID = "22D54N"
-    static let defaultScope = "activity%20heartrate%20location%20profile%20weight"
 }
 
 //MARK: Activity Model Keys
@@ -184,9 +180,6 @@ enum HttpMethods  {
 
 //API URLS
 enum ApiUrls {
-    static let sendBalanceAndHive = "https://api.actifit.io/performTrxPost/"
-    static let broadCastQueryAPI = "https://api.actifit.io/performTrx/"
-    static let afitAmountSent = "https://api2.actifit.io/tipAccount/"
     static let notificationRead = "https://chat-api.peakd.com/api/readNotifications/"
     static let notificationStats = "https://chat-api.peakd.com/api/stats"
     static let castSurveyURL = "https://api.actifit.io/voteSurvey?"
@@ -208,18 +201,12 @@ enum ApiUrls {
     static let hiveBlogURL = "https://api.syncad.com/"
     // Phase 1 — Wallet parity (Android port)
     static let pendingRewards = "https://api.actifit.io/pendingRewards"
-    static let claimRewards = "https://api.actifit.io/claimRewards"
     static let hiveRPCNode = "https://hiveapi.actifit.io"
     // Phase 2 — Gadget marketplace parity (Android port)
     static let products = "https://api.actifit.io/products"
     static let nonConsumedGadgets = "https://api.actifit.io/nonConsumedGadgetsByUser/"
     static let consumedGadgets = "https://api.actifit.io/consumedGadgetsByUser/"
     static let exchangeAfitPrice = "https://api.actifit.io/exchangeAFITPrice"
-    static let buyGadgetConfirm = "https://api.actifit.io/buyGadget/"
-    static let buyGadgetHiveConfirm = "https://api.actifit.io/buyGadgetHive/"
-    static let activateGadgetConfirm = "https://api.actifit.io/activateGadget/"
-    static let deactivateGadgetConfirm = "https://api.actifit.io/deactivateGadget/"
-    static let actifitMarketAccount = "actifit.market"
     static let gadgetImageBase = "https://actifit.io/img/gadgets/"
     // Dashboard revamp
     static let estimatedReward = "https://api.actifit.io/getEstimatedReward"

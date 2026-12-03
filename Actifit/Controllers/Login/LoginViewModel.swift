@@ -79,16 +79,6 @@ class LoginViewModel {
         }
     }
     
-  //ali.jaber
-  //password: kbxqnym6xrsxctwoz27g0ol6q09aqkvn5ty3brqtlc
-//ppkey: 5HyM8Coizc88mXBSsA13km8NiQj96BtK8HyR69X2YkRbDf4drhB
-   
-        //5JsDjHm59mojuhKEDk3ffDm9NBemmL98SQBzzELbpELs1EnCSy5
-    //hive.guy
-    
-//user: vevita
-//
-//key: 5JeAQvwUdeuvZvSbvHW24r5jQrQ1kLXHcyn3Echqg6b2LkJHhhe
 
   private func getBannerImage() {
       imageLoaderVisibilitySubject.send(true)
@@ -121,6 +111,7 @@ class LoginViewModel {
           UserDefaults.standard.username = user.userdata.name
           UserDefaults.standard.privatePostingKey = privatePostingKey
           UserDefaults.standard.authToken = user.token
+          UserDefaults.standard.set(Date(), forKey: "authTokenIssuedAt")
         self.proccessSuccessSubject.send(true)
         case .failure(_):
             self.proccessSuccessSubject.send(false)

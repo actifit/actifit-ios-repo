@@ -544,5 +544,3 @@ final class QRScannerViewController: UIViewController, AVCaptureMetadataOutputOb
         dismiss(animated: true)
     }
 }
-//hive.guy
-//5JsDjHm59mojuhKEDk3ffDm9NBemmL98SQBzzELbpELs1EnCSy5

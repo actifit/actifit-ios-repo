@@ -34,7 +34,6 @@ class ActivityTrackingVC: UIViewController, UIImagePickerControllerDelegate,UINa
   @IBOutlet weak var stepsCountLabel : EFCountingLabel!
 
   @IBOutlet weak var topGuestHeader: UIView!
-  var authenticationController: AuthenticationController?
   @IBOutlet weak var switchBtn: UIButton!
   @IBOutlet weak var threeSpeakVideoBtn: UIButton!
   @IBOutlet weak var topUserHeaderView: UIStackView!
@@ -93,6 +92,10 @@ class ActivityTrackingVC: UIViewController, UIImagePickerControllerDelegate,UINa
   @IBOutlet weak var cloudBtn: UIButton!
   let activityManager = CMMotionActivityManager()
   private let pedometer = CMPedometer()
+  /// Real distance (metres) / active calories (kcal) from the active source; `-1` means the
+  /// source didn't provide it, so the dashboard falls back to a step-derived estimate.
+  private var liveDistanceMeters: Double = -1
+  private var liveCalories: Double = -1
 
   var startDate = Date()
   var timer : Timer?
@@ -111,8 +114,11 @@ class ActivityTrackingVC: UIViewController, UIImagePickerControllerDelegate,UINa
   var revampGoalLabel: UILabel?
   var revampPctLabel: UILabel?
   var revampBigStepLabel: UILabel?
+  var revampGiftBtn: UIButton?
+  /// Throttles re-fetching the server AFIT estimate as steps change (avoids spamming the endpoint).
+  private var lastEstRewardSteps: Int = -1
   /// Last step count pushed into the revamp hero, so every source (device /
-  /// HealthKit / Fitbit) refreshes it while we avoid re-animating on no-op repeats.
+  /// HealthKit) refreshes it while we avoid re-animating on no-op repeats.
   var lastRevampSteps = -1
   var auraView: AuraView?
   var streakDayCircles: [UIView] = []
@@ -122,7 +128,11 @@ class ActivityTrackingVC: UIViewController, UIImagePickerControllerDelegate,UINa
   var revampVotingLabel: UILabel?
   var revampEstRewardLabel: UILabel?
   var revampNudgeCard: UIView?
+  var dhfVoteCard: DhfVoteCard?
+  /// The tracking mode the dashboard last drew, to notice a change made on another screen.
+  var appliedTrackingMode: TrackingMode?
   var revampCommunityStack: UIStackView?
+  var revampArenaCard: ArenaHomeCardView?
   var revampRouteSummaryLabel: UILabel?
   var revampTweetBanners: [BannerImageModel] = []
   var lastNewsCarouselWidth: CGFloat = 0
@@ -205,27 +215,13 @@ class ActivityTrackingVC: UIViewController, UIImagePickerControllerDelegate,UINa
     }
   }
 
+  // Legacy storyboard buttons (hidden under the revamp overlay); they forward to the revamp actions.
   @IBAction func switchBtnTapped(_ sender: Any) {
-    toogleCloudAndWatchBtns()
-  }
-
-  private func toogleCloudAndWatchBtns() {
-    viewModel.switchSensor(isThirdParty: !viewModel.isThirdPartySensor)
-    if !viewModel.isThirdPartySensor {
-      cloudBtn.isHidden = true
-      appleWatchBtn.isHidden = true
-      queryAndUpdateDatafromMidnight()
-    } else {
-      cloudBtn.isHidden = false
-      appleWatchBtn.isHidden = false
-      pieChart(stepsCount: viewModel.lastFitbitSteps)
-    }
+    revampCycleTrackingMode()
   }
 
   @IBAction func appleWatchTapped(_ sender: Any) {
-    if let lastSyncDate = viewModel.lastSyncFitbitDate, lastSyncDate != "" {
-      showToast(message: "Last Synchronization at: \(lastSyncDate)")
-    }
+    revampSourceLogoTapped()
   }
   
   @IBAction func cloudBtnTapped(_ sender: Any) {
@@ -234,24 +230,60 @@ class ActivityTrackingVC: UIViewController, UIImagePickerControllerDelegate,UINa
     case .health:
       syncHealthSteps()
     case .fitbit:
-      self.authenticationController = AuthenticationController(delegate: self)
-      self.authenticationController?.login(fromParentViewController: self)
+      // the Fitbit login no longer works (legacy API retired); offer Apple Health instead
+      showFitbitRetiredAlert(onUseAppleHealth: { [weak self] in self?.switchToAppleHealth() })
     case .device:
       break   // device mode auto-syncs; no manual sync needed
+    }
+  }
+
+  private func switchToAppleHealth() {
+    viewModel.trackingMode = .health
+    liveDistanceMeters = -1
+    liveCalories = -1
+    applyTrackingModeUI()
+    syncHealthSteps()
+  }
+
+  override func viewDidAppear(_ animated: Bool) {
+    super.viewDidAppear(animated)
+    if viewModel.trackingMode == .fitbit && !FitbitRetired.shownThisLaunch {
+      FitbitRetired.shownThisLaunch = showFitbitRetiredAlert(onUseAppleHealth: { [weak self] in
+        self?.switchToAppleHealth()
+      })
     }
   }
 
   /// Reads today's step count from Apple Health (Watch/Health app) and displays it.
   func syncHealthSteps() {
     HealthKitManager.shared.requestAuthorization { [weak self] success, _ in
-      guard let self = self, success else { return }
-      HealthKitManager.shared.retrieveStepCount { steps in
+      guard let self = self else { return }
+      // Fail loudly instead of silently: an unavailable/denied HealthKit used to leave the
+      // cloud button looking dead (no toast, no change). Tell the user what happened.
+      guard success else {
+        DispatchQueue.main.async {
+          self.showToast(message: "Apple Health is unavailable or permission was denied. Enable it in Settings → Health → Actifit.")
+        }
+        return
+      }
+      HealthKitManager.shared.retrieveTodayMetrics { steps, distanceMeters, kcal in
         DispatchQueue.main.async {
           self.viewModel.lastHealthSteps = Int(steps)
           self.viewModel.updateHealthSyncDate()
           self.initialStepCount = Int(steps)
+          // Real Health distance/calories (-1 when Health has no source → estimate).
+          self.liveDistanceMeters = distanceMeters
+          self.liveCalories = kcal
+          self.lastRevampSteps = -1   // force the rings to refresh with the new real values
           self.showStepsCount(count: Int(steps))
-          self.showToast(message: "Synced \(Int(steps)) steps from Apple Health")
+          // A "successful" sync can still read 0 — HealthKit never reveals whether *read*
+          // access was granted, so 0 means either an empty Health store or a silent denial.
+          // Spell that out rather than showing a bare "Synced 0 steps".
+          if Int(steps) == 0 {
+            self.showToast(message: "Synced 0 steps — check that Apple Health has today's data and Actifit has permission (Settings → Health → Actifit).")
+          } else {
+            self.showToast(message: "Synced \(Int(steps)) steps from Apple Health")
+          }
         }
       }
     }
@@ -266,11 +298,7 @@ class ActivityTrackingVC: UIViewController, UIImagePickerControllerDelegate,UINa
                   print("Steps Retrieved:", steps)
                   DispatchQueue.main.async {
                     self.initialStepCount = Int(steps)
-                      if self.viewModel.isThirdPartySensor {
-                          self.showStepsCount(count: self.viewModel.lastFitbitSteps)
-                      } else {
-                          self.showStepsCount(count: Int(steps))
-                      }
+                    self.showStepsCount(count: Int(steps))
                   }
               }
           }
@@ -434,8 +462,13 @@ class ActivityTrackingVC: UIViewController, UIImagePickerControllerDelegate,UINa
   func openNativeProfile() {
     guard let username = User.current()?.steemit_username else { return }
     let vc = ProfileViewController(username: username, isSelf: true)
-    vc.modalPresentationStyle = .fullScreen
-    present(vc, animated: true)
+    // Pushed (not presented full screen) so the tab bar stays visible.
+    if let nav = navigationController {
+      nav.pushViewController(vc, animated: true)
+    } else {
+      vc.modalPresentationStyle = .fullScreen
+      present(vc, animated: true)
+    }
   }
 
   private func scaleEarnButton() {
@@ -471,15 +504,19 @@ class ActivityTrackingVC: UIViewController, UIImagePickerControllerDelegate,UINa
       if viewModel.shouldScalePrizeButton  {
           viewModel.initializePrizesValues()
       UIView.animate(withDuration: 0.5, delay: 0.0, options: [.repeat, .autoreverse, .allowUserInteraction], animations: {
-        self.giftButton.transform = CGAffineTransform(scaleX: 0.90, y: 0.90)
+        self.giftButton?.transform = CGAffineTransform(scaleX: 0.90, y: 0.90)
+        // The revamp dashboard shows its own gift button (the visible one) — bounce it too.
+        self.revampGiftBtn?.transform = CGAffineTransform(scaleX: 0.90, y: 0.90)
       }, completion: nil)
     }
   }
 
 
   func stopPrizeButtonScaling() {
-    giftButton.layer.removeAllAnimations()
-    giftButton.transform = CGAffineTransform.identity
+    giftButton?.layer.removeAllAnimations()
+    giftButton?.transform = CGAffineTransform.identity
+    revampGiftBtn?.layer.removeAllAnimations()
+    revampGiftBtn?.transform = CGAffineTransform.identity
   }
 
   func stopPostButtonScaling() {
@@ -508,16 +545,13 @@ class ActivityTrackingVC: UIViewController, UIImagePickerControllerDelegate,UINa
 
   private func openGadgetMarket() {
     dismiss(animated: true) { [weak self] in
-      guard let self = self else { return }
-      let nav = UINavigationController(rootViewController: MarketViewController.create())
-      nav.modalPresentationStyle = .fullScreen
-      self.present(nav, animated: true)
+      self?.showMarket()
     }
   }
 
   @IBAction func giftButtonTapped(_ sender: Any) {
     if viewModel.isLoggedIn {
-        present(AdsOptionsViewController.create(steps: viewModel.isThirdPartySensor ? viewModel.lastFitbitSteps : initialStepCount ,animateButton: viewModel.canSeeAd,  prizeSelection: { [weak self] prizeType in
+        present(AdsOptionsViewController.create(steps: initialStepCount,animateButton: viewModel.canSeeAd,  prizeSelection: { [weak self] prizeType in
           if(prizeType != .close) {
             self?.stopPrizeButtonScaling()
           }
@@ -876,7 +910,12 @@ class ActivityTrackingVC: UIViewController, UIImagePickerControllerDelegate,UINa
 
   @IBAction func settingstapped(_ sender: Any) {
     if viewModel.isLoggedIn {
-      self.navigationController?.pushViewController(SettingsVC.instantiateWithStoryboard(appStoryboard: .SB_Main), animated: true)
+      // Open Settings inside the More tab so the tab bar stays visible.
+      if let tabs = tabBarController as? TabbarController {
+        tabs.showSettings()
+      } else {
+        self.navigationController?.pushViewController(SettingsVC.instantiateWithStoryboard(appStoryboard: .SB_Main), animated: true)
+      }
     } else {
       showToast(message: "Please login first")
     }
@@ -1027,7 +1066,6 @@ class ActivityTrackingVC: UIViewController, UIImagePickerControllerDelegate,UINa
 
   override func viewWillAppear(_ animated: Bool) {
     super.viewWillAppear(animated)
-    viewModel.clearFitBitSteps()
     DispatchQueue.main.asyncAfter(deadline: .now() + 2.5, execute:  {
       self.scaleEarnButton()
       self.scaleWaveBtn()
@@ -1036,10 +1074,23 @@ class ActivityTrackingVC: UIViewController, UIImagePickerControllerDelegate,UINa
     DispatchQueue.main.asyncAfter(deadline: .now() + 0.5, execute: {
       self.scalePrizeButton()
     })
-    self.navigationController?.setNavigationBarHidden(animated, animated: false)
+    // The dashboard sits in the Home tab's own navigation controller and draws its own header.
+    self.navigationController?.setNavigationBarHidden(true, animated: false)
     self.checkAuthorizationStatusAndStartTracking()
+    // Re-read the companion so a pick made on the Profile screen shows here too. The dashboard
+    // otherwise only resolves it once at build, so it kept rendering the old animal on return.
+    let companionUser = User.current()?.steemit_username.byTrimming(string: "@") ?? ""
+    auraView?.setCompanion(CompanionUtil.resolveCompanion(username: companionUser, isSelf: true))
     displayUserAndRank()
     everyDayChart()
+    revampArenaCard?.refresh(user: arenaCurrentUser())
+    // "Use Apple Health" in Post & Earn or Settings changes the mode while the dashboard is hidden
+    if appliedTrackingMode != nil && appliedTrackingMode != viewModel.trackingMode && viewModel.trackingMode == .health {
+      switchToAppleHealth()
+    } else {
+      applyTrackingModeUI()
+    }
+    DhfVotePrompt.onDashboardAppear(from: self) { [weak self] in self?.dhfVoteCard?.refresh() }
       if !self.viewModel.canPost {
           DispatchQueue.main.asyncAfter(deadline: .now() + 1, execute: {
               self.stopPostButtonScaling()
@@ -1063,7 +1114,9 @@ class ActivityTrackingVC: UIViewController, UIImagePickerControllerDelegate,UINa
     xAxis.labelFont = .systemFont(ofSize: 8)
     xAxis.granularityEnabled = true
     xAxis.granularity = 0.5
-    xAxis.labelCount = 96
+    // Keep the hourly axis readable instead of cramming all 96 quarter-hour ticks.
+    xAxis.setLabelCount(8, force: false)
+    xAxis.labelRotationAngle = -45
     xAxis.spaceMax = 73.0
     let leftAxisFormatter = NumberFormatter()
     leftAxisFormatter.minimumFractionDigits = 0
@@ -1215,17 +1268,15 @@ class ActivityTrackingVC: UIViewController, UIImagePickerControllerDelegate,UINa
 
           let totalSteps = pedometerData.numberOfSteps.intValue
           switch self.viewModel.trackingMode {
-          case .fitbit:
-              // Fitbit: display the last synced Fitbit count (synced on demand via the cloud button).
-              self.viewModel.updateDateSync()
-              self.initialStepCount = self.viewModel.lastFitbitSteps
-              self.showStepsCount(count: self.viewModel.lastFitbitSteps)
           case .health:
               // Apple Health: display the last synced Health count (synced on demand via the cloud button).
               self.initialStepCount = self.viewModel.lastHealthSteps
               self.showStepsCount(count: self.viewModel.lastHealthSteps)
-          case .device:
-              // Device (CoreMotion): live, auto-synced.
+          case .device, .fitbit:
+              // Device (CoreMotion): live, auto-synced; a legacy Fitbit user counts phone steps too. CMPedometer gives real distance
+              // (but no calories, so those stay a step estimate).
+              self.liveDistanceMeters = pedometerData.distance?.doubleValue ?? -1
+              self.liveCalories = -1
               UserDefaults.standard.lastSynchronizedSteps = totalSteps
               self.showStepsCount(count: totalSteps)
               if self.initialStepCount != totalSteps {
@@ -1510,11 +1561,6 @@ extension ActivityTrackingVC {
 
   //ask pedometer to start updating the user data on regular basis
   private func startQueryingActivityEveryTwoSecond() {
-    if viewModel.isThirdPartySensor {
-      self.initialStepCount = UserDefaults.standard.lastSynchronizedSteps
-      self.pieChart(stepsCount: viewModel.lastFitbitSteps)
-    }
-
       self.queryAndUpdateDatafromMidnight(isFromThirdParty: viewModel.isThirdPartySensor)
       self.queryAndUpdateDatafromMidnightFifteenMinute()
   }
@@ -1523,12 +1569,8 @@ extension ActivityTrackingVC {
   private func showStepsCount(count : Int) {
     self.pieChart(stepsCount: count)
     // Keep the revamped hero (big number + activity rings) in sync for EVERY
-    // source — device sensors, Apple Health and Fitbit all funnel through here.
+    // source — device sensors and Apple Health both funnel through here.
     refreshRevampSteps(count)
-      if viewModel.isFitSystemSelected {
-      self.stepsCountLabel.text = "Fitbit Tracking Mode On"
-      return
-    }
 
     let formatter = NumberFormatter()
     formatter.numberStyle = .decimal
@@ -1597,7 +1639,10 @@ extension ActivityTrackingVC {
         xAxis.labelFont = .systemFont(ofSize: 8)
         xAxis.granularityEnabled = true
         xAxis.granularity = 1.0
-        xAxis.labelCount = 96
+        // 96 quarter-hour slots overlapped when every label was drawn; show a
+        // sparse, angled subset so the times stay readable (Charts thins them).
+        xAxis.setLabelCount(8, force: false)
+        xAxis.labelRotationAngle = -45
         xAxis.valueFormatter = IndexAxisValueFormatter(values: timeSlot)
         let set1 = BarChartDataSet(entries: entriesFifteenMinuteIntervel, label: "Today Activity Details")
         let data = BarChartData(dataSet: set1)
@@ -1648,25 +1693,6 @@ extension ActivityTrackingVC: UICollectionViewDelegate, UICollectionViewDataSour
   }
 }
 
-extension ActivityTrackingVC: AuthenticationProtocol {
-  func authorizationDidFinish(_ success: Bool) {
-    guard let authToken = authenticationController?.authenticationToken else {
-        viewModel.switchSensor(isThirdParty: false)
-      return
-    }
-    FitbitAPI.sharedInstance.authorize(with: authToken)
-    let _ = StepStat.fetchTodaysStepStat(forDate: self.activityDateToSave) { [weak self] stepStat, error in
-      guard let self = self else { return }
-      let steps = stepStat?.steps ?? 0
-      self.initialStepCount = Int(steps)
-      self.showStepsCount(count:  self.initialStepCount)
-      viewModel.switchSensor(isThirdParty: true)
-      self.viewModel.switchToFitbitSensor(steps: Int(stepStat?.steps ?? 0))
-
-    }
-  }
-}
-
 // MARK: - Dashboard revamp (Android redesign) — first pass: header + hero activity card
 // Adds an opaque programmatic overlay on top of the existing storyboard dashboard and
 // re-points the tracking outlets (pie chart, step label, avatar, rank, date) to the new
@@ -1710,8 +1736,13 @@ extension ActivityTrackingVC {
         content.addArrangedSubview(buildRevampHeroCard())
         content.addArrangedSubview(buildRevampNewsCarousel())
         content.addArrangedSubview(buildRevampNudgeCard())
+        let dhfCard = DhfVoteCard(host: self)
+        dhfVoteCard = dhfCard
+        content.addArrangedSubview(dhfCard)
+        content.addArrangedSubview(buildRevampArenaCard())
         content.addArrangedSubview(buildRevampCommunityCard())
         content.addArrangedSubview(buildRevampRouteCard())
+        content.addArrangedSubview(buildRevampWorkoutCard())
         content.addArrangedSubview(buildRevampEarningsCard())
         content.addArrangedSubview(buildRevampActionButtons())
         content.addArrangedSubview(buildRevampChartCard())
@@ -1723,14 +1754,21 @@ extension ActivityTrackingVC {
         let user = User.current()?.steemit_username.byTrimming(string: "@") ?? ""
         auraView?.setCompanion(CompanionUtil.resolveCompanion(username: user, isSelf: true))
         pieChart(stepsCount: initialStepCount)   // updates the hidden dummy pie harmlessly
-        updateAura(steps: initialStepCount)
+        // Funnel the initial paint through refreshRevampSteps (not updateAura directly) so the
+        // counter text and 📏/🔥 metrics line get set too — updateAura only draws the rings now.
+        refreshRevampSteps(initialStepCount)
 
         viewModel.votingStatusPublisher.receive(on: DispatchQueue.main).sink { [weak self] model in
             self?.revampVotingLabel?.text = model.status?.isVoting == false ? (model.rewardStart ?? "") : "Rewards cycle in progress…"
         }.store(in: &cancellables)
-        fetchEstimatedReward(steps: initialStepCount)
+        // (Estimate is now fetched via refreshRevampSteps above, and refreshed as steps change.)
         fetchTweets()
         NotificationCenter.default.addObserver(self, selector: #selector(refreshRouteCard), name: RouteRecordingManager.recordingStopped, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(dhfReturnedFromWeb), name: Notification.Name.UIApplicationWillEnterForeground, object: nil)
+    }
+
+    @objc private func dhfReturnedFromWeb() {
+        DhfVotePrompt.onReturnFromWeb(from: self) { [weak self] in self?.dhfVoteCard?.refresh() }
     }
 
     // MARK: Route Tracking card
@@ -1831,6 +1869,43 @@ extension ActivityTrackingVC {
         present(RouteMapViewController.create(mode: .live, activityType: type), animated: true)
     }
 
+    // MARK: Workout Wizard card (Android btn_start_workout_section)
+
+    private func buildRevampWorkoutCard() -> UIView {
+        let card = revampCard()
+        card.backgroundColor = UIColor(red: 0.99, green: 0.94, blue: 0.95, alpha: 1)
+        let icon = UILabel(); icon.text = "🏋️"; icon.font = .systemFont(ofSize: 16); icon.setContentHuggingPriority(.required, for: .horizontal)
+        let title = UILabel(); title.text = WorkoutText.screenTitle; title.font = .systemFont(ofSize: 16, weight: .bold); title.textColor = UIColor(white: 0.13, alpha: 1)
+        let header = UIStackView(arrangedSubviews: [icon, title]); header.axis = .horizontal; header.spacing = 8; header.alignment = .center
+        let subtitle = UILabel()
+        subtitle.text = WorkoutText.cardSubtitle
+        subtitle.font = .systemFont(ofSize: 14)
+        subtitle.textColor = UIColor(white: 0.35, alpha: 1)
+        subtitle.numberOfLines = 0
+        let startBtn = UIButton(type: .system)
+        startBtn.setTitle("💪  " + WorkoutText.startWorkout, for: .normal)
+        startBtn.setTitleColor(.white, for: .normal)
+        startBtn.titleLabel?.font = .systemFont(ofSize: 16, weight: .bold)
+        startBtn.backgroundColor = revampRed
+        startBtn.layer.cornerRadius = 24
+        startBtn.heightAnchor.constraint(equalToConstant: 50).isActive = true
+        startBtn.accessibilityIdentifier = "startWorkout"
+        startBtn.addTarget(self, action: #selector(workoutWizardTapped), for: .touchUpInside)
+        let vstack = UIStackView(arrangedSubviews: [header, subtitle, startBtn])
+        vstack.axis = .vertical; vstack.spacing = 12
+        vstack.isLayoutMarginsRelativeArrangement = true
+        vstack.layoutMargins = UIEdgeInsets(top: 14, left: 16, bottom: 14, right: 16)
+        vstack.translatesAutoresizingMaskIntoConstraints = false
+        card.addSubview(vstack)
+        pinToEdges(vstack, card)
+        return card
+    }
+
+    @objc private func workoutWizardTapped() {
+        guard User.current() != nil else { return showToast(message: WorkoutText.loginFirst) }
+        navigationController?.pushViewController(WorkoutWizardViewController(), animated: true)
+    }
+
     // MARK: Community strip
 
     private func fetchTweets() {
@@ -1898,9 +1973,20 @@ extension ActivityTrackingVC {
     }
 
     @objc private func revampEarningsMarketTapped() {
-        let nav = UINavigationController(rootViewController: MarketViewController.create())
-        nav.modalPresentationStyle = .fullScreen
-        present(nav, animated: true)
+        showMarket()
+    }
+
+    /// Opens the Market tab rather than a second, full-screen copy of the Market that would
+    /// cover the tab bar.
+    private func showMarket() {
+        if let tabs = tabBarController {
+            tabs.selectedIndex = 2
+            tabs.delegate?.tabBarController?(tabs, didSelect: tabs.selectedViewController ?? self)
+        } else {
+            let nav = UINavigationController(rootViewController: MarketViewController.create())
+            nav.modalPresentationStyle = .fullScreen
+            present(nav, animated: true)
+        }
     }
 
     private func fetchEstimatedReward(steps: Int) {
@@ -1927,6 +2013,10 @@ extension ActivityTrackingVC {
         avatar.backgroundColor = UIColor(white: 0.9, alpha: 1)
         avatar.isUserInteractionEnabled = true
         avatar.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(openProfileFromRevamp)))
+        avatar.isAccessibilityElement = true
+        avatar.accessibilityTraits = UIAccessibilityTraitButton
+        avatar.accessibilityLabel = "Profile"
+        avatar.accessibilityIdentifier = "dashboardAvatar"
         avatar.image = userImage?.image
         userImage = avatar   // re-point
 
@@ -1986,27 +2076,36 @@ extension ActivityTrackingVC {
 
         let aura = AuraView()
         aura.translatesAutoresizingMaskIntoConstraints = false
+        // Clean disc behind the counter, matching the card colour (Android AuraView parity).
+        aura.centerDiscColor = card.backgroundColor
         auraView = aura
+
+        // The disc gives the counter a clean surface; the counter colour is milestone-driven at
+        // runtime in refreshRevampSteps (brand red below the goal, green once hit) — matching
+        // Android's tv_step_count_hc. Secondary grey for the goal + metrics lines.
+        let textSecondary = UIColor(white: 0.46, alpha: 1)  // ~#757575
 
         let bigStep = UILabel()
         bigStep.text = "0"
-        bigStep.font = .systemFont(ofSize: 32, weight: .bold)
+        bigStep.font = .systemFont(ofSize: 26, weight: .bold)
         bigStep.textColor = revampRed
         bigStep.textAlignment = .center
         revampBigStepLabel = bigStep
 
         let goalLabel = UILabel()
-        goalLabel.font = .systemFont(ofSize: 13)
-        goalLabel.textColor = .darkGray
+        goalLabel.font = .systemFont(ofSize: 12)
+        goalLabel.textColor = textSecondary
         goalLabel.textAlignment = .center
         goalLabel.text = "/ 10,000 steps"
         revampGoalLabel = goalLabel
 
+        // Third line surfaces distance + calories (populated in updateRevampGoal); was "% to goal".
+        // Bold for legibility (Android parity).
         let pctLabel = UILabel()
-        pctLabel.font = .systemFont(ofSize: 12)
-        pctLabel.textColor = .gray
+        pctLabel.font = .systemFont(ofSize: 11, weight: .bold)
+        pctLabel.textColor = textSecondary
         pctLabel.textAlignment = .center
-        pctLabel.text = "0% to goal"
+        pctLabel.text = ""
         revampPctLabel = pctLabel
 
         let centerText = UIStackView(arrangedSubviews: [bigStep, goalLabel, pctLabel])
@@ -2047,7 +2146,7 @@ extension ActivityTrackingVC {
         let cloudTR = revampIconButton(system: "icloud.and.arrow.down.fill", action: #selector(cloudBtnTapped(_:)))
         revampCloudBtn = cloudTR
         let shareBL = revampIconButton(system: "square.and.arrow.up", action: #selector(revampShareTapped))
-        // Bottom-right: cycle device -> Apple Health -> Fitbit -> device.
+        // Bottom-right: switch between device and Apple Health.
         let swapBR = revampIconButton(system: "arrow.left.arrow.right", action: #selector(revampCycleTrackingMode))
         [sensorTL, cloudTR, shareBL, swapBR].forEach { auraContainer.addSubview($0) }
         NSLayoutConstraint.activate([
@@ -2196,6 +2295,7 @@ extension ActivityTrackingVC {
 
     private func buildRevampActionButtons() -> UIView {
         let gift = revampRedActionButton(system: "gift.fill", action: #selector(giftButtonTapped(_:)))
+        revampGiftBtn = gift   // keep a reference so the prize bounce animates the visible button
         let refer = revampRedActionButton(system: "person.badge.plus.fill", action: #selector(referralsBtnTapped(_:)))
         let buy = revampRedActionButton(system: "chart.line.uptrend.xyaxis", action: #selector(exchangeBtnTapped(_:)))
         let waves = revampRedActionButton(system: "bubble.left.and.bubble.right.fill", action: #selector(wavesBtnTapped(_:)))
@@ -2430,7 +2530,7 @@ extension ActivityTrackingVC {
     }
 
     @objc private func revampCommunitySeeAll() {
-        tabBarController?.selectedIndex = 2   // Social tab
+        tabBarController?.selectedIndex = 1   // Social tab (0=Home, 1=Social, 2=Market)
     }
 
     private func fetchCommunity() {
@@ -2468,6 +2568,21 @@ extension ActivityTrackingVC {
         let col = UIStackView(arrangedSubviews: [avatar, name, stepsL]); col.axis = .vertical; col.spacing = 2; col.alignment = .center
         col.widthAnchor.constraint(equalToConstant: 64).isActive = true
         return col
+    }
+
+    /// The user's most urgent Arena challenge, or an invitation to the open ones. Both open in
+    /// the Arena tab.
+    private func buildRevampArenaCard() -> UIView {
+        let card = ArenaHomeCardView()
+        // Opened inside the Arena tab, so Back leads to the Arena list (as on Android).
+        card.onOpenChallenge = { [weak self] id in
+            (self?.tabBarController as? TabbarController)?.showArena(challengeId: id)
+        }
+        card.onOpenArena = { [weak self] in
+            (self?.tabBarController as? TabbarController)?.showArena()
+        }
+        revampArenaCard = card
+        return card
     }
 
     private func buildRevampNudgeCard() -> UIView {
@@ -2561,33 +2676,58 @@ extension ActivityTrackingVC {
 
     /// Single, deduped entry point for pushing a step count into the revamp hero.
     /// Called from every step source (the CoreMotion notification and the
-    /// HealthKit/Fitbit display funnel `showStepsCount`); skips no-op repeats so
+    /// HealthKit display funnel `showStepsCount`); skips no-op repeats so
     /// the activity rings don't re-animate on identical values.
     func refreshRevampSteps(_ steps: Int) {
+        // Cheap text refresh always runs (so real distance/calories surface even when the
+        // step count itself hasn't changed); the expensive ring re-animation stays guarded.
+        revampBigStepLabel?.text = "\(steps)"
+        // Milestone colour (Android parity): brand red until the 10k goal, green once reached.
+        revampBigStepLabel?.textColor = steps >= 10000 ? UIColor(red: 0, green: 0.5, blue: 0, alpha: 1) : revampRed
+        updateRevampGoal(steps: steps)
+        // Keep the server AFIT estimate fresh as steps accumulate (Android re-fetches on updates);
+        // throttled by step delta so we don't hammer the endpoint on every 2s pedometer tick.
+        if lastEstRewardSteps < 0 || abs(steps - lastEstRewardSteps) >= 250 {
+            lastEstRewardSteps = steps
+            fetchEstimatedReward(steps: steps)
+        }
         guard steps != lastRevampSteps else { return }
         lastRevampSteps = steps
         updateAura(steps: steps)
     }
 
+    /// Effective distance (metres) + calories for display: the active source's real values
+    /// when available, otherwise a step-derived estimate. The booleans say which is which.
+    private func effectiveMetrics(steps: Int) -> (dist: Double, cal: Double, distReal: Bool, calReal: Bool) {
+        let distReal = liveDistanceMeters >= 0
+        let calReal = liveCalories >= 0
+        return (distReal ? liveDistanceMeters : Double(steps) * 0.762,
+                calReal ? liveCalories : Double(steps) * 0.04,
+                distReal, calReal)
+    }
+
     func updateRevampGoal(steps: Int) {
-        let pct = min(100, max(0, Int((Double(steps) / 10000.0) * 100)))
-        revampPctLabel?.text = "\(pct)% to goal"
+        // Distance + calories under the count (Android PR 82 parity). Real source data shows
+        // as-is; step-derived estimates carry an "≈". Distance honours the user's measurement
+        // system (km / mi) via the shared Route formatter.
+        let m = effectiveMetrics(steps: steps)
+        let distStr = (m.distReal ? "" : "≈") + Route.distanceString(m.dist)
+        let calStr = (m.calReal ? "" : "≈") + "\(Int(m.cal.rounded())) kcal"
+        // Leading LTR mark keeps the emoji/number order stable in RTL locales (Android textDirection=ltr).
+        revampPctLabel?.text = "\u{200E}📏 \(distStr)   🔥 \(calStr)"
     }
 
     // MARK: Aura + streak (Android CompanionUtil / streak parity)
 
     func updateAura(steps: Int) {
-        revampBigStepLabel?.text = "\(steps)"
-        updateRevampGoal(steps: steps)
         let streak = computeStreak()
         let level = CompanionUtil.levelFromStreak(streak)
         let hour = Calendar.current.component(.hour, from: Date())
         let wilting = CompanionUtil.isWilting(streak: streak, todaySteps: steps, hourOfDay: hour)
-        let distKm = Double(steps) * 0.762 / 1000.0
-        let cal = Double(steps) * 0.04
+        let m = effectiveMetrics(steps: steps)
         auraView?.setActivityRings(steps: CGFloat(steps) / 10000.0,
-                                   distance: CGFloat(distKm) / 8.0,
-                                   calories: CGFloat(cal) / 500.0,
+                                   distance: CGFloat(m.dist / 1000.0) / 8.0,
+                                   calories: CGFloat(m.cal) / 500.0,
                                    level: level, wilting: wilting)
         updateStreakStrip(streak: streak)
         updateRewardHint(steps: steps)
@@ -2649,20 +2789,22 @@ extension ActivityTrackingVC {
         }
     }
 
-    // MARK: - Tracking mode (device / Apple Health / Fitbit)
+    // MARK: - Tracking mode (device / Apple Health; Fitbit is legacy)
 
-    /// Bottom-right swap button: cycle device -> Apple Health -> Fitbit -> device.
+    /// Bottom-right swap button: switch between device and Apple Health.
     @objc func revampCycleTrackingMode() {
         let mode = viewModel.cycleTrackingMode()
+        // Clear the previous source's distance/calories so we don't show stale real data
+        // before the new source reports (each source repopulates these on its next update).
+        liveDistanceMeters = -1
+        liveCalories = -1
         applyTrackingModeUI()
         switch mode {
-        case .device:
+        case .device, .fitbit:
             queryAndUpdateDatafromMidnight()
         case .health:
             if viewModel.lastHealthSteps > 0 { showStepsCount(count: viewModel.lastHealthSteps) }
             syncHealthSteps()
-        case .fitbit:
-            showStepsCount(count: viewModel.lastFitbitSteps)
         }
         showToast(message: "Tracking source: \(modeName(mode))")
     }
@@ -2670,6 +2812,7 @@ extension ActivityTrackingVC {
     /// Reflects the active mode: cloud + source logo show only for Health/Fitbit.
     func applyTrackingModeUI() {
         let mode = viewModel.trackingMode
+        appliedTrackingMode = mode
         revampCloudBtn?.isHidden = (mode == .device)
         switch mode {
         case .device:
@@ -2687,8 +2830,7 @@ extension ActivityTrackingVC {
     @objc func revampSourceLogoTapped() {
         switch viewModel.trackingMode {
         case .fitbit:
-            let d = viewModel.lastSyncFitbitDate ?? ""
-            showToast(message: d.isEmpty ? "Fitbit — not synced yet" : "Last Fitbit sync: \(d)")
+            showFitbitRetiredAlert(onUseAppleHealth: { [weak self] in self?.switchToAppleHealth() })
         case .health:
             let d = viewModel.lastSyncHealthDate ?? ""
             showToast(message: d.isEmpty ? "Apple Health — not synced yet" : "Last Health sync: \(d)")
