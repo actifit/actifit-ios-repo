@@ -496,3 +496,8 @@
 "workout_plan_overview" = "वर्कआउट प्लान का अवलोकन";
 "workout_planning" = "वर्कआउट योजना";
 /* END Arena and Friends */
+
+/* Posts, comments and memos by accounts on @hiveio's phishing list */
+"phishing_hidden_notice" = "छिपाया गया: @hiveio ने @%1$@ को फ़िशिंग या धोखाधड़ी वाले लिंक फैलाने वाले खातों में रखा है। हो सकता है यह खाता हैक हुआ हो।";
+"phishing_show_text" = "टेक्स्ट दिखाएँ (लिंक बंद)";
+"phishing_hide_text" = "टेक्स्ट छिपाएँ";

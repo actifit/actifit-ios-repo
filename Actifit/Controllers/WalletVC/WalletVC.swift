@@ -659,6 +659,11 @@ struct HiveHistoryItem {
     let amount: String
     let date: String
     let memo: String
+    /// Who sent an incoming transfer ("" otherwise): its memo is hidden while @hiveio lists them.
+    let sender: String
+
+    /// The memo to show, decided when shown so a phishing list that arrives later still applies.
+    var shownMemo: String { return PhishingText.memo(memo, from: sender) }
 }
 
 /// Programmatic (storyboard-free) list of the user's on-chain Hive history
@@ -720,16 +725,17 @@ final class HiveHistoryViewController: UITableViewController {
                 let memo = d["memo"] as? String ?? ""
                 let outgoing = (from == username)
                 out.append(HiveHistoryItem(title: outgoing ? "Transfer Out → \(to)" : "Transfer In ← \(from)",
-                                           amount: (outgoing ? "-" : "+") + amount, date: ts, memo: memo))
+                                           amount: (outgoing ? "-" : "+") + amount, date: ts, memo: memo,
+                                           sender: outgoing ? "" : from))
             case "transfer_to_vesting":
-                out.append(HiveHistoryItem(title: "Power Up", amount: d["amount"] as? String ?? "", date: ts, memo: ""))
+                out.append(HiveHistoryItem(title: "Power Up", amount: d["amount"] as? String ?? "", date: ts, memo: "", sender: ""))
             case "withdraw_vesting":
-                out.append(HiveHistoryItem(title: "Power Down", amount: "-" + (d["vesting_shares"] as? String ?? ""), date: ts, memo: ""))
+                out.append(HiveHistoryItem(title: "Power Down", amount: "-" + (d["vesting_shares"] as? String ?? ""), date: ts, memo: "", sender: ""))
             case "claim_reward_balance":
                 let rewardHive = d["reward_hive"] as? String ?? ""
                 let rewardHbd = d["reward_hbd"] as? String ?? ""
                 out.append(HiveHistoryItem(title: "Claim Rewards", amount: rewardHive, date: ts,
-                                           memo: rewardHbd.isEmpty ? "" : "HBD: \(rewardHbd)"))
+                                           memo: rewardHbd.isEmpty ? "" : "HBD: \(rewardHbd)", sender: ""))
             default:
                 continue
             }
@@ -752,7 +758,7 @@ final class HiveHistoryViewController: UITableViewController {
         let item = items[indexPath.row]
         cell.textLabel?.text = "\(item.title)   \(item.amount)"
         cell.textLabel?.numberOfLines = 0
-        let subtitle = [item.date, item.memo].filter { !$0.isEmpty }.joined(separator: "  •  ")
+        let subtitle = [item.date, item.shownMemo].filter { !$0.isEmpty }.joined(separator: "  •  ")
         cell.detailTextLabel?.text = subtitle
         cell.detailTextLabel?.numberOfLines = 0
         cell.detailTextLabel?.textColor = .gray

@@ -507,3 +507,8 @@
 "workout_plan_overview" = "نظرة عامة على خطة التمرين";
 "workout_planning" = "تخطيط التمارين";
 /* END Arena and Friends */
+
+/* Posts, comments and memos by accounts on @hiveio's phishing list */
+"phishing_hidden_notice" = "مخفي: يدرج ‎@hiveio الحساب ‎@%1$@ ضمن الحسابات التي تنشر روابط تصيد أو احتيال. ربما تم اختراق الحساب.";
+"phishing_show_text" = "عرض النص (الروابط معطلة)";
+"phishing_hide_text" = "إخفاء النص";

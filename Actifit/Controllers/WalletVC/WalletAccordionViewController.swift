@@ -446,7 +446,7 @@ final class WalletAccordionViewController: UIViewController {
         } else {
             for it in items.prefix(60) {
                 let positive = !it.amount.hasPrefix("-")
-                let sub = [it.date, it.memo].filter { !$0.isEmpty }.joined(separator: "  •  ")
+                let sub = [it.date, it.shownMemo].filter { !$0.isEmpty }.joined(separator: "  •  ")
                 rows.append(simpleTextRow(it.title, subtitle: sub, amount: it.amount, positive: positive))
             }
         }

@@ -57,6 +57,9 @@ class WaveCell: UITableViewCell {
   var onShareTapped: ((PostComments?) -> Void)?
   var reloadCell: (()-> Void)?
   var childComments: [PostComments] = []
+  /// Shown instead of the body when @hiveio lists the author as spreading phishing links.
+  private var phishingGuard: PhishingGuardView?
+  private var phishingObserver: NSObjectProtocol?
   private var activityIndicator: UIActivityIndicatorView!
   var comment: PostComments? {
     didSet {
@@ -73,9 +76,19 @@ class WaveCell: UITableViewCell {
     }
   }
 
+  deinit {
+    if let o = phishingObserver { NotificationCenter.default.removeObserver(o) }
+  }
+
   override func awakeFromNib() {
     super.awakeFromNib()
     tableView.register(UINib(nibName: "WaveCell", bundle: nil), forCellReuseIdentifier: "WaveCell")
+    // A reply already on screen is checked again when @hiveio's phishing list changes.
+    phishingObserver = NotificationCenter.default.addObserver(forName: PhishingList.changed, object: nil, queue: .main) { [weak self] _ in
+      guard let self = self, let comment = self.comment else { return }
+      self.comment = comment
+      self.reloadCell?()
+    }
     mainStackView.layer.cornerRadius = 10
     mainStackView.layer.shadowOffset = CGSize(width: 0, height: 1)
     mainStackView.layer.shadowOpacity = 0.2
@@ -128,6 +141,8 @@ class WaveCell: UITableViewCell {
     let translatedContent = await networkManager.translate(content: content)
     switch translatedContent {
     case .success(let success):
+      // The list may have arrived (or the cell been reused) while translating.
+      guard !PhishingList.isListed(comment?.author), comment?.body == content else { return }
       TranslationManager.sharedInstance.addWave(originalContent: comment?.body ?? "", updatedContent: success.translations.first?.text ?? "", waveId: comment?.id ?? 0)
       configure(with: success.translations.first?.text ?? "")
       revertTranslateView.isHidden = false
@@ -173,7 +188,11 @@ class WaveCell: UITableViewCell {
     setUserImage(username: comment.author)
     commentTimePassLabel.text =  Date().timeDifference(from: comment.created)
       extractStepCount(from: "\(comment.jsonMetadata?.stepCount?.first ?? 0)")
-    if TranslationManager.sharedInstance.isWaveTranslated(waveId: comment.id) == true {
+    translateBtn.isHidden = PhishingList.isListed(comment.author)
+    if PhishingList.isListed(comment.author) {
+      revertTranslateView.isHidden = true
+      showPhishingGuard(author: comment.author, body: comment.body)
+    } else if TranslationManager.sharedInstance.isWaveTranslated(waveId: comment.id) == true {
       revertTranslateView.isHidden = false
       configure(with:TranslationManager.sharedInstance.getTranslatedContentById(waveId: comment.id))
     } else {
@@ -329,9 +348,23 @@ class WaveCell: UITableViewCell {
     return String(cString: cmarkHtml)
   }
 
-  func configure(with markdownString: String) {
-    // Remove previous DownView if it exists
+  private func showPhishingGuard(author: String, body: String) {
     downView?.removeFromSuperview()
+    downView = nil
+    phishingGuard?.removeFromSuperview()
+    let guardView = PhishingGuardView(author: author, body: body)
+    guardView.onToggle = { [weak self] in self?.reloadCell?() }
+    // Where configure(with:) puts the body.
+    let index = max(subStackView.arrangedSubviews.count - 2, 0)
+    subStackView.insertArrangedSubview(guardView, at: index)
+    phishingGuard = guardView
+  }
+
+  func configure(with markdownString: String) {
+    // Remove previous DownView (or phishing warning) if it exists
+    downView?.removeFromSuperview()
+    phishingGuard?.removeFromSuperview()
+    phishingGuard = nil
 
     // Initialize new DownView with the provided markdown content
     downView = try? DownView(frame: .zero, markdownString: markdownString)

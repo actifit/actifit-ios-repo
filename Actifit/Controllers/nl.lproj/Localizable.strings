@@ -499,3 +499,8 @@
 "workout_plan_overview" = "Overzicht Workout Plan";
 "workout_planning" = "Workout Planning";
 /* END Arena and Friends */
+
+/* Posts, comments and memos by accounts on @hiveio's phishing list */
+"phishing_hidden_notice" = "Verborgen: @hiveio vermeldt @%1$@ als een account dat phishing- of oplichtingslinks verspreidt. Het account is mogelijk gehackt.";
+"phishing_show_text" = "Tekst tonen (links uitgeschakeld)";
+"phishing_hide_text" = "Tekst verbergen";

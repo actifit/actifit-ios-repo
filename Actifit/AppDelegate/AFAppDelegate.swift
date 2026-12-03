@@ -34,6 +34,7 @@ class AFAppDelegate: UIResponder, UIApplicationDelegate {
         //Localizr.update(locale: "en")
         FirebaseApp.configure()
         IQKeyboardManager.shared.enable = true
+        PhishingList.start()
         DropDown.startListeningToKeyboard()
         registerForPushNotifications()
         UIApplication.shared.applicationIconBadgeNumber = 0

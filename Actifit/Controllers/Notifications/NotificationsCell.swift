@@ -31,7 +31,10 @@ class NotificationsCell: UITableViewCell {
     private func setUI() {
         guard let notification = notificationModel else { return }
         userNameLabel.text = notification.user ?? ""
-        descriptionLabel.text = notification.details ?? ""
+        // From an account on @hiveio's phishing list: the warning instead of its text, and no link.
+        let listed = PhishingList.isListed(notification.actionTaker)
+        descriptionLabel.text = listed ? PhishingText.notice(notification.actionTaker ?? "") : (notification.details ?? "")
+        linkButton.isHidden = listed
         timeLabel.text = DateConverter().compareDates(dateString: notification.date ?? "")
     }
     
