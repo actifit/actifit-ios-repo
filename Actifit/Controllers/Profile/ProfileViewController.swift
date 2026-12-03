@@ -49,6 +49,10 @@ final class ProfileViewController: UIViewController {
     private let badgesHeader = UILabel()
     private let badgesStack = UIStackView()
     private let badgesCard = UIView()
+    private let badgeProgressButton = UIButton(type: .system)
+    private let waveHeader = UILabel()
+    private let waveStack = UIStackView()
+    private let waveScroll = UIScrollView()
     private let friendButton = UIButton(type: .system)
     private let mutualHeader = UILabel()
     private let mutualStack = UIStackView()
@@ -80,6 +84,8 @@ final class ProfileViewController: UIViewController {
         loadRecentActivity()
         loadAvatar()
         loadArenaBadges()
+        loadBadgeCount()
+        loadHeldBadges()
         if showsFriendship {
             refreshFriendState()
             loadMutualFriends()
@@ -229,6 +235,36 @@ final class ProfileViewController: UIViewController {
             badgesStack.bottomAnchor.constraint(equalTo: badgesCard.bottomAnchor)
         ])
 
+        // Evolving badges (wave 1): opens Badge progress; the count of claimable ones is added
+        // on the user's own profile once progress has loaded.
+        badgeProgressButton.contentHorizontalAlignment = .leading
+        badgeProgressButton.titleLabel?.font = .systemFont(ofSize: 16, weight: .bold)
+        badgeProgressButton.setTitleColor(onSurface, for: .normal)
+        badgeProgressButton.backgroundColor = .white
+        badgeProgressButton.layer.cornerRadius = 16
+        badgeProgressButton.contentEdgeInsets = UIEdgeInsets(top: 0, left: 16, bottom: 0, right: 16)
+        badgeProgressButton.heightAnchor.constraint(equalToConstant: 54).isActive = true
+        badgeProgressButton.accessibilityIdentifier = "profileBadgeProgress"
+        badgeProgressButton.addTarget(self, action: #selector(openBadgeProgress), for: .touchUpInside)
+        setBadgeProgressTitle(claimable: 0)
+        // Wave badges held (anyone's profile), as tiles; hidden until there is one.
+        waveHeader.font = .systemFont(ofSize: 16, weight: .bold); waveHeader.textColor = onSurface
+        waveHeader.isHidden = true
+        waveStack.axis = .horizontal; waveStack.spacing = 10; waveStack.alignment = .top
+        waveStack.translatesAutoresizingMaskIntoConstraints = false
+        waveScroll.showsHorizontalScrollIndicator = false
+        waveScroll.isHidden = true
+        waveScroll.accessibilityIdentifier = "profileWaveBadges"
+        waveScroll.addSubview(waveStack)
+        NSLayoutConstraint.activate([
+            waveScroll.heightAnchor.constraint(equalToConstant: 132),
+            waveStack.topAnchor.constraint(equalTo: waveScroll.contentLayoutGuide.topAnchor),
+            waveStack.leadingAnchor.constraint(equalTo: waveScroll.contentLayoutGuide.leadingAnchor),
+            waveStack.trailingAnchor.constraint(equalTo: waveScroll.contentLayoutGuide.trailingAnchor),
+            waveStack.bottomAnchor.constraint(equalTo: waveScroll.contentLayoutGuide.bottomAnchor),
+            waveStack.heightAnchor.constraint(equalTo: waveScroll.frameLayoutGuide.heightAnchor)
+        ])
+
         // Friend button and mutual friends (someone else's profile only).
         friendButton.titleLabel?.font = .systemFont(ofSize: 16, weight: .bold)
         friendButton.setTitleColor(.white, for: .normal)
@@ -258,7 +294,7 @@ final class ProfileViewController: UIViewController {
 
         [heroContainer, metricsLegend, tierLabel, usernameLabel, subtitleLabel, companionHint,
          spacer(8), tilesRow, share, friendButton, mutualHeader, mutualScroll, spacer(8),
-         badgesHeader, badgesCard, recentHeader, recentCard()].forEach { content.addArrangedSubview($0) }
+         badgeProgressButton, waveHeader, waveScroll, badgesHeader, badgesCard, recentHeader, recentCard()].forEach { content.addArrangedSubview($0) }
         content.setCustomSpacing(4, after: tierLabel)
         content.setCustomSpacing(2, after: usernameLabel)
     }
@@ -413,6 +449,80 @@ final class ProfileViewController: UIViewController {
                 if !self.isSelf { self.applyHero() }
             }
         }, failure: { _ in })
+    }
+
+    private func setBadgeProgressTitle(claimable: Int) {
+        let base = "🏅  " + BadgeText.entry
+        badgeProgressButton.setTitle(claimable > 0 ? base + "  ·  " + BadgeText.toClaim(claimable) + "  ›" : base + "  ›",
+                                     for: .normal)
+        badgeProgressButton.setTitleColor(claimable > 0 ? brandRed : onSurface, for: .normal)
+    }
+
+    /// The claimable count on the user's own profile (others can view, not claim).
+    private func loadBadgeCount() {
+        guard isSelf, username == viewer else { return }
+        BadgesAPI.progress(user: username) { [weak self] p in
+            guard let self = self, let p = p else { return }
+            self.setBadgeProgressTitle(claimable: BadgeLogic.claimableCount(p))
+        }
+    }
+
+    @objc private func openBadgeProgress() {
+        let vc = BadgesViewController(user: username)
+        vc.onClaimed = { [weak self] in self?.loadBadgeCount(); self?.loadHeldBadges() }
+        present(vc, animated: true)
+    }
+
+    /// Wave badges the user holds (public /userBadges, filtered to the catalog), in catalog
+    /// order, as on Android's profile badge strip. Kept apart from the Arena badges.
+    private func loadHeldBadges() {
+        let group = DispatchGroup()
+        var catalog: BadgeCatalog?
+        var ids: Set<String>?
+        group.enter(); BadgesAPI.catalog { catalog = $0; group.leave() }
+        group.enter(); BadgesAPI.held(user: username) { ids = $0; group.leave() }
+        group.notify(queue: .main) { [weak self] in
+            guard let self = self, let held = catalog?.held(ids ?? []), !held.isEmpty else { return }
+            self.held = held
+            self.waveStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
+            held.enumerated().forEach { self.waveStack.addArrangedSubview(self.heldTile($1, index: $0)) }
+            self.waveHeader.text = BadgeText.header(held.count)
+            self.waveHeader.isHidden = false
+            self.waveScroll.isHidden = false
+        }
+    }
+
+    private func heldTile(_ b: BadgeCatalog.Held, index: Int) -> UIView {
+        let art = BadgeArtView()
+        art.set(art: b.art, tier: b.tier, lit: true)
+        art.widthAnchor.constraint(equalToConstant: 56).isActive = true
+        art.heightAnchor.constraint(equalToConstant: 56).isActive = true
+        let name = UILabel()
+        name.text = b.name; name.font = .systemFont(ofSize: 13, weight: .semibold); name.textColor = onSurface
+        name.textAlignment = .center; name.numberOfLines = 2
+        let state = UILabel()
+        state.text = "✓ " + BadgeText.claimed; state.font = .systemFont(ofSize: 12, weight: .semibold)
+        state.textColor = UIColor(red: 0.18, green: 0.55, blue: 0.24, alpha: 1)
+        let stack = UIStackView(arrangedSubviews: [art, name, state])
+        stack.axis = .vertical; stack.alignment = .center; stack.spacing = 4
+        stack.isLayoutMarginsRelativeArrangement = true
+        stack.layoutMargins = UIEdgeInsets(top: 10, left: 8, bottom: 10, right: 8)
+        stack.backgroundColor = .white; stack.layer.cornerRadius = 14
+        stack.widthAnchor.constraint(equalToConstant: 104).isActive = true
+        stack.isAccessibilityElement = true
+        stack.accessibilityTraits = UIAccessibilityTraitButton
+        stack.accessibilityLabel = b.name + ", " + BadgeText.claimed
+        stack.accessibilityIdentifier = "profileWaveBadge_" + b.badge
+        stack.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(heldTileTapped(_:))))
+        stack.tag = index
+        return stack
+    }
+
+    private var held: [BadgeCatalog.Held] = []
+
+    @objc private func heldTileTapped(_ g: UITapGestureRecognizer) {
+        guard let i = g.view?.tag, held.indices.contains(i) else { return }
+        showAlertWith(title: held[i].name, message: held[i].desc)
     }
 
     /// Badges earned in Arena challenges. A badge name is free text chosen by a challenge

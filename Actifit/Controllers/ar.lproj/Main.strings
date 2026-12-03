@@ -1,6 +1,6 @@
 
-/* Class = "UILabel"; text = "STEEM Post Payout"; ObjectID = "0In-VG-UMM"; */
-"0In-VG-UMM.text" = "STEEM Post Payout";
+/* Class = "UILabel"; text = "Post Payout"; ObjectID = "0In-VG-UMM"; */
+"0In-VG-UMM.text" = "Post Payout";
 
 /* Class = "UILabel"; text = "Track Measurement"; ObjectID = "0M9-BM-Ir3"; */
 "0M9-BM-Ir3.text" = "Track Measurement";
@@ -80,8 +80,8 @@
 /* Class = "UILabel"; text = "Transactions"; ObjectID = "M79-ip-T0h"; */
 "M79-ip-T0h.text" = "Transactions";
 
-/* Class = "UIButton"; normalTitle = "POST TO STEEM"; ObjectID = "MAF-op-rIK"; */
-"MAF-op-rIK.normalTitle" = "POST TO STEEM";
+/* Class = "UIButton"; normalTitle = "POST TO HIVE"; ObjectID = "MAF-op-rIK"; */
+"MAF-op-rIK.normalTitle" = "POST TO HIVE";
 
 /* Class = "UILabel"; text = "Post Content (describe your days's activity)"; ObjectID = "NOo-6r-hFL"; */
 "NOo-6r-hFL.text" = "Post Content (describe your days's activity)";
@@ -107,8 +107,8 @@
 /* Class = "UILabel"; text = "Label"; ObjectID = "Sos-z9-8Uh"; */
 "Sos-z9-8Uh.text" = "Label";
 
-/* Class = "UILabel"; text = "Steemit Username (without the @)"; ObjectID = "SpG-AJ-kQd"; */
-"SpG-AJ-kQd.text" = "Steemit Username (without the @)";
+/* Class = "UILabel"; text = "Hive Username (without the @)"; ObjectID = "SpG-AJ-kQd"; */
+"SpG-AJ-kQd.text" = "Hive Username (without the @)";
 
 /* Class = "UILabel"; text = "Weight"; ObjectID = "Swc-P1-RCM"; */
 "Swc-P1-RCM.text" = "Weight";
@@ -158,8 +158,8 @@
 /* Class = "UILabel"; text = "Actifit tokens"; ObjectID = "a29-OB-TCR"; */
 "a29-OB-TCR.text" = "Actifit tokens";
 
-/* Class = "UITextField"; placeholder = "Steemit Username"; ObjectID = "aiE-gb-iCI"; */
-"aiE-gb-iCI.placeholder" = "Steemit Username";
+/* Class = "UITextField"; placeholder = "Hive Username"; ObjectID = "aiE-gb-iCI"; */
+"aiE-gb-iCI.placeholder" = "Hive Username";
 
 /* Class = "UILabel"; text = "cm"; ObjectID = "av0-PI-ZgN"; */
 "av0-PI-ZgN.text" = "cm";
@@ -194,8 +194,8 @@
 /* Class = "UILabel"; text = "Label"; ObjectID = "daU-Ve-OQz"; */
 "daU-Ve-OQz.text" = "Label";
 
-/* Class = "UILabel"; text = "Steem Username (without the @)"; ObjectID = "f1T-VW-vAM"; */
-"f1T-VW-vAM.text" = "Steem Username (without the @)";
+/* Class = "UILabel"; text = "Hive Username (without the @)"; ObjectID = "f1T-VW-vAM"; */
+"f1T-VW-vAM.text" = "Hive Username (without the @)";
 
 /* Class = "UILabel"; text = "Your Wallet"; ObjectID = "f3q-wp-y1F"; */
 "f3q-wp-y1F.text" = "Your Wallet";
@@ -203,8 +203,8 @@
 /* Class = "UIButton"; normalTitle = "Chart View"; ObjectID = "fcw-zq-fo1"; */
 "fcw-zq-fo1.normalTitle" = "Chart View";
 
-/* Class = "UIButton"; normalTitle = "POST TO STEEM"; ObjectID = "g6j-Oe-wac"; */
-"g6j-Oe-wac.normalTitle" = "POST TO STEEM";
+/* Class = "UIButton"; normalTitle = "POST TO HIVE"; ObjectID = "g6j-Oe-wac"; */
+"g6j-Oe-wac.normalTitle" = "POST TO HIVE";
 
 /* Class = "UILabel"; text = "Settings"; ObjectID = "gRR-tB-1f6"; */
 "gRR-tB-1f6.text" = "Settings";
@@ -236,8 +236,8 @@
 /* Class = "UILabel"; text = "Donate to Charity"; ObjectID = "lD4-h4-SI6"; */
 "lD4-h4-SI6.text" = "Donate to Charity";
 
-/* Class = "UILabel"; text = "Steemit Private Posting Key (NOT the password)"; ObjectID = "lHB-sD-yJh"; */
-"lHB-sD-yJh.text" = "Steemit Private Posting Key (NOT the password)";
+/* Class = "UILabel"; text = "Hive Private Posting Key (NOT the password)"; ObjectID = "lHB-sD-yJh"; */
+"lHB-sD-yJh.text" = "Hive Private Posting Key (NOT the password)";
 
 /* Class = "UITextView"; text = "actifit"; ObjectID = "lXo-Mb-lD4"; */
 "lXo-Mb-lD4.text" = "actifit";

@@ -250,6 +250,9 @@
 		5CFEE988438991EF8102742D /* ArenaLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BFDD869B42B215DD0B5211E /* ArenaLogic.swift */; };
 		A3941955A649E655D1576DC1 /* ArenaRoutine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7327F226F109353EBA4C73C4 /* ArenaRoutine.swift */; };
 		485C0E876E5860DB84BA811A /* ArenaRoutinePlayerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58E417874B6AFB45E158FB48 /* ArenaRoutinePlayerViewController.swift */; };
+		61D1915FD6E1724A1DB0F6A1 /* BadgeWave.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02B111180B0D1B095A12002C /* BadgeWave.swift */; };
+		B8C0AD582EECE41B71A6F05A /* BadgesAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 459FD9AAE0D346E4041B012B /* BadgesAPI.swift */; };
+		8A218A15049833421F0758B8 /* BadgesViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C2CFBD5B65482E62B34E243 /* BadgesViewController.swift */; };
 		F22F3DD028B3E45AF8CE5761 /* ArenaModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E14684D3FF95786DF013422 /* ArenaModels.swift */; };
 		78A195AA8E11361B1C3FAA89 /* ArenaAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E2DCDB8047278865426D4EA /* ArenaAPI.swift */; };
 		72C5D62B5119FA18C3B7D7F0 /* ArenaText.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0593D2992FC6BD2611ED3E2 /* ArenaText.swift */; };
@@ -534,6 +537,9 @@
 		9BFDD869B42B215DD0B5211E /* ArenaLogic.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ArenaLogic.swift; path = Actifit/Controllers/Arena/ArenaLogic.swift; sourceTree = "<group>"; };
 		7327F226F109353EBA4C73C4 /* ArenaRoutine.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ArenaRoutine.swift; path = Actifit/Controllers/Arena/ArenaRoutine.swift; sourceTree = "<group>"; };
 		58E417874B6AFB45E158FB48 /* ArenaRoutinePlayerViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ArenaRoutinePlayerViewController.swift; path = Actifit/Controllers/Arena/ArenaRoutinePlayerViewController.swift; sourceTree = "<group>"; };
+		02B111180B0D1B095A12002C /* BadgeWave.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = BadgeWave.swift; path = Actifit/Controllers/Badges/BadgeWave.swift; sourceTree = "<group>"; };
+		459FD9AAE0D346E4041B012B /* BadgesAPI.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = BadgesAPI.swift; path = Actifit/Controllers/Badges/BadgesAPI.swift; sourceTree = "<group>"; };
+		3C2CFBD5B65482E62B34E243 /* BadgesViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = BadgesViewController.swift; path = Actifit/Controllers/Badges/BadgesViewController.swift; sourceTree = "<group>"; };
 		6E14684D3FF95786DF013422 /* ArenaModels.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ArenaModels.swift; path = Actifit/Controllers/Arena/ArenaModels.swift; sourceTree = "<group>"; };
 		1E2DCDB8047278865426D4EA /* ArenaAPI.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ArenaAPI.swift; path = Actifit/Controllers/Arena/ArenaAPI.swift; sourceTree = "<group>"; };
 		D0593D2992FC6BD2611ED3E2 /* ArenaText.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ArenaText.swift; path = Actifit/Controllers/Arena/ArenaText.swift; sourceTree = "<group>"; };
@@ -1711,6 +1717,9 @@
 				9BFDD869B42B215DD0B5211E /* ArenaLogic.swift */,
 				7327F226F109353EBA4C73C4 /* ArenaRoutine.swift */,
 				58E417874B6AFB45E158FB48 /* ArenaRoutinePlayerViewController.swift */,
+				02B111180B0D1B095A12002C /* BadgeWave.swift */,
+				459FD9AAE0D346E4041B012B /* BadgesAPI.swift */,
+				3C2CFBD5B65482E62B34E243 /* BadgesViewController.swift */,
 				6E14684D3FF95786DF013422 /* ArenaModels.swift */,
 				1E2DCDB8047278865426D4EA /* ArenaAPI.swift */,
 				D0593D2992FC6BD2611ED3E2 /* ArenaText.swift */,
@@ -2237,6 +2246,9 @@
 				5CFEE988438991EF8102742D /* ArenaLogic.swift in Sources */,
 				A3941955A649E655D1576DC1 /* ArenaRoutine.swift in Sources */,
 				485C0E876E5860DB84BA811A /* ArenaRoutinePlayerViewController.swift in Sources */,
+				61D1915FD6E1724A1DB0F6A1 /* BadgeWave.swift in Sources */,
+				B8C0AD582EECE41B71A6F05A /* BadgesAPI.swift in Sources */,
+				8A218A15049833421F0758B8 /* BadgesViewController.swift in Sources */,
 				F22F3DD028B3E45AF8CE5761 /* ArenaModels.swift in Sources */,
 				78A195AA8E11361B1C3FAA89 /* ArenaAPI.swift in Sources */,
 				72C5D62B5119FA18C3B7D7F0 /* ArenaText.swift in Sources */,
@@ -2423,7 +2435,7 @@
 				CODE_SIGN_ENTITLEMENTS = Actifit/Actifit.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 136;
+				CURRENT_PROJECT_VERSION = 137;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 2CVNRSPUJG;
 				INFOPLIST_FILE = Actifit/Info.plist;
@@ -2432,7 +2444,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.1.4;
+				MARKETING_VERSION = 1.1.5;
 				PRODUCT_BUNDLE_IDENTIFIER = com.Actifit.fitnesstracker;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -2450,7 +2462,7 @@
 				CODE_SIGN_ENTITLEMENTS = Actifit/Actifit.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 136;
+				CURRENT_PROJECT_VERSION = 137;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 2CVNRSPUJG;
 				INFOPLIST_FILE = Actifit/Info.plist;
@@ -2459,7 +2471,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.1.4;
+				MARKETING_VERSION = 1.1.5;
 				PRODUCT_BUNDLE_IDENTIFIER = com.Actifit.fitnesstracker;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";

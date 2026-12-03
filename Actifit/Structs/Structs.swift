@@ -50,7 +50,6 @@ struct Messages {
     static let current_workout_settings_based = "based on your settings choice. Are you sure you want to proceed? "
     static let min_activity_steps_count_error = "You have not reached the minimum "
     static let validatingCredentials = "Validating Credentials..."
-    static let steemit_url = "https://www.steemit.com/"
     
     static let loginMessage = "Login Successful"
     static let updatedSettings = "Settings Updated"

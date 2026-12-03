@@ -2013,6 +2013,10 @@ extension ActivityTrackingVC {
         avatar.backgroundColor = UIColor(white: 0.9, alpha: 1)
         avatar.isUserInteractionEnabled = true
         avatar.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(openProfileFromRevamp)))
+        avatar.isAccessibilityElement = true
+        avatar.accessibilityTraits = UIAccessibilityTraitButton
+        avatar.accessibilityLabel = "Profile"
+        avatar.accessibilityIdentifier = "dashboardAvatar"
         avatar.image = userImage?.image
         userImage = avatar   // re-point
 

@@ -46,9 +46,15 @@ class TokenManager {
     if due { refreshToken() }
   }
 
-  func refreshToken() {
+  /// Logs in again from the stored posting key; `completion(true)` once a new token is stored.
+  /// Runs on the main queue.
+  func refreshToken(completion: ((Bool) -> Void)? = nil) {
      let username = UserDefaults.standard.username
       let ppKey = UserDefaults.standard.privatePostingKey
+      guard !username.isEmpty, !ppKey.isEmpty else {
+        DispatchQueue.main.async { completion?(false) }
+        return
+      }
       Task {
         var networkManager =  HTTPClient()
         let loginEndPoint = await networkManager.loginAPI(username: username, ppKey: ppKey)
@@ -63,8 +69,10 @@ class TokenManager {
           UserDefaults.standard.privatePostingKey = ppKey
           UserDefaults.standard.authToken = user.token
           UserDefaults.standard.set(Date(), forKey: TokenManager.issuedAtKey)
+          DispatchQueue.main.async { completion?(!user.token.isEmpty) }
         case .failure(let failure):
           print("Failed to refresh token: \(failure)")
+          DispatchQueue.main.async { completion?(false) }
         }
       }
     }
