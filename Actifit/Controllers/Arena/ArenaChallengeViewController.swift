@@ -949,7 +949,7 @@ extension ArenaChallengeViewController {
             title = ArenaText.tryAgain
             enabled = !checkinActing
         } else {
-            status = ArenaText.statusNotChecked(reset + " (00:00 UTC)")
+            status = schedule == nil ? ArenaText.statusNotChecked(reset + " (00:00 UTC)") : ArenaText.sessionOpen(closes: reset)
             title = checkinActing ? ArenaText.working : ArenaText.markTodayDone
             enabled = !checkinActing
         }

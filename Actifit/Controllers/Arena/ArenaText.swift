@@ -291,7 +291,10 @@ enum ArenaText {
     }
     static var statusLastSession: String { return Copy.text("arena_status_last_session", "Checked in today · that was the last session") }
     static var sessionClosing: String {
-        return Copy.text("arena_session_closing", "Today's session closes at 00:00 UTC. Check-ins reopen next session.")
+        return Copy.text("arena_session_closing", "Check-ins for today's session have closed.")
+    }
+    static func sessionOpen(closes: String) -> String {
+        return Copy.format("arena_session_open", "Today's session closes at %1$@ (00:00 UTC). A missed session can't be made up the next day.", closes)
     }
     static func sessionRecorded(_ n: Int) -> String { return Copy.format("arena_session_recorded", "Session %1$ld recorded on Hive", n) }
     static func sessionStreakLine(_ n: Int) -> String { return Copy.format("arena_session_streak_line", "🔥 %1$ld session streak", n) }

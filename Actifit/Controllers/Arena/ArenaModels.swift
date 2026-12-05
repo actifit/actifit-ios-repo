@@ -222,6 +222,12 @@ struct ArenaRoutineDoc {
         var cues: [String]?
     }
 
+    private struct Translation {
+        var title: String?
+        var safety: String?
+        var moves: [String: Text]
+    }
+
     private struct RawMove {
         let key: String
         let name: String
@@ -234,11 +240,13 @@ struct ArenaRoutineDoc {
     let version: Int
     let minutes: Int
     let safety: String
+    /// Not shown in the app, but part of a translation's completeness check (same rule as web).
+    private let title: String
     let defaultLevel: String
     private let levels: [String: [RawMove]]
     private let loops: [String: (loop: URL?, small: URL?)]
     /// Language code → safety and per-move text.
-    private let i18n: [String: (safety: String?, moves: [String: Text])]
+    private let i18n: [String: Translation]
 
     /// The levels this routine has, easiest first.
     var levelNames: [String] { return ArenaRoutineDoc.levelOrder.filter { levels[$0] != nil } }
@@ -248,6 +256,7 @@ struct ArenaRoutineDoc {
         version = Int(num(o["version"]))
         minutes = max(1, Int(num(o["minutes"])))
         safety = str(o["safety"])
+        title = str(o["title"])
 
         var levels: [String: [RawMove]] = [:]
         for name in ArenaRoutineDoc.levelOrder {
@@ -265,7 +274,8 @@ struct ArenaRoutineDoc {
         guard !id.isEmpty, !levels.isEmpty else { return nil }
         self.levels = levels
         let wanted = str(o["default_level"])
-        defaultLevel = levels[wanted] != nil ? wanted : (levels["standard"] != nil ? "standard" : ArenaRoutineDoc.levelOrder.first { levels[$0] != nil }!)
+        // default_level, else the first level there is in easy / standard / hard order (all clients).
+        defaultLevel = levels[wanted] != nil ? wanted : ArenaRoutineDoc.levelOrder.first { levels[$0] != nil }!
 
         // Explicit URLs per move; https only, so served content can't point the app anywhere else.
         var loops: [String: (loop: URL?, small: URL?)] = [:]
@@ -276,7 +286,7 @@ struct ArenaRoutineDoc {
         }
         self.loops = loops
 
-        var i18n: [String: (safety: String?, moves: [String: Text])] = [:]
+        var i18n: [String: Translation] = [:]
         for (lang, v) in (o["i18n"] as? [String: Any]) ?? [:] {
             guard let t = v as? [String: Any] else { continue }
             var moves: [String: Text] = [:]
@@ -286,7 +296,7 @@ struct ArenaRoutineDoc {
                 moves[key] = Text(name: nonEmpty(str(m["name"])), focus: nonEmpty(str(m["focus"])),
                                   cues: cues.isEmpty ? nil : cues)
             }
-            i18n[ArenaRoutineDoc.normalized(lang)] = (nonEmpty(str(t["safety"])), moves)
+            i18n[ArenaRoutineDoc.normalized(lang)] = Translation(title: nonEmpty(str(t["title"])), safety: nonEmpty(str(t["safety"])), moves: moves)
         }
         self.i18n = i18n
     }
@@ -304,7 +314,7 @@ struct ArenaRoutineDoc {
     func routine(level: String?, language: String) -> ArenaRoutine {
         let raw = levels[resolvedLevel(level)] ?? []
         let t = ArenaRoutineDoc.pickLanguage(language, among: Array(i18n.keys)).flatMap { i18n[$0] }
-            .flatMap { ArenaRoutineDoc.covers($0, moves: raw, safety: safety) ? $0 : nil }
+            .flatMap { covers($0, moves: raw) ? $0 : nil }
         let moves = raw.map { m -> ArenaRoutine.Move in
             let mt = t?.moves[m.key]
             return ArenaRoutine.Move(key: m.key, name: mt?.name ?? m.name, focus: mt?.focus ?? m.focus, dose: m.dose,
@@ -314,7 +324,8 @@ struct ArenaRoutineDoc {
     }
 
     /// Every non-empty English field shown has a translation.
-    private static func covers(_ t: (safety: String?, moves: [String: Text]), moves: [RawMove], safety: String) -> Bool {
+    private func covers(_ t: Translation, moves: [RawMove]) -> Bool {
+        if !title.isEmpty && t.title == nil { return false }
         if !safety.isEmpty && t.safety == nil { return false }
         return moves.allSatisfy { m in
             guard let mt = t.moves[m.key], mt.name != nil else { return false }

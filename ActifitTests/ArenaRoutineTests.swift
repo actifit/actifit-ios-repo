@@ -344,7 +344,7 @@ final class ArenaRoutineTests: XCTestCase {
 
         // A full translation of the level shown is used, for every field.
         var full = holdStrongJson
-        full["i18n"] = ["ar": ["safety": "تنفّس", "moves": [
+        full["i18n"] = ["ar": ["title": "اصمد", "safety": "تنفّس", "moves": [
             "wall-sit": ["name": "الجلوس على الحائط", "focus": "الفخذ", "cues": ["الظهر على الحائط"]],
             "plank": ["name": "بلانك جانبي", "focus": "الجذع", "cues": ["القدمان فوق بعض"]]]]]
         let fullAr = ArenaRoutineDoc(json: full)!.routine(level: nil, language: "ar")
@@ -353,6 +353,17 @@ final class ArenaRoutineTests: XCTestCase {
         XCTAssertEqual(fullAr.safety, "تنفّس")
         // Coverage is per level shown: the easy level (wall sit only) is covered too.
         XCTAssertFalse(ArenaRoutineDoc(json: full)!.routine(level: "easy", language: "ar").english)
+        // The title counts too, even though the app doesn't show it (same rule as the web).
+        var noTitle = full
+        var arText = (full["i18n"] as! [String: [String: Any]])["ar"]!
+        arText["title"] = nil
+        noTitle["i18n"] = ["ar": arText]
+        XCTAssertTrue(ArenaRoutineDoc(json: noTitle)!.routine(level: nil, language: "ar").english)
+
+        // No usable default_level: the first level there is, in easy / standard / hard order.
+        var noDefault = holdStrongJson
+        noDefault["default_level"] = "extreme"
+        XCTAssertEqual(ArenaRoutineDoc(json: noDefault)!.defaultLevel, "easy")
 
         XCTAssertNil(ArenaRoutineDoc(json: ["id": "empty", "levels": [:]]))
         XCTAssertNil(ArenaRoutineDoc(json: ["levels": holdStrongJson["levels"]!]))
