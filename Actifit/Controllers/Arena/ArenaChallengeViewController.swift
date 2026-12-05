@@ -874,13 +874,16 @@ extension ArenaChallengeViewController {
             moveLoops.forEach { $0.stop() }
             moveLoops.removeAll()
             routineMoves.arrangedSubviews.forEach { $0.removeFromSuperview() }
-            for (i, m) in (routine?.moves ?? []).enumerated() { routineMoves.addArrangedSubview(moveRow(m, index: i)) }
+            for (i, m) in (routine?.moves ?? []).enumerated() {
+                routineMoves.addArrangedSubview(moveRow(m, index: i, english: routine?.english ?? true))
+            }
             // Once laid out, start the loops that are on screen.
             DispatchQueue.main.async { [weak self] in self?.updateMoveLoops() }
         }
         routineMinutesLabel.text = routine.map { ArenaText.routineMinutes($0.minutes) }
         routineSafety.text = routine.map { "⚠  " + $0.safety }
         routineSafety.isHidden = routine?.safety.isEmpty ?? true
+        routineSafety.arenaRoutineDirection(english: routine?.english ?? true)
         routineStartButton.isHidden = routine?.moves.isEmpty ?? true
         routineStatusButton.isHidden = routine != nil
         routineStatusButton.setTitle(routineLoadFailed ? ArenaText.routineLoadFailed : ArenaText.routineLoading, for: .normal)
@@ -1248,7 +1251,7 @@ extension ArenaChallengeViewController {
         routineSection.isHidden = true
     }
 
-    private func moveRow(_ m: ArenaRoutine.Move, index: Int) -> UIView {
+    private func moveRow(_ m: ArenaRoutine.Move, index: Int, english: Bool) -> UIView {
         let art = ArenaMoveLoopView()
         art.show(key: m.key, remote: m.loopSmallURL ?? m.loopURL)
         art.accessibilityIdentifier = "arenaMoveArt\(index + 1)"
@@ -1277,7 +1280,9 @@ extension ArenaChallengeViewController {
         chevron.tintColor = .lightGray
         chevron.setContentHuggingPriority(.required, for: .horizontal)
 
+        for v in [name, detail, text, chevron] as [UIView] { v.arenaRoutineDirection(english: english) }
         let row = UIStackView(arrangedSubviews: [art, text, chevron])
+        row.arenaRoutineDirection(english: english)
         row.spacing = 12
         row.alignment = .center
         row.isLayoutMarginsRelativeArrangement = true

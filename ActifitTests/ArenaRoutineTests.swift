@@ -332,12 +332,27 @@ final class ArenaRoutineTests: XCTestCase {
 
         XCTAssertEqual(doc.routine(level: "easy", language: "en").moves.first?.dose.value, 20)
 
-        // Arabic: translated name, English for the rest.
+        // All or nothing: Arabic covers one move's name only, so the whole routine stays English.
         let ar = doc.routine(level: nil, language: "ar_LB")
-        XCTAssertEqual(ar.moves[0].name, "الجلوس على الحائط")
-        XCTAssertEqual(ar.moves[0].cues, ["Back flat on the wall"])
-        XCTAssertEqual(ar.moves[1].name, "Side plank")
-        XCTAssertEqual(doc.routine(level: nil, language: "pt-PT").safety, "Respire em cada isometria.")
+        XCTAssertEqual(ar.moves.map { $0.name }, ["Wall sit", "Side plank"])
+        XCTAssertEqual(ar.safety, "Breathe through every hold.")
+        XCTAssertTrue(ar.english)
+        XCTAssertTrue(std.english)
+        XCTAssertTrue(ArenaRoutine.mobility.english)
+        // Safety alone doesn't cover the moves either.
+        XCTAssertEqual(doc.routine(level: nil, language: "pt-PT").safety, "Breathe through every hold.")
+
+        // A full translation of the level shown is used, for every field.
+        var full = holdStrongJson
+        full["i18n"] = ["ar": ["safety": "تنفّس", "moves": [
+            "wall-sit": ["name": "الجلوس على الحائط", "focus": "الفخذ", "cues": ["الظهر على الحائط"]],
+            "plank": ["name": "بلانك جانبي", "focus": "الجذع", "cues": ["القدمان فوق بعض"]]]]]
+        let fullAr = ArenaRoutineDoc(json: full)!.routine(level: nil, language: "ar")
+        XCTAssertFalse(fullAr.english)
+        XCTAssertEqual(fullAr.moves.map { $0.name }, ["الجلوس على الحائط", "بلانك جانبي"])
+        XCTAssertEqual(fullAr.safety, "تنفّس")
+        // Coverage is per level shown: the easy level (wall sit only) is covered too.
+        XCTAssertFalse(ArenaRoutineDoc(json: full)!.routine(level: "easy", language: "ar").english)
 
         XCTAssertNil(ArenaRoutineDoc(json: ["id": "empty", "levels": [:]]))
         XCTAssertNil(ArenaRoutineDoc(json: ["levels": holdStrongJson["levels"]!]))

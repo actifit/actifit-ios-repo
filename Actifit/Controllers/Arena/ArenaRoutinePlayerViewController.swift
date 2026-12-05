@@ -11,6 +11,15 @@
 import ImageIO
 import UIKit
 
+extension UIView {
+    /// Routine text in English (no full translation) reads left to right in any app language,
+    /// as on the web and Android; a translated routine follows the app's direction.
+    func arenaRoutineDirection(english: Bool) {
+        semanticContentAttribute = english ? .forceLeftToRight : .unspecified
+        if let label = self as? UILabel { label.textAlignment = english ? .left : .natural }
+    }
+}
+
 /// Served move art (animated WebP), kept in Caches/arena_art so a loop downloads once.
 /// Main queue only.
 enum ArenaArtCache {
@@ -219,6 +228,9 @@ final class ArenaRoutinePlayerViewController: UIViewController {
         cuesLabel.text = m.cues.map { "•  " + $0 }.joined(separator: "\n")
         safetyLabel.text = "⚠  " + routine.safety
         safetyLabel.isHidden = routine.safety.isEmpty
+        for v in [focusLabel, nameLabel, repsLabel, cuesLabel, safetyLabel] as [UIView] {
+            v.arenaRoutineDirection(english: routine.english)
+        }
 
         backButton.isEnabled = index > 0
         backButton.alpha = index > 0 ? 1 : 0.4

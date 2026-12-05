@@ -297,16 +297,29 @@ struct ArenaRoutineDoc {
         return defaultLevel
     }
 
-    /// The routine to show at `level` (default if missing) in `language` (English for anything
-    /// it has no translation of, field by field).
+    /// The routine to show at `level` (default if missing) in `language`. All or nothing, as on
+    /// the web and Android: the translation is used only when it covers every field shown
+    /// (safety, and each move's name, focus and cues); otherwise the whole routine is English,
+    /// shown left to right. Never a mix of languages.
     func routine(level: String?, language: String) -> ArenaRoutine {
+        let raw = levels[resolvedLevel(level)] ?? []
         let t = ArenaRoutineDoc.pickLanguage(language, among: Array(i18n.keys)).flatMap { i18n[$0] }
-        let moves = (levels[resolvedLevel(level)] ?? []).map { m -> ArenaRoutine.Move in
+            .flatMap { ArenaRoutineDoc.covers($0, moves: raw, safety: safety) ? $0 : nil }
+        let moves = raw.map { m -> ArenaRoutine.Move in
             let mt = t?.moves[m.key]
             return ArenaRoutine.Move(key: m.key, name: mt?.name ?? m.name, focus: mt?.focus ?? m.focus, dose: m.dose,
                                      cues: mt?.cues ?? m.cues, loopURL: loops[m.key]?.loop, loopSmallURL: loops[m.key]?.small)
         }
-        return ArenaRoutine(minutes: minutes, safety: t?.safety ?? safety, moves: moves)
+        return ArenaRoutine(minutes: minutes, safety: t?.safety ?? safety, moves: moves, english: t == nil)
+    }
+
+    /// Every non-empty English field shown has a translation.
+    private static func covers(_ t: (safety: String?, moves: [String: Text]), moves: [RawMove], safety: String) -> Bool {
+        if !safety.isEmpty && t.safety == nil { return false }
+        return moves.allSatisfy { m in
+            guard let mt = t.moves[m.key], mt.name != nil else { return false }
+            return (m.focus.isEmpty || mt.focus != nil) && (m.cues.isEmpty || mt.cues != nil)
+        }
     }
 
     /// The best of `available` for `preferred` ("pt-PT", "pt_BR", "ar"): the exact tag, else the

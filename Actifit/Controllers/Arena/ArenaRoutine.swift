@@ -46,6 +46,8 @@ struct ArenaRoutine {
     let minutes: Int
     let safety: String
     let moves: [Move]
+    /// The English base text (no full translation): shown left to right in any app language.
+    var english = true
 
     /// The 14-Day Mobility routine, word for word from the web (MOBILITY_ROUTINE). English only
     /// for now; translating it is Trello #199. Also the fallback for a challenge without a
