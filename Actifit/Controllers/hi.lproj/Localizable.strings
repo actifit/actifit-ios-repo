@@ -7,16 +7,16 @@
 */
 
 "app_name"  = "एक्टीफिट फिटनेस ट्रैकर";
-"sending_post"  = "आपकी पोस्ट भेजी जा रही है";
-"success_post"  = "आपकी पोस्ट सफलतापूर्वक जमा कर दी गई है";
-"failed_post"  = "आपकी पोस्ट जमा करने में एक त्रुटि हुई";
-"connection_timeout"  = "नोड से जुड़ने में बहुत लंबा समय लगा। कृपया पुन: प्रयास करें";
+"sending_post"  = "आपकी पोस्ट भेजी जा रही है...";
+"success_post"  = "आपकी पोस्ट सफलतापूर्वक जमा कर दी गई है।";
+"failed_post"  = "आपकी पोस्ट जमा करने में त्रुटि हुई।";
+"connection_timeout"  = "कनेक्ट होने में बहुत अधिक समय लगा। कृपया पुनः प्रयास करें।";
 "default_post_title"  = "मेरा एक्टीफिट रिपोर्ट कार्ड";
 "error_need_select_one_activity"  = "आगे बढ़ने के लिए आपको कम से कम एक गतिविधि प्रकार का चयन करना होगा";
 "fetching_leaderboard"  = "लीडरबोर्ड अपडेट हो रहा है";
 "leader_no_results"  = "लीडरबोर्ड पर अभी कोई उपयोगकर्ता नहीं हैं";
 "leader_error"  = "लीडरबोर्ड सूची लाने की कोशिश में त्रुटि हुई। बाद में पुन: प्रयास करें।";
-"username_missing"  = "कृपया एक सही और मौजूदा उपयोगकर्ता नाम दें";
+"username_missing"  = "कृपया पहले लॉग इन करें";
 "fetching_user_balance"  = "उपयोगकर्ता की राशि प्राप्त कि जा रही है";
 "metric_system"  = "मीट्रिक प्रणाली";
 "us_system"  = "यूएस प्रणाली";
@@ -58,7 +58,7 @@
 "view_wallet_btn_txt"  = "वॉलेट देखें";
 "settings_btn_txt"  = "सेटिंग्स";
 "settings_title"  = "सेटिंग्स";
-"steem_username_lbl"  = "उपयोगकर्ता का नाम";
+"steem_username_lbl"  = "उपयोगकर्ता नाम";
 "steem_pvt_posting_key"  = "निजी पोस्टिंग कुंजी (पासवर्ड नहीं)";
 "report_title"  = "रिपोर्ट का शीर्षक";
 "full_report_AFIT_pay"  = "एफिट में पूरी रिपोर्ट का पेआउट";
@@ -91,8 +91,8 @@
 "fitbit_measurements_lbl"  = "माप डाले";
 "fitbit_fetch_steps"  = "लायें कदम";
 "steem_post_payout"  = "पोस्ट पेआउट";
-"pay_option_50_50"  = "५०% HBD और ५०% HP";
-"pay_option_full_sp"  = "१००% HP";
+"pay_option_50_50"  = "50% HBD - 50% HP";
+"pay_option_full_sp"  = "100% HP";
 "measure_system_lbl"  = "माप प्रणाली";
 "metric_system_option_lbl"  = "मीट्रिक";
 "us_system_option_lbl"  = "यूएस प्रणाली";
@@ -489,7 +489,7 @@
 "toast_workout_save_success" = "वर्कआउट \"%1$@\" सफलतापूर्वक सहेजा गया!";
 "toast_workout_updated_failure" = "वर्कआउट अपडेट करने में विफल: %1$@";
 "toast_workout_updated_success" = "वर्कआउट \"%1$@\" सफलतापूर्वक अपडेट किया गया!";
-"username_missing" = "कृपया पहले लॉगिन करें";
+"username_missing" = "कृपया पहले लॉग इन करें";
 "weekly_time" = "साप्ताहिक समय:";
 "workout_frequency" = "वर्कआउट की आवृत्ति:";
 "workout_name" = "वर्कआउट का नाम:";

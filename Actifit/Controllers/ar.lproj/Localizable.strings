@@ -7,16 +7,16 @@
 */
 
 "app_name"= " متعقب أكتيفيت للياقة البدنية";
-"sending_post"= "جاري إرسال مشاركتك...";
-"success_post"= "تم إرسال مشاركتك بنجاح";
-"failed_post"= "حدث خطأ أثناء إرسال مشاركتك";
-"connection_timeout"= "استغرق الاتصال بالعقدة وقتًا طويلاً. يرجى المحاولة من جديد.";
+"sending_post"= "جارٍ إرسال منشورك...";
+"success_post"= "تم إرسال منشورك بنجاح";
+"failed_post"= "حدث خطأ أثناء إرسال منشورك";
+"connection_timeout"= "استغرق الاتصال وقتًا طويلاً. حاول مرة أخرى.";
 "default_post_title"= "بطاقة تقرير أكتيفيت الخاصة بي:";
 "error_need_select_one_activity"= "عليك إختيار نوع نشاط واحد على الأقل من أجل الإستمرار";
 "fetching_leaderboard"= "تحديث لوحة الترتيب...";
 "leader_no_results"= "لا يوجد هناك مستخدمين في لوحة الترتيب حاليا";
 "leader_error"= "لقد حدث خطأ أثناء محاولة جلب قائمة لوحة الترتيب. يرجى المحاولة ثانيا لاحقا.";
-"username_missing"= "يرجى إدخال اسم مستخدم صحيح وموجود";
+"username_missing"= "الرجاء تسجيل الدخول أولاً";
 "fetching_user_balance"= "جاري الحصول على رصيد المستخدم...";
 "metric_system"= "النظام المتري";
 "us_system"= "نظام الولايات المتحدة";
@@ -51,7 +51,7 @@
 "fitbit_tracking_mode_active"= "وضع التعقب الخاص بفيتبيت (Fitbit) مفعل";
 "activity_history_chart_title"= "الرسم البياني لتاريخ النشاط";
 "activity_leaderboard_title"= " أفضل الرياضيين";
-"post_to_steem_btn_txt"= "أرسل المشاركة";
+"post_to_steem_btn_txt"= "أرسل المنشور";
 "snap_picture_btn_txt"= "إلتقط صورة أكتيفيت";
 "view_history_btn_txt"= "عرض تاريخ عمليات التعقب";
 "daily_leaderboard_btn_txt"= "عرض لوحة الترتيب اليومية";
@@ -89,7 +89,7 @@
 "fitbit_settings_lbl"= "إعدادات فيتبيت";
 "fitbit_measurements_lbl"= "الحصول على القياسات";
 "fitbit_fetch_steps"= "الحصول على عدد الخطوات";
-"steem_post_payout"= "مردود المنشور";
+"steem_post_payout"= "مكافأة المنشور";
 "pay_option_50_50"= "50% HBD - 50% HP";
 "pay_option_full_sp"= "100% HP";
 "measure_system_lbl"= "نظام القياس";

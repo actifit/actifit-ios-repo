@@ -16,7 +16,7 @@
 "fetching_leaderboard"  = "Updating the leaderboard...";
 "leader_no_results"  = "There are no users on the leaderboard now";
 "leader_error"  = "An error occurred trying to fetch leaderboard list. Please Try again later.";
-"username_missing"  = "Please provide a proper existing username";
+"username_missing"  = "Please log in first";
 "fetching_user_balance"  = "Grabbing user balance...";
 "metric_system"  = "Metric System";
 "us_system"  = "US System";
