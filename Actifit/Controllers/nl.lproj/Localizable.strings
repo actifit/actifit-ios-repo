@@ -92,7 +92,7 @@
 "steem_post_payout"  = "Bericht Uitbetaling";
 "pay_option_50_50"  = "50% HBD - 50% HP";
 "pay_option_full_sp"  = "100% HP";
-"measure_system_lbl"  = "Meet Systeem";
+"measure_system_lbl"  = "Meetsysteem";
 "metric_system_option_lbl"  = "Metriek Stelsel";
 "us_system_option_lbl"  = "Amerikaans Stelsel";
 "donate_charity_lbl"  = "Doneren aan Goede Doelen";
@@ -504,3 +504,6 @@
 "phishing_hidden_notice" = "Verborgen: @hiveio vermeldt @%1$@ als een account dat phishing- of oplichtingslinks verspreidt. Het account is mogelijk gehackt.";
 "phishing_show_text" = "Tekst tonen (links uitgeschakeld)";
 "phishing_hide_text" = "Tekst verbergen";
+//VoiceOver labels
+"a11y_back"  = "Terug";
+"a11y_profile"  = "Profiel";

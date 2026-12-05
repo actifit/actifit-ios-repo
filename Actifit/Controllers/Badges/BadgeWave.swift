@@ -291,8 +291,16 @@ enum BadgeLogic {
             let reason = json["reason"] as? String
             return reason == "already_claimed" ? .success : .refused(reason)
         }
-        if json["success"] as? Bool == false || json["error"] != nil { return .auth }
+        if SessionReply.isExpired(json) { return .auth }
+        // Any other refusal ("User mismatch", "Invalid token payload"): logging in again won't help.
+        if json["success"] as? Bool == false || json["error"] != nil { return .refused(nil) }
         return .unknown
+    }
+
+    /// Whether this claim stored the badge, so it gets its on-chain record. An `already` reply
+    /// was recorded the first time.
+    static func storedByThisClaim(_ json: [String: Any]?) -> Bool {
+        return json?["status"] as? String == "success" && json?["already"] as? Bool != true
     }
 
     /// The message for a refusal.
@@ -328,9 +336,24 @@ enum BadgeLogic {
     }
 }
 
+/// The backend's replies for a missing, expired or purged session (checkHdrs): {success:false,
+/// message:"Token is not valid" | "Auth token is not provided"}, or {error:"Authentication
+/// failed. Key not found"} after a login elsewhere or a key-rotation purge. Logging in again
+/// fixes these and nothing else. Shared by TokenManager.noteReply and the badge claim.
+enum SessionReply {
+    static func isExpired(_ doc: [String: Any]) -> Bool {
+        let message = (doc["message"] as? String ?? "").lowercased()
+        let error = (doc["error"] as? String ?? "").lowercased()
+        return (doc["success"] as? Bool == false
+                && (message.contains("token is not valid") || message.contains("auth token is not provided")))
+            || error.contains("authentication failed. key not found")
+    }
+}
+
 /// Copy under Android's badges_* keys (Localizable.strings), English fallback here. Family
 /// names, descriptions and units come from the catalog in English, as on Android.
 enum BadgeText {
+    static var back: String { return Copy.text("a11y_back", "Back") }
     static var title: String { return Copy.text("badges_progress_title", "Badge progress") }
     static var entry: String { return Copy.text("badges_progress_entry", "Badge progress") }
     static var claim: String { return Copy.text("badges_claim", "Claim") }

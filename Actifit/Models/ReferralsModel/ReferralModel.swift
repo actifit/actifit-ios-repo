@@ -9,7 +9,6 @@ import Foundation
 
 struct ReferralObject: Codable {
  //   let usdInvest: Int?
-    //let steemInvest: Double?
    // let afitReward: Double?
    
     let memo: String?
@@ -21,7 +20,6 @@ struct ReferralObject: Codable {
     let confirmingText: String?
     enum CodingKeys: String, CodingKey {
        // case usdInvest = "usd_invest"
-      //  case steemInvest = "steem_invest"
        // case afitReward = "afit_reward"
         case memo
         case date

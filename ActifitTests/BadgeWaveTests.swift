@@ -140,8 +140,42 @@ final class BadgeWaveTests: XCTestCase {
         XCTAssertEqual(BadgeLogic.classifyClaim(["status": "error"]), .refused(nil))
         XCTAssertEqual(BadgeLogic.classifyClaim(["success": false, "message": "Token is not valid"]), .auth)
         XCTAssertEqual(BadgeLogic.classifyClaim(["error": "Authentication failed. Key not found"]), .auth)
+        XCTAssertEqual(BadgeLogic.classifyClaim(["success": false, "message": "Auth token is not provided"]), .auth)
         XCTAssertEqual(BadgeLogic.classifyClaim(nil), .unknown)
         XCTAssertEqual(BadgeLogic.classifyClaim([:]), .unknown)
+    }
+
+    /// Only an expired or missing session sends the user to log in again; other refusals
+    /// (which a new login can't fix) are plain failures.
+    func testOtherAuthRefusalsAreNotSessionExpiry() {
+        XCTAssertEqual(BadgeLogic.classifyClaim(["error": "User mismatch"]), .refused(nil))
+        XCTAssertEqual(BadgeLogic.classifyClaim(["error": "Invalid token payload"]), .refused(nil))
+        XCTAssertEqual(BadgeLogic.classifyClaim(["success": false, "message": "Something else"]), .refused(nil))
+        XCTAssertFalse(SessionReply.isExpired(["error": "User mismatch"]))
+        XCTAssertFalse(SessionReply.isExpired(["success": true, "message": "Token is not valid"]))
+        XCTAssertTrue(SessionReply.isExpired(["success": false, "message": "Token is not valid"]))
+        XCTAssertTrue(SessionReply.isExpired(["error": "Authentication failed. Key not found"]))
+        XCTAssertTrue(SessionReply.isExpired(["success": false, "message": "TOKEN IS NOT VALID"]))
+    }
+
+    /// Real replies come through JSONSerialization (booleans as NSNumber).
+    func testParsedRepliesClassifyTheSame() throws {
+        func parse(_ s: String) throws -> [String: Any]? {
+            return try JSONSerialization.jsonObject(with: s.data(using: .utf8)!) as? [String: Any]
+        }
+        XCTAssertFalse(BadgeLogic.storedByThisClaim(try parse(#"{"status":"success","already":true}"#)))
+        XCTAssertTrue(BadgeLogic.storedByThisClaim(try parse(#"{"status":"success","badge":"explorer_lev_2"}"#)))
+        XCTAssertEqual(BadgeLogic.classifyClaim(try parse(#"{"success":false,"message":"Token is not valid"}"#)), .auth)
+        XCTAssertEqual(BadgeLogic.classifyClaim(try parse(#"{"error":"User mismatch"}"#)), .refused(nil))
+    }
+
+    /// A badge that was already held got its on-chain record the first time.
+    func testOnlyANewClaimIsRecordedOnChain() {
+        XCTAssertTrue(BadgeLogic.storedByThisClaim(["status": "success", "badge": "explorer_lev_2"]))
+        XCTAssertTrue(BadgeLogic.storedByThisClaim(["status": "success", "already": false]))
+        XCTAssertFalse(BadgeLogic.storedByThisClaim(["status": "success", "already": true]))
+        XCTAssertFalse(BadgeLogic.storedByThisClaim(["status": "error", "reason": "already_claimed"]))
+        XCTAssertFalse(BadgeLogic.storedByThisClaim(nil))
     }
 
     func testRefusalMessages() {

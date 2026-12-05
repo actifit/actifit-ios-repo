@@ -7,16 +7,16 @@
 */
 
 "app_name"= " متعقب أكتيفيت للياقة البدنية";
-"sending_post"= "جاري إرسال مشاركتك إلى سلسلة ستيم للكتل...";
-"success_post"= "تم نشر مشاركتك بنجاح على سلسلة ستيم للكتل";
-"failed_post"= "لقد حدث خطأ أثناء إرسال مشاركتك إلى سلسلة كتل ستيم";
-"connection_timeout"= "عملية الإتصال بعُقدة ستيم أخذت الكثير من الوقت. يرجى المحاولة من جديد.";
+"sending_post"= "جارٍ إرسال منشورك...";
+"success_post"= "تم إرسال منشورك بنجاح";
+"failed_post"= "حدث خطأ أثناء إرسال منشورك";
+"connection_timeout"= "استغرق الاتصال وقتًا طويلاً. حاول مرة أخرى.";
 "default_post_title"= "بطاقة تقرير أكتيفيت الخاصة بي:";
 "error_need_select_one_activity"= "عليك إختيار نوع نشاط واحد على الأقل من أجل الإستمرار";
 "fetching_leaderboard"= "تحديث لوحة الترتيب...";
 "leader_no_results"= "لا يوجد هناك مستخدمين في لوحة الترتيب حاليا";
 "leader_error"= "لقد حدث خطأ أثناء محاولة جلب قائمة لوحة الترتيب. يرجى المحاولة ثانيا لاحقا.";
-"username_missing"= "يرجى تقديم إسم مستخدم ستيم صالح";
+"username_missing"= "الرجاء تسجيل الدخول أولاً";
 "fetching_user_balance"= "جاري الحصول على رصيد المستخدم...";
 "metric_system"= "النظام المتري";
 "us_system"= "نظام الولايات المتحدة";
@@ -51,15 +51,15 @@
 "fitbit_tracking_mode_active"= "وضع التعقب الخاص بفيتبيت (Fitbit) مفعل";
 "activity_history_chart_title"= "الرسم البياني لتاريخ النشاط";
 "activity_leaderboard_title"= " أفضل الرياضيين";
-"post_to_steem_btn_txt"= "شارك على ستيم";
+"post_to_steem_btn_txt"= "أرسل المنشور";
 "snap_picture_btn_txt"= "إلتقط صورة أكتيفيت";
 "view_history_btn_txt"= "عرض تاريخ عمليات التعقب";
 "daily_leaderboard_btn_txt"= "عرض لوحة الترتيب اليومية";
 "view_wallet_btn_txt"= "عرض المحفظة";
 "settings_btn_txt"= "إعدادات";
 "settings_title"= "إعدادات";
-"steem_username_lbl"= "إسم مستخدم ستيم";
-"steem_pvt_posting_key"= "مفتاح النشر الخاص لحساب الستيم الخاص بك (ليس كلمة المرور)";
+"steem_username_lbl"= "اسم المستخدم";
+"steem_pvt_posting_key"= "مفتاح النشر الخاص (ليس كلمة المرور)";
 "report_title"= "عنوان التقرير";
 "full_report_AFIT_pay"= "الحصول على إجمالي المكافآت على شكل عملة أكتيفيت الرمزية (AFIT)";
 "full_AFIT_checkbox"= "تحقيق أقصى أرباح ممكنة من عملة أكتيفيت الرمزية (AFIT)";
@@ -89,9 +89,9 @@
 "fitbit_settings_lbl"= "إعدادات فيتبيت";
 "fitbit_measurements_lbl"= "الحصول على القياسات";
 "fitbit_fetch_steps"= "الحصول على عدد الخطوات";
-"steem_post_payout"= "مردود منشور الستيم";
-"pay_option_50_50"= "50% ستيم دولار - 50% طاقة الستيم";
-"pay_option_full_sp"= "100% طاقة الستيم";
+"steem_post_payout"= "مكافأة المنشور";
+"pay_option_50_50"= "50% HBD - 50% HP";
+"pay_option_full_sp"= "100% HP";
 "measure_system_lbl"= "نظام القياس";
 "metric_system_option_lbl"= "متري";
 "us_system_option_lbl"= "نظام الولايات المتحدة";
@@ -512,3 +512,6 @@
 "phishing_hidden_notice" = "مخفي: يدرج ‎@hiveio الحساب ‎@%1$@ ضمن الحسابات التي تنشر روابط تصيد أو احتيال. ربما تم اختراق الحساب.";
 "phishing_show_text" = "عرض النص (الروابط معطلة)";
 "phishing_hide_text" = "إخفاء النص";
+//VoiceOver labels
+"a11y_back"  = "رجوع";
+"a11y_profile"  = "الملف الشخصي";

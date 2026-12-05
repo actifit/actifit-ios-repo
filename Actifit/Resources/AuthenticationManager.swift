@@ -31,14 +31,7 @@ class TokenManager {
     guard data.count < 300,
           let doc = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
           User.current() != nil else { return }
-    // checkHdrs' replies: {success:false, message:"Token is not valid" | "Auth token is not
-    // provided"}, or {error:"Authentication failed. Key not found"} once the session was purged
-    // (a login elsewhere, or a key-rotation purge).
-    let message = (doc["message"] as? String ?? "").lowercased()
-    let error = (doc["error"] as? String ?? "").lowercased()
-    let expired = (doc["success"] as? Bool == false && (message.contains("token is not valid") || message.contains("auth token is not provided")))
-      || error.contains("authentication failed. key not found")
-    guard expired else { return }
+    guard SessionReply.isExpired(doc) else { return }
     lock.lock()
     let due = Date().timeIntervalSince(lastAttempt) > 5 * 60
     if due { lastAttempt = Date() }

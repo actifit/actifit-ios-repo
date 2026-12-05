@@ -56,8 +56,8 @@
 /* Class = "UIButton"; normalTitle = "TRACKING HISTORY"; ObjectID = "DXy-TB-qIL"; */
 "DXy-TB-qIL.normalTitle" = "TRACKING HISTORY";
 
-/* Class = "UILabel"; text = "100% SP"; ObjectID = "Ehd-x8-591"; */
-"Ehd-x8-591.text" = "100% SP";
+/* Class = "UILabel"; text = "100% HP"; ObjectID = "Ehd-x8-591"; */
+"Ehd-x8-591.text" = "100% HP";
 
 /* Class = "UIButton"; normalTitle = "VIEW WALLET"; ObjectID = "GdR-DB-7sJ"; */
 "GdR-DB-7sJ.normalTitle" = "VIEW WALLET";
@@ -245,8 +245,8 @@
 /* Class = "UILabel"; text = "kg"; ObjectID = "mZf-Zw-JiA"; */
 "mZf-Zw-JiA.text" = "kg";
 
-/* Class = "UILabel"; text = "50% SBD - 50% SP"; ObjectID = "nhf-Mm-lGa"; */
-"nhf-Mm-lGa.text" = "50% SBD - 50% SP";
+/* Class = "UILabel"; text = "50% HBD - 50% HP"; ObjectID = "nhf-Mm-lGa"; */
+"nhf-Mm-lGa.text" = "50% HBD - 50% HP";
 
 /* Class = "UILabel"; text = "Charity Info"; ObjectID = "oU9-5e-dnm"; */
 "oU9-5e-dnm.text" = "Charity Info";

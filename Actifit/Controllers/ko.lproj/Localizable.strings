@@ -7,16 +7,16 @@
 */
 
 "app_name"  = "액티핏 피트니스 트랙커";
-"sending_post"  = "스팀 블록체인으로 포스트 보내기";
-"success_post"  = "당신의 포스트는 성공적으로 스팀 블록체인으로 보내졌습니다.";
-"failed_post"  = "당신의 포스트를 스팀 블록체인으로 전송하는 것에 에러가 있었습니다";
-"connection_timeout"  = "스팀 노드에 연결하는데 시간이 너무 오래 걸렸습니다. 다시 시도하세요.";
+"sending_post"  = "게시물을 보내는 중...";
+"success_post"  = "게시물이 성공적으로 제출되었습니다.";
+"failed_post"  = "게시물을 제출하는 중 오류가 발생했습니다.";
+"connection_timeout"  = "연결 시간이 초과되었습니다. 다시 시도해 주세요.";
 "default_post_title"  = "나의 액티핏 리포트 카드";
 "error_need_select_one_activity"  = "계속 진행하기 위하여 적어도 한 가지의 활동을 선택해야 합니다";
 "fetching_leaderboard"  = "리더보드를 업데이트 중입니다.";
 "leader_no_results"  = "지금 리더보드에 사용자가 한 명도 없습니다.";
 "leader_error"  = "리더보드 리스트를 가져오면서 에러가 발생했습니다. 나중에 다시 시도하세요.";
-"username_missing"  = "적절한 기존의 스팀 사용자 이름을 사용하세요.";
+"username_missing"  = "먼저 로그인해 주세요";
 "fetching_user_balance"  = "사용자 잔고 가져오기";
 "metric_system"  = "미터법";
 "us_system"  = "US 시스템";
@@ -51,15 +51,15 @@
 "fitbit_tracking_mode_active"  = "Fitbit 트레킹모드 켬";
 "activity_history_chart_title"  = "활동 기록 차트";
 "activity_leaderboard_title"  = "당일 리더보드: 상위 활동한 사람들";
-"post_to_steem_btn_txt"  = "스팀잇에 포스트 하기";
+"post_to_steem_btn_txt"  = "게시물 보내기";
 "snap_picture_btn_txt"  = "활동 사진 스냅샷";
 "view_history_btn_txt"  = "활동기록 보기";
 "daily_leaderboard_btn_txt"  = "오늘의 리더보드 보기";
 "view_wallet_btn_txt"  = "지갑 보기";
 "settings_btn_txt"  = "설정";
 "settings_title"  = "설정";
-"steem_username_lbl"  = "스팀잇 사용자이름";
-"steem_pvt_posting_key"  = "스팀잇 개인 포스팅 키(패스워드 아님)";
+"steem_username_lbl"  = "사용자 이름";
+"steem_pvt_posting_key"  = "개인 포스팅 키(비밀번호 아님)";
 "report_title"  = "리포트 제목";
 "full_report_AFIT_pay"  = "AFIT에서 전체 리포트에 대한 페이아웃 금액";
 "full_AFIT_checkbox"  = "AFIT 토큰 수입 최대화하기";
@@ -89,9 +89,9 @@
 "fitbit_settings_lbl"  = "Fitbit 설정";
 "fitbit_measurements_lbl"  = "측정 가져오기";
 "fitbit_fetch_steps"  = "가져오기 단계";
-"steem_post_payout"  = "스팀잇 포스팅 페이아웃 금액";
-"pay_option_50_50"  = "50% 스팀 달러 - 50% 스팀 파워";
-"pay_option_full_sp"  = "100% 스팀 파워";
+"steem_post_payout"  = "게시물 보상";
+"pay_option_50_50"  = "50% HBD - 50% HP";
+"pay_option_full_sp"  = "100% HP";
 "measure_system_lbl"  = "측정 시스템";
 "metric_system_option_lbl"  = "미터";
 "us_system_option_lbl"  = "US 시스템";
@@ -472,3 +472,6 @@
 "phishing_hidden_notice" = "숨김: @hiveio가 @%1$@ 계정을 피싱 또는 사기 링크를 퍼뜨리는 계정으로 분류했습니다. 계정이 해킹되었을 수 있습니다.";
 "phishing_show_text" = "텍스트 보기 (링크 비활성화)";
 "phishing_hide_text" = "텍스트 숨기기";
+//VoiceOver labels
+"a11y_back"  = "뒤로";
+"a11y_profile"  = "프로필";

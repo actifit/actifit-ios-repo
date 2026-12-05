@@ -501,3 +501,6 @@
 "phishing_hidden_notice" = "Ausgeblendet: @hiveio führt @%1$@ als Konto, das Phishing- oder Betrugslinks verbreitet. Das Konto wurde möglicherweise gehackt.";
 "phishing_show_text" = "Text anzeigen (Links deaktiviert)";
 "phishing_hide_text" = "Text ausblenden";
+//VoiceOver labels
+"a11y_back"  = "Zurück";
+"a11y_profile"  = "Profil";

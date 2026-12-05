@@ -107,6 +107,9 @@ final class BadgesViewController: UIViewController {
     private var progress: BadgeProgress?
     /// Bumped per load so a slow earlier answer can't overwrite a newer one.
     private var generation = 0
+    /// Every `then` asked for, run by the newest load, so a pull-to-refresh during a claim
+    /// can't drop the claim's result.
+    private var waiting: [(Bool) -> Void] = []
     private var claimButtons: [UIButton] = []
 
     init(user: String) {
@@ -129,10 +132,12 @@ final class BadgesViewController: UIViewController {
     // MARK: - Data
 
     /// Fetches the catalog and progress. A failed refresh keeps the cards that are on screen;
-    /// `reportFailure` then says so. `then` runs after rendering, with whether both loaded.
+    /// `reportFailure` then says so. `then` runs after rendering, with whether both loaded; if a
+    /// newer load starts first, it runs after that one instead.
     private func load(reportFailure: Bool = false, then: ((Bool) -> Void)? = nil) {
         generation += 1
         let run = generation
+        if let then = then { waiting.append(then) }
         var cat: BadgeCatalog?
         var prog: BadgeProgress?
         let group = DispatchGroup()
@@ -149,8 +154,13 @@ final class BadgesViewController: UIViewController {
             if let prog = prog { self.progress = prog }
             self.render(failed: self.catalog == nil || self.progress == nil)
             let ok = cat != nil && prog != nil
-            if !ok && hadCards && reportFailure { self.showAlertWith(title: nil, message: BadgeText.loadError) }
-            then?(ok)
+            // A claim's result alert, if one is waiting, says more than "couldn't refresh".
+            if !ok && hadCards && reportFailure && self.waiting.isEmpty {
+                self.showAlertWith(title: nil, message: BadgeText.loadError)
+            }
+            let callbacks = self.waiting
+            self.waiting = []
+            callbacks.forEach { $0(ok) }
         }
     }
 
@@ -327,10 +337,20 @@ final class BadgesViewController: UIViewController {
     private func claim(badge: String, name: String, button: UIButton) {
         claimButtons.forEach { $0.isEnabled = false }
         button.setTitle("…", for: .normal)
+        // If this screen is closed before the reply, the Profile still re-reads its badges.
+        let onClaimed = self.onClaimed
+        let mayHaveStored = { (reply: BadgeLogic.ClaimReply) in reply == .success || reply == .unknown }
         BadgesAPI.claim(user: user, badge: badge) { [weak self] reply in
             // The server is the truth in every case: re-read progress, then say what happened.
-            self?.load { [weak self] _ in
-                guard let self = self else { return }
+            guard let self = self else {
+                if mayHaveStored(reply) { onClaimed?() }
+                return
+            }
+            self.load { [weak self] _ in
+                guard let self = self else {
+                    if mayHaveStored(reply) { onClaimed?() }
+                    return
+                }
                 let held = self.holds(badge)
                 let message: String
                 switch reply {
@@ -388,7 +408,7 @@ final class BadgesViewController: UIViewController {
         back.setTitle("‹", for: .normal)
         back.titleLabel?.font = .systemFont(ofSize: 30, weight: .bold)
         back.setTitleColor(brandRed, for: .normal)
-        back.accessibilityLabel = "Back"
+        back.accessibilityLabel = BadgeText.back
         back.accessibilityIdentifier = "badgesBack"
         back.addTarget(self, action: #selector(closeTapped), for: .touchUpInside)
         back.translatesAutoresizingMaskIntoConstraints = false

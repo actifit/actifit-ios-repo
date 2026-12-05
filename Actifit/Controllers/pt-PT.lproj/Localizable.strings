@@ -542,3 +542,6 @@
 "phishing_hidden_notice" = "Oculto: a @hiveio indica @%1$@ como uma conta que espalha links de phishing ou burla. A conta pode ter sido pirateada.";
 "phishing_show_text" = "Mostrar texto (links desativados)";
 "phishing_hide_text" = "Ocultar texto";
+//VoiceOver labels
+"a11y_back"  = "Voltar";
+"a11y_profile"  = "Perfil";

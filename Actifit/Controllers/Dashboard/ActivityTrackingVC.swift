@@ -2015,7 +2015,7 @@ extension ActivityTrackingVC {
         avatar.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(openProfileFromRevamp)))
         avatar.isAccessibilityElement = true
         avatar.accessibilityTraits = UIAccessibilityTraitButton
-        avatar.accessibilityLabel = "Profile"
+        avatar.accessibilityLabel = Copy.text("a11y_profile", "Profile")
         avatar.accessibilityIdentifier = "dashboardAvatar"
         avatar.image = userImage?.image
         userImage = avatar   // re-point

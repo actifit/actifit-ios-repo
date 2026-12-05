@@ -16,7 +16,6 @@ struct Video: Codable, Equatable {
     let id: String?
     let updateSteem: Bool?
     let status: String?
-   // let encodingPriceSteem: String?
   //  let encodingProgress: Int?
     let created: String?
    // let declineRewards: Bool?
@@ -73,7 +72,6 @@ struct Video: Codable, Equatable {
         //case lowRc
         //case needsBlockchainUpdate
         case status
-       // case encodingPriceSteem = "encoding_price_steem"
         //case paid
        // case encodingProgress
         case created

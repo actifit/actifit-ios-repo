@@ -16,7 +16,7 @@
 "fetching_leaderboard"  = "Updating the leaderboard...";
 "leader_no_results"  = "There are no users on the leaderboard now";
 "leader_error"  = "An error occurred trying to fetch leaderboard list. Please Try again later.";
-"username_missing"  = "Please provide a proper existing username";
+"username_missing"  = "Please log in first";
 "fetching_user_balance"  = "Grabbing user balance...";
 "metric_system"  = "Metric System";
 "us_system"  = "US System";
@@ -221,7 +221,7 @@ You can also power up more HIVE to replenish your RC";
 User Rank determines 25% of the total reward value. The ranking system is scaled from 0 (lowest) to 100+, and is affected by a multitude of factors, while making it a dynamic system, as follows:
 
 •Amount of Delegated HIVE
-Power (SP/HP)
+Power (HP)
 
 •Amount of Held AFIT Tokens
 
@@ -276,3 +276,6 @@ Power (SP/HP)
 "phishing_hidden_notice" = "Hidden: @hiveio lists @%1$@ as an account spreading phishing or scam links. The account may have been hacked.";
 "phishing_show_text" = "Show text (links disabled)";
 "phishing_hide_text" = "Hide text";
+//VoiceOver labels
+"a11y_back"  = "Back";
+"a11y_profile"  = "Profile";
