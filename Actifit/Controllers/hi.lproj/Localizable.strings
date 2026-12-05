@@ -7,16 +7,16 @@
 */
 
 "app_name"  = "एक्टीफिट फिटनेस ट्रैकर";
-"sending_post"  = "स्टीम ब्लॉकचेन पर पोस्ट भेजा जा रहा है";
-"success_post"  = "आपकी पोस्ट सफलतापूर्वक स्टीम ब्लॉकचेन पर जमा कर दी गई है";
-"failed_post"  = "आपके पोस्ट को स्टीम ब्लॉकचेन में जमा करने में एक त्रुटि हुई";
-"connection_timeout"  = "स्टीम नोड से जुड़ने में बहुत लंबा समय लगा। कृपया पुन: प्रयास करें";
+"sending_post"  = "आपकी पोस्ट भेजी जा रही है";
+"success_post"  = "आपकी पोस्ट सफलतापूर्वक जमा कर दी गई है";
+"failed_post"  = "आपकी पोस्ट जमा करने में एक त्रुटि हुई";
+"connection_timeout"  = "नोड से जुड़ने में बहुत लंबा समय लगा। कृपया पुन: प्रयास करें";
 "default_post_title"  = "मेरा एक्टीफिट रिपोर्ट कार्ड";
 "error_need_select_one_activity"  = "आगे बढ़ने के लिए आपको कम से कम एक गतिविधि प्रकार का चयन करना होगा";
 "fetching_leaderboard"  = "लीडरबोर्ड अपडेट हो रहा है";
 "leader_no_results"  = "लीडरबोर्ड पर अभी कोई उपयोगकर्ता नहीं हैं";
 "leader_error"  = "लीडरबोर्ड सूची लाने की कोशिश में त्रुटि हुई। बाद में पुन: प्रयास करें।";
-"username_missing"  = "कृपया एक उचित मौजूदा स्टीम उपयोगकर्ता नाम प्रदान करें";
+"username_missing"  = "कृपया एक सही और मौजूदा उपयोगकर्ता नाम दें";
 "fetching_user_balance"  = "उपयोगकर्ता की राशि प्राप्त कि जा रही है";
 "metric_system"  = "मीट्रिक प्रणाली";
 "us_system"  = "यूएस प्रणाली";
@@ -51,15 +51,15 @@
 "activity_history_chart_title"  = "गतिविधि इतिहास चार्ट";
 "activity_details_chart_title"  = "गतिविधि दिवस विवरण";
 "activity_leaderboard_title"  = "दैनिक लीडरबोर्ड: शीर्ष एक्टीफिटर";
-"post_to_steem_btn_txt"  = "स्टीम पर पोस्ट करें";
+"post_to_steem_btn_txt"  = "पोस्ट भेजें";
 "snap_picture_btn_txt"  = "एक एक्टिवी तस्वीर स्नैप करें";
 "view_history_btn_txt"  = "ट्रैकिंग इतिहास देखें";
 "daily_leaderboard_btn_txt"  = "दैनिक लीडरबोर्ड देखें";
 "view_wallet_btn_txt"  = "वॉलेट देखें";
 "settings_btn_txt"  = "सेटिंग्स";
 "settings_title"  = "सेटिंग्स";
-"steem_username_lbl"  = "स्टीम उपयोगकर्ता का नाम";
-"steem_pvt_posting_key"  = "स्टीम निजी पोस्टिंग कुंजी (पासवर्ड नहीं)";
+"steem_username_lbl"  = "उपयोगकर्ता का नाम";
+"steem_pvt_posting_key"  = "निजी पोस्टिंग कुंजी (पासवर्ड नहीं)";
 "report_title"  = "रिपोर्ट का शीर्षक";
 "full_report_AFIT_pay"  = "एफिट में पूरी रिपोर्ट का पेआउट";
 "full_AFIT_checkbox"  = "ऐफिट टोकन की कमाई को अधिकतम करें";
@@ -90,9 +90,9 @@
 "fitbit_settings_lbl"  = "फिटबिट सेटिंग्स";
 "fitbit_measurements_lbl"  = "माप डाले";
 "fitbit_fetch_steps"  = "लायें कदम";
-"steem_post_payout"  = "स्टीम पोस्ट पेआउट";
-"pay_option_50_50"  = "५०% SBD और ५०% SP";
-"pay_option_full_sp"  = "१००% SP";
+"steem_post_payout"  = "पोस्ट पेआउट";
+"pay_option_50_50"  = "५०% HBD और ५०% HP";
+"pay_option_full_sp"  = "१००% HP";
 "measure_system_lbl"  = "माप प्रणाली";
 "metric_system_option_lbl"  = "मीट्रिक";
 "us_system_option_lbl"  = "यूएस प्रणाली";
@@ -501,3 +501,6 @@
 "phishing_hidden_notice" = "छिपाया गया: @hiveio ने @%1$@ को फ़िशिंग या धोखाधड़ी वाले लिंक फैलाने वाले खातों में रखा है। हो सकता है यह खाता हैक हुआ हो।";
 "phishing_show_text" = "टेक्स्ट दिखाएँ (लिंक बंद)";
 "phishing_hide_text" = "टेक्स्ट छिपाएँ";
+//VoiceOver labels
+"a11y_back"  = "वापस";
+"a11y_profile"  = "प्रोफ़ाइल";

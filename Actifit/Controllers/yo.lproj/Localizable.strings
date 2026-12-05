@@ -489,3 +489,6 @@
 "phishing_hidden_notice" = "A ti fi pamọ́: @hiveio ka @%1$@ sí àkọọ́lẹ̀ tí ń tan àwọn ìjápọ̀ jìbìtì tàbí ẹ̀tàn kálẹ̀. Ó ṣeé ṣe kí wọ́n ti jí àkọọ́lẹ̀ náà gbà.";
 "phishing_show_text" = "Fi ọ̀rọ̀ hàn (àwọn ìjápọ̀ kò ṣiṣẹ́)";
 "phishing_hide_text" = "Fi ọ̀rọ̀ pamọ́";
+//VoiceOver labels
+"a11y_back"  = "Padà";
+"a11y_profile"  = "Profaili";

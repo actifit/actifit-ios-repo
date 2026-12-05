@@ -31,7 +31,7 @@ final class HiveTxTests: XCTestCase {
                         + "383930313233343536227d00")
     }
 
-    func testHiveTransferUsesTheLegacySteemSymbol() throws {
+    func testHiveTransferUsesTheLegacyAssetSymbol() throws {
         try assertHived("39309e5abaa9c0e3e16a0102086d636661726861740b616374696669742e706179393000000000000003535445"
                         + "454d0000236275792d6761646765743a3630313261623334636435366566373839303132333435360000",
                         .transfer(from: "mcfarhat", to: "actifit.pay", amount: "12.345 HIVE", memo: "buy-gadget:6012ab34cd56ef7890123456"))

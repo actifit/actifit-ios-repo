@@ -504,3 +504,6 @@
 "phishing_hidden_notice" = "Verborgen: @hiveio vermeldt @%1$@ als een account dat phishing- of oplichtingslinks verspreidt. Het account is mogelijk gehackt.";
 "phishing_show_text" = "Tekst tonen (links uitgeschakeld)";
 "phishing_hide_text" = "Tekst verbergen";
+//VoiceOver labels
+"a11y_back"  = "Terug";
+"a11y_profile"  = "Profiel";

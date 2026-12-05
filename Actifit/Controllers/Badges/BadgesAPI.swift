@@ -90,7 +90,7 @@ enum BadgesAPI {
         URLSession.shared.dataTask(with: request) { data, _, _ in
             let json = data.flatMap { (try? JSONSerialization.jsonObject(with: $0)) as? [String: Any] }
             let reply = BadgeLogic.classifyClaim(json)
-            let stored = json?["status"] as? String == "success"
+            let stored = BadgeLogic.storedByThisClaim(json)
             DispatchQueue.main.async {
                 if reply == .auth, mayRefresh, let refresh = refresh { return refresh() }
                 if stored { recordOnChain(user: user, badge: badge) }

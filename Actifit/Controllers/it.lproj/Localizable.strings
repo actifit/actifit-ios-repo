@@ -506,3 +506,6 @@
 "phishing_hidden_notice" = "Nascosto: @hiveio segnala @%1$@ come account che diffonde link di phishing o truffe. L'account potrebbe essere stato violato.";
 "phishing_show_text" = "Mostra testo (link disattivati)";
 "phishing_hide_text" = "Nascondi testo";
+//VoiceOver labels
+"a11y_back"  = "Indietro";
+"a11y_profile"  = "Profilo";

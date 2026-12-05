@@ -9,7 +9,7 @@
 //
 //  Ported from Android's HiveTx.java. The binary format follows hived's serializer:
 //  little-endian integers, varint-prefixed strings and arrays, and assets with the LEGACY
-//  symbols ("STEEM" for HIVE, "SBD" for HBD). The expected bytes in ActifitTests/HiveTxTests
+//  symbols (the pre-fork names for HIVE and HBD). The expected bytes in ActifitTests/HiveTxTests
 //  come from condenser_api.get_transaction_hex and a real on-chain transaction.
 //
 //  Foundation and CommonCrypto only (signing, which needs secp256k1, is in HiveCrypto), so
