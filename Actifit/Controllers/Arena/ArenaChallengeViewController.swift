@@ -8,9 +8,11 @@
 //  Join/leave is broadcast on-chain and indexed by the backend a few seconds later, so the new
 //  state is shown optimistically from ArenaPendingStore until the server agrees.
 //
-//  Routine challenges (metric routine_completion, e.g. the 14-Day Mobility Challenge) add
-//  today's routine, a guided player, a progress card with the daily check-in, and standings by
-//  days completed (see the Routine extension at the bottom). Every other challenge is unchanged.
+//  Routine challenges (metric routine_completion, e.g. the 14-Day Mobility Challenge, or
+//  routine_sessions on a weekly schedule, e.g. Hold Strong on Mon/Wed/Fri) add today's routine
+//  (served by routine_id, with levels), a guided player, a progress card with the check-in, and
+//  standings by days or sessions completed (see the Routine extension at the bottom). Every
+//  other challenge is unchanged.
 //
 
 import UIKit
@@ -60,6 +62,16 @@ final class ArenaChallengeViewController: UIViewController {
     private let routineSafety = ArenaPaddedLabel()
     /// The move cards' animated loops; only the ones on screen play.
     private var moveLoops: [ArenaMoveLoopView] = []
+    /// Served content for the challenge's routine_id; nil until loaded, and for older challenges.
+    private var routineDoc: ArenaRoutineDoc?
+    private var routineLoadFailed = false
+    /// What the move list was built for; rebuilt when the routine, level or language changes.
+    private var builtRoutineKey = ""
+    /// The levels the picker shows, in segment order.
+    private var pickerLevels: [String] = []
+    private let routineStatusButton = UIButton(type: .system)
+    private let routineStartButton = UIButton(type: .system)
+    private let levelPicker = UISegmentedControl()
 
     private let brandRed = UIColor.primaryRedColor()
     private let scroll = UIScrollView()
@@ -176,6 +188,7 @@ final class ArenaChallengeViewController: UIViewController {
             }
             self.render()
             if detail.isRoutine {
+                self.loadRoutineContent(detail)
                 self.loadCheckinStatus()
                 self.resumeRecordingIfNeeded()
             }
@@ -689,10 +702,10 @@ extension ArenaChallengeViewController {
         return !me.isEmpty && ArenaPendingStore.membership(user: me, challenge: c).isIn
     }
 
-    /// Whether "Mark today done" can run right now.
+    /// Whether "Mark today done" can run right now (on a session day, with a schedule).
     private func canCheckIn(_ c: ArenaChallenge, now: Date) -> Bool {
         return !me.isEmpty && ArenaPendingStore.membership(user: me, challenge: c) == .joined
-            && ArenaLogic.checkinOpen(state: c.state, start: c.start, end: c.end, now: now)
+            && ArenaLogic.checkinOpen(state: c.state, start: c.start, end: c.end, now: now, schedule: c.sessionSchedule)
             && !ArenaLogic.checkedInToday(myCompletedDays, now: now)
             && recordingSince == nil && !checkinActing && !acting
     }
@@ -701,7 +714,8 @@ extension ArenaChallengeViewController {
     /// routine UI is redrawn at exactly those moments.
     private func routineRenderKey(_ c: ArenaChallenge, now: Date) -> String {
         let open = ArenaLogic.checkinOpen(state: c.state, start: c.start, end: c.end, now: now)
-        return ArenaLogic.utcDay(now) + (open ? "|open" : "|closed")
+        let closing = ArenaLogic.sessionClosing(now, schedule: c.sessionSchedule)
+        return ArenaLogic.utcDay(now) + (open ? "|open" : "|closed") + (closing ? "|closing" : "")
     }
 
     /// The next 00:00 UTC in the viewer's local time, e.g. "02:00".
@@ -713,10 +727,56 @@ extension ArenaChallengeViewController {
         return f.string(from: ArenaLogic.nextUTCMidnight(after: now))
     }
 
+    /// A session's date as "Wed, 6 Jan" in the viewer's language. Sessions are UTC days.
+    private func sessionDayName(_ day: String) -> String {
+        guard let d = ArenaLogic.parseDate(day + "T00:00:00Z") else { return day }
+        let f = DateFormatter()
+        f.locale = Copy.locale
+        f.timeZone = TimeZone(identifier: "UTC")
+        f.setLocalizedDateFormatFromTemplate("EEEdMMM")
+        return f.string(from: d)
+    }
+
+    /// The challenge's routine: its served content once loaded, else the bundled Mobility
+    /// routine where that is the right one (see ArenaRoutine.bundled), else nil while loading.
+    private func routine(for c: ArenaChallenge) -> ArenaRoutine? {
+        if let doc = routineDoc, doc.id == c.routineId {
+            return doc.routine(level: ArenaRoutineStore.level(doc.id), language: Copy.locale.identifier)
+        }
+        return ArenaRoutine.bundled(metric: c.metric, routineId: c.routineId)
+    }
+
+    /// Shows the cached copy at once, then the refreshed one.
+    private func loadRoutineContent(_ c: ArenaChallenge) {
+        let id = c.routineId
+        guard !id.isEmpty else { return }
+        if routineDoc?.id != id { routineDoc = ArenaRoutineStore.cached(id) }
+        routineLoadFailed = false
+        renderRoutine()
+        ArenaRoutineStore.load(id) { [weak self] doc in
+            guard let self = self, self.challenge?.routineId == id else { return }
+            if let doc = doc { self.routineDoc = doc }
+            self.routineLoadFailed = self.routineDoc == nil
+            self.renderRoutine()
+        }
+    }
+
+    @objc private func routineRetryTapped() {
+        guard let c = challenge, routineLoadFailed else { return }
+        loadRoutineContent(c)
+    }
+
+    @objc private func levelChanged() {
+        let i = levelPicker.selectedSegmentIndex
+        guard let doc = routineDoc, pickerLevels.indices.contains(i) else { return }
+        ArenaRoutineStore.setLevel(pickerLevels[i], for: doc.id)
+        renderRoutine()
+    }
+
     // MARK: Rendering
 
     private func renderRoutine() {
-        guard let c = challenge, c.isRoutine, let routine = ArenaRoutine.forMetric(c.metric) else {
+        guard let c = challenge, c.isRoutine else {
             routineSection.isHidden = true
             progressCard.isHidden = true
             checkinBanner.isHidden = true
@@ -727,13 +787,7 @@ extension ArenaChallengeViewController {
 
         // Today's routine: shown to everyone, joined or not.
         routineSection.isHidden = false
-        routineMinutesLabel.text = ArenaText.routineMinutes(routine.minutes)
-        if routineMoves.arrangedSubviews.isEmpty {
-            for (i, m) in routine.moves.enumerated() { routineMoves.addArrangedSubview(moveRow(m, index: i)) }
-            // Once laid out, start the loops that are on screen.
-            DispatchQueue.main.async { [weak self] in self?.updateMoveLoops() }
-        }
-        routineSafety.text = "⚠  " + routine.safety
+        renderRoutineContent(c)
 
         // Your progress: joined only.
         guard routineJoined(c) else {
@@ -742,30 +796,37 @@ extension ArenaChallengeViewController {
             return
         }
         progressCard.isHidden = false
-        let done = myCompletedDays
-        let cells = ArenaLogic.dayCells(start: c.start, end: c.end, done: done, now: now)
-        let dayIndex = ArenaLogic.dayIndex(start: c.start, end: c.end, now: now)
-        progressDayLabel.text = dayIndex > 0 ? ArenaText.progressDay(dayIndex, of: cells.count) : ArenaText.notStarted
+        let schedule = c.sessionSchedule
+        let done = ArenaLogic.sessionDays(myCompletedDays, schedule: schedule)
+        let cells = ArenaLogic.dayCells(start: c.start, end: c.end, done: done, now: now, schedule: schedule)
+        progressDayLabel.text = progressText(c, cells: cells, now: now)
 
         progressGrid.arrangedSubviews.forEach { $0.removeFromSuperview() }
         let recording = recordingSince != nil
-        for rowStart in stride(from: 0, to: cells.count, by: 7) {
+        // Mon/Wed/Fri: two weeks to a row.
+        let perRow = schedule.map { min(7, $0.days.count * 2) } ?? 7
+        for rowStart in stride(from: 0, to: cells.count, by: perRow) {
             let row = UIStackView()
             row.spacing = 5
             row.distribution = .fillEqually
-            for i in rowStart..<rowStart + 7 {
-                row.addArrangedSubview(i < cells.count ? dayCellView(cells[i], spinning: recording) : UIView())
+            for i in rowStart..<rowStart + perRow {
+                row.addArrangedSubview(i < cells.count ? dayCellView(cells[i], spinning: recording, sessions: schedule != nil) : UIView())
             }
             progressGrid.addArrangedSubview(row)
         }
 
         let today = ArenaLogic.checkedInToday(done, now: now)
-        let streak = ArenaLogic.currentStreak(done, at: ArenaLogic.streakClock(end: c.end, now: now))
+        let streak = ArenaLogic.currentStreak(done, at: ArenaLogic.streakClock(end: c.end, now: now), schedule: schedule)
+        let sessions = schedule != nil
         statsRow.arrangedSubviews.forEach { $0.removeFromSuperview() }
-        statsRow.addArrangedSubview(statTile(String(done.count), ArenaText.daysDone, id: "arenaStatDone"))
-        statsRow.addArrangedSubview(statTile("🔥 \(streak)", ArenaText.dayStreak, id: "arenaStatStreak"))
-        statsRow.addArrangedSubview(statTile(String(ArenaLogic.daysLeft(cells)), today ? ArenaText.daysToGo : ArenaText.daysLeft,
-                                             id: "arenaStatLeft"))
+        statsRow.addArrangedSubview(statTile(String(done.count), sessions ? ArenaText.sessionsDone : ArenaText.daysDone,
+                                             id: "arenaStatDone"))
+        statsRow.addArrangedSubview(statTile("🔥 \(streak)", sessions ? ArenaText.sessionStreak : ArenaText.dayStreak,
+                                             id: "arenaStatStreak"))
+        let left = ArenaLogic.daysLeft(cells)
+        let leftCaption = sessions ? (today ? ArenaText.sessionsToGo : ArenaText.sessionsLeft)
+                                   : (today ? ArenaText.daysToGo : ArenaText.daysLeft)
+        statsRow.addArrangedSubview(statTile(String(left), leftCaption, id: "arenaStatLeft"))
 
         let live = ArenaLogic.isJoinable(c.state) && !ArenaLogic.hasEnded(c.end, now: now)
         progressLeave.isHidden = !live
@@ -779,12 +840,60 @@ extension ArenaChallengeViewController {
             checkinBanner.backgroundColor = UIColor(red: 1, green: 0.96, blue: 0.85, alpha: 1)
             checkinBanner.isHidden = false
         } else if let day = recordedDay, today {
-            checkinBanner.text = ArenaText.checkinRecorded(day: day) + "\n" + ArenaText.streakLine(streak)
+            checkinBanner.text = sessions
+                ? ArenaText.sessionRecorded(day) + "\n" + ArenaText.sessionStreakLine(streak)
+                : ArenaText.checkinRecorded(day: day) + "\n" + ArenaText.streakLine(streak)
             checkinBanner.backgroundColor = UIColor(red: 0.9, green: 0.96, blue: 0.9, alpha: 1)
             checkinBanner.isHidden = false
         } else {
             checkinBanner.isHidden = true
         }
+    }
+
+    /// "Day 3 of 14"; with a schedule "Session 5 of 12" on a session day, else "Next session: Wed, 6 Jan".
+    private func progressText(_ c: ArenaChallenge, cells: [ArenaLogic.DayCell], now: Date) -> String {
+        guard c.sessionSchedule != nil else {
+            let dayIndex = ArenaLogic.dayIndex(start: c.start, end: c.end, now: now)
+            return dayIndex > 0 ? ArenaText.progressDay(dayIndex, of: cells.count) : ArenaText.notStarted
+        }
+        let today = ArenaLogic.utcDay(now)
+        if let cell = cells.first(where: { $0.day == today }) { return ArenaText.progressSession(cell.n, of: cells.count) }
+        if let next = ArenaLogic.nextSession(cells) { return ArenaText.nextSession(sessionDayName(next.day)) }
+        return cells.isEmpty ? ArenaText.notStarted : ArenaText.progressSession(cells.count, of: cells.count)
+    }
+
+    /// The routine card: moves, level picker, start button and safety note, or a loading /
+    /// retry line while the served content isn't here yet.
+    private func renderRoutineContent(_ c: ArenaChallenge) {
+        let routine = self.routine(for: c)
+        let doc = routineDoc?.id == c.routineId ? routineDoc : nil
+        let level = doc.map { $0.resolvedLevel(ArenaRoutineStore.level($0.id)) } ?? ""
+        let key = routine == nil ? "" : [doc?.id ?? "bundled", String(doc?.version ?? 0), level, Copy.locale.identifier].joined(separator: "|")
+        if key != builtRoutineKey {
+            builtRoutineKey = key
+            moveLoops.forEach { $0.stop() }
+            moveLoops.removeAll()
+            routineMoves.arrangedSubviews.forEach { $0.removeFromSuperview() }
+            for (i, m) in (routine?.moves ?? []).enumerated() { routineMoves.addArrangedSubview(moveRow(m, index: i)) }
+            // Once laid out, start the loops that are on screen.
+            DispatchQueue.main.async { [weak self] in self?.updateMoveLoops() }
+        }
+        routineMinutesLabel.text = routine.map { ArenaText.routineMinutes($0.minutes) }
+        routineSafety.text = routine.map { "⚠  " + $0.safety }
+        routineSafety.isHidden = routine?.safety.isEmpty ?? true
+        routineStartButton.isHidden = routine?.moves.isEmpty ?? true
+        routineStatusButton.isHidden = routine != nil
+        routineStatusButton.setTitle(routineLoadFailed ? ArenaText.routineLoadFailed : ArenaText.routineLoading, for: .normal)
+        routineStatusButton.isEnabled = routineLoadFailed
+
+        let levels = doc?.levelNames ?? []
+        if levels != pickerLevels {
+            pickerLevels = levels
+            levelPicker.removeAllSegments()
+            for (i, name) in levels.enumerated() { levelPicker.insertSegment(withTitle: ArenaText.level(name), at: i, animated: false) }
+        }
+        levelPicker.isHidden = levels.count < 2
+        levelPicker.selectedSegmentIndex = levels.firstIndex(of: level) ?? UISegmentedControlNoSegment
     }
 
     /// The sticky action bar for a joined routine challenge: the daily check-in. Returns false
@@ -805,6 +914,15 @@ extension ArenaChallengeViewController {
             return true
         }
         let today = ArenaLogic.checkedInToday(myCompletedDays, now: now)
+        let schedule = c.sessionSchedule
+        let next = schedule == nil ? nil
+            : ArenaLogic.nextSession(ArenaLogic.dayCells(start: c.start, end: c.end, done: [], now: now, schedule: schedule))
+        // A rest day on a scheduled routine: nothing to check in until the next session.
+        if !ArenaLogic.isSessionDay(now, schedule: schedule) && recordingSince == nil && !today {
+            actionButton.isHidden = true
+            actionStatus.text = next.map { ArenaText.restDay(next: sessionDayName($0.day)) } ?? ArenaText.restDayLast
+            return true
+        }
         let reset = localResetTime(now)
         var status: String
         var title: String
@@ -813,8 +931,12 @@ extension ArenaChallengeViewController {
             status = ArenaText.recording
             title = ArenaText.recording
         } else if today {
-            status = ArenaText.statusChecked(reset)
+            status = schedule == nil ? ArenaText.statusChecked(reset)
+                : next.map { ArenaText.statusCheckedSession(next: sessionDayName($0.day)) } ?? ArenaText.statusLastSession
             title = ArenaText.doneToday
+        } else if ArenaLogic.sessionClosing(now, schedule: schedule) {
+            status = ArenaText.sessionClosing
+            title = ArenaText.markTodayDone
         } else if m == .pendingJoin {
             // A check-in before the join is indexed would be refused (not a participant yet).
             status = ArenaText.joinPending
@@ -846,12 +968,13 @@ extension ArenaChallengeViewController {
     private func renderRoutineStandings(_ c: ArenaChallenge) {
         let now = Date()
         let clock = ArenaLogic.streakClock(end: c.end, now: now)
+        let schedule = c.sessionSchedule
         let active = c.participants.filter { $0.isActive }
         var daysOf: [String: [String]] = [:]
         var scoreOf: [String: Double] = [:]
         for p in active {
             let live = p.entity == me ? checkin : nil
-            let days = live?.completedDays ?? p.completedDays ?? []
+            let days = ArenaLogic.sessionDays(live?.completedDays ?? p.completedDays ?? [], schedule: schedule)
             daysOf[p.entity] = days
             scoreOf[p.entity] = (live != nil || p.completedDays != nil) ? Double(days.count) : p.scoreVerified
         }
@@ -859,7 +982,7 @@ extension ArenaChallengeViewController {
             let sa = scoreOf[a.entity] ?? 0, sb = scoreOf[b.entity] ?? 0
             return sa != sb ? sa > sb : a.entity < b.entity
         }
-        updatedLabel.text = ArenaText.rankedByDays
+        updatedLabel.text = schedule != nil ? ArenaText.rankedBySessions : ArenaText.rankedByDays
         updatedLabel.isHidden = false
         standingsEmpty.text = ArenaText.noStandings
         standingsEmpty.isHidden = !sorted.isEmpty
@@ -868,8 +991,8 @@ extension ArenaChallengeViewController {
             let days = daysOf[p.entity] ?? []
             standingsStack.addArrangedSubview(routineStandingRow(
                 entity: p.entity, rank: ranks[i], score: scoreOf[p.entity] ?? 0,
-                streak: ArenaLogic.currentStreak(days, at: clock),
-                cells: ArenaLogic.dayCells(start: c.start, end: c.end, done: days, now: now)))
+                streak: ArenaLogic.currentStreak(days, at: clock, schedule: schedule),
+                cells: ArenaLogic.dayCells(start: c.start, end: c.end, done: days, now: now, schedule: schedule)))
         }
     }
 
@@ -971,7 +1094,8 @@ extension ArenaChallengeViewController {
                 ArenaCheckinStore.clear(user: user, challengeId: id)
                 self.checkin = st
                 self.recordingSince = nil
-                self.recordedDay = ArenaLogic.dayIndex(start: self.challenge?.start, end: self.challenge?.end, now: started)
+                self.recordedDay = ArenaLogic.dayIndex(start: self.challenge?.start, end: self.challenge?.end, now: started,
+                                                       schedule: self.challenge?.sessionSchedule)
                 self.renderRoutine()
                 self.renderAction()
                 self.load()   // refresh the participants for the standings; my row already uses the live status
@@ -1000,8 +1124,11 @@ extension ArenaChallengeViewController {
     }
 
     private func openPlayer(_ start: Int) {
-        guard let c = challenge, let routine = ArenaRoutine.forMetric(c.metric) else { return }
-        let player = ArenaRoutinePlayerViewController(routine: routine, start: start, canCheckIn: canCheckIn(c, now: Date())) { [weak self] checkIn in
+        guard let c = challenge, let routine = routine(for: c) else { return }
+        let player = ArenaRoutinePlayerViewController(routine: routine, start: start, canCheckIn: { [weak self] in
+            guard let self = self, let c = self.challenge else { return false }
+            return self.canCheckIn(c, now: Date())
+        }) { [weak self] checkIn in
             if checkIn { self?.checkIn() }
         }
         present(player, animated: true)
@@ -1086,7 +1213,21 @@ extension ArenaChallengeViewController {
         header.spacing = 8
         routineMoves.axis = .vertical
         routineMoves.spacing = 8
-        let start = UIButton(type: .system)
+        levelPicker.accessibilityLabel = ArenaText.levelLabel
+        levelPicker.accessibilityIdentifier = "arenaLevelPicker"
+        levelPicker.selectedSegmentTintColor = brandRed
+        levelPicker.setTitleTextAttributes([NSAttributedStringKey.foregroundColor: UIColor.white], for: .selected)
+        levelPicker.addTarget(self, action: #selector(levelChanged), for: .valueChanged)
+        levelPicker.isHidden = true
+        routineStatusButton.titleLabel?.font = .systemFont(ofSize: 15)
+        routineStatusButton.titleLabel?.numberOfLines = 0
+        routineStatusButton.contentHorizontalAlignment = .leading
+        routineStatusButton.setTitleColor(brandRed, for: .normal)
+        routineStatusButton.setTitleColor(.gray, for: .disabled)
+        routineStatusButton.accessibilityIdentifier = "arenaRoutineStatus"
+        routineStatusButton.addTarget(self, action: #selector(routineRetryTapped), for: .touchUpInside)
+        routineStatusButton.isHidden = true
+        let start = routineStartButton
         start.setTitle(ArenaText.routineStart, for: .normal)
         start.titleLabel?.font = .systemFont(ofSize: 16, weight: .bold)
         start.setTitleColor(brandRed, for: .normal)
@@ -1102,14 +1243,14 @@ extension ArenaChallengeViewController {
         routineSafety.numberOfLines = 0
         routineSafety.layer.cornerRadius = 10
         routineSafety.clipsToBounds = true
-        [header, routineMoves, start, routineSafety].forEach { routineSection.addArrangedSubview($0) }
+        [header, levelPicker, routineStatusButton, routineMoves, start, routineSafety].forEach { routineSection.addArrangedSubview($0) }
         routineSection.setCustomSpacing(12, after: start)
         routineSection.isHidden = true
     }
 
     private func moveRow(_ m: ArenaRoutine.Move, index: Int) -> UIView {
         let art = ArenaMoveLoopView()
-        art.show(key: m.key)
+        art.show(key: m.key, remote: m.loopSmallURL ?? m.loopURL)
         art.accessibilityIdentifier = "arenaMoveArt\(index + 1)"
         moveLoops.append(art)
         art.contentMode = .scaleAspectFit
@@ -1124,7 +1265,7 @@ extension ArenaChallengeViewController {
         name.font = .systemFont(ofSize: 16, weight: .semibold)
         name.numberOfLines = 0
         let detail = UILabel()
-        detail.text = m.reps + "  ·  " + m.focus
+        detail.text = [ArenaText.dose(m.dose), m.focus].filter { !$0.isEmpty }.joined(separator: "  ·  ")
         detail.font = .systemFont(ofSize: 13)
         detail.textColor = .gray
         detail.numberOfLines = 0
@@ -1152,7 +1293,7 @@ extension ArenaChallengeViewController {
         return row
     }
 
-    private func dayCellView(_ cell: ArenaLogic.DayCell, spinning: Bool) -> UIView {
+    private func dayCellView(_ cell: ArenaLogic.DayCell, spinning: Bool, sessions: Bool) -> UIView {
         let l = UILabel()
         l.textAlignment = .center
         l.font = .systemFont(ofSize: 13, weight: .semibold)
@@ -1183,7 +1324,8 @@ extension ArenaChallengeViewController {
             l.text = "\(cell.n)"
         }
         l.isAccessibilityElement = true
-        l.accessibilityLabel = ArenaText.dayCell(cell.n, cell.state)
+        l.accessibilityLabel = sessions ? ArenaText.sessionCell(cell.n, cell.state, date: sessionDayName(cell.day))
+                                        : ArenaText.dayCell(cell.n, cell.state)
         l.accessibilityIdentifier = "arenaDay\(cell.n)"
         return l
     }

@@ -85,6 +85,27 @@ enum ArenaAPI {
         }
     }
 
+    /// A challenge's routine content (GET arena/routines/:id), through ArenaRoutineStore.
+    /// `fresh` is nil when the request failed; `etagMatched` when the server answered 304.
+    static func routine(id: String, etag: String?,
+                        completion: @escaping (_ fresh: (data: Data, etag: String?)?, _ etagMatched: Bool) -> Void) {
+        guard let url = URL(string: baseURL + "arena/routines/" + enc(id)) else {
+            return DispatchQueue.main.async { completion(nil, false) }
+        }
+        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: readTimeout)
+        if let etag = etag { request.setValue(etag, forHTTPHeaderField: "If-None-Match") }
+        URLSession.shared.dataTask(with: request) { data, response, error in
+            let http = response as? HTTPURLResponse
+            let status = http?.statusCode ?? 0
+            let tag = http?.allHeaderFields.first { ($0.key as? String)?.lowercased() == "etag" }?.value as? String
+            DispatchQueue.main.async {
+                if error == nil && status == 304 { return completion(nil, true) }
+                guard error == nil, (200..<300).contains(status), let data = data else { return completion(nil, false) }
+                completion((data, tag), false)
+            }
+        }.resume()
+    }
+
     /// The signed operation's json, written the same way every time.
     static func opJson(_ op: ArenaLogic.Op, challengeId: String) -> String {
         return ArenaLogic.opJson(op.rawValue, challengeId: challengeId)
@@ -136,6 +157,85 @@ enum ArenaAPI {
 
     /// Strict query/path encoding: rolled-over ids contain "@", which must not pass through raw.
     private static func enc(_ s: String) -> String { return HiveURL.component(s) }
+}
+
+/// Served routine content, kept on disk (Caches/arena_routines/<id>.json) with its ETag, so a
+/// routine shows offline and a refresh costs a 304. Content changes are rare, so a copy fetched
+/// this run is used without asking again. Main queue only.
+enum ArenaRoutineStore {
+
+    private static var memory: [String: ArenaRoutineDoc] = [:]
+    private static var checked = Set<String>()
+    private static var waiting: [String: [(ArenaRoutineDoc?) -> Void]] = [:]
+
+    private static var folder: URL? {
+        return FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?
+            .appendingPathComponent("arena_routines", isDirectory: true)
+    }
+
+    private static func file(_ id: String, _ ext: String) -> URL? {
+        return folder?.appendingPathComponent(id + "." + ext)
+    }
+
+    /// What is on hand without the network: this run's copy, else the one on disk.
+    static func cached(_ id: String) -> ArenaRoutineDoc? {
+        if let doc = memory[id] { return doc }
+        guard let url = file(id, "json"), let data = try? Data(contentsOf: url),
+              let doc = parse(data, id: id) else { return nil }
+        memory[id] = doc
+        return doc
+    }
+
+    /// The routine, refreshed once per run. Falls back to the cached copy when the request
+    /// fails; nil only when there is neither.
+    static func load(_ id: String, completion: @escaping (ArenaRoutineDoc?) -> Void) {
+        guard id.range(of: "^[a-z0-9_]{1,60}$", options: .regularExpression) != nil else {
+            return DispatchQueue.main.async { completion(nil) }
+        }
+        if checked.contains(id), let doc = cached(id) {
+            return DispatchQueue.main.async { completion(doc) }
+        }
+        // One request per id, however many screens ask at once.
+        if waiting[id] != nil { waiting[id]?.append(completion); return }
+        waiting[id] = [completion]
+        let have = cached(id)
+        let etag = have == nil ? nil : file(id, "etag").flatMap { try? String(contentsOf: $0, encoding: .utf8) }
+        ArenaAPI.routine(id: id, etag: etag) { fresh, matched in
+            var doc = have
+            if let fresh = fresh, let parsed = parse(fresh.data, id: id) {
+                doc = parsed
+                save(id, fresh.data, etag: fresh.etag)
+            }
+            if fresh != nil || matched { checked.insert(id) }
+            if let doc = doc { memory[id] = doc }
+            let callbacks = waiting.removeValue(forKey: id) ?? []
+            callbacks.forEach { $0(doc) }
+        }
+    }
+
+    /// A document for another id (or one that doesn't parse) is never used.
+    private static func parse(_ data: Data, id: String) -> ArenaRoutineDoc? {
+        guard let o = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+              let doc = ArenaRoutineDoc(json: o), doc.id == id else { return nil }
+        return doc
+    }
+
+    private static func save(_ id: String, _ data: Data, etag: String?) {
+        guard let folder = folder, let json = file(id, "json"), let tag = file(id, "etag") else { return }
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try? data.write(to: json, options: .atomic)
+        if let etag = etag { try? etag.write(to: tag, atomically: true, encoding: .utf8) }
+        else { try? FileManager.default.removeItem(at: tag) }
+    }
+
+    /// The level the viewer picked for a routine, nil until they pick one.
+    static func level(_ id: String) -> String? {
+        return UserDefaults.standard.string(forKey: "arenaRoutineLevel|" + id)
+    }
+
+    static func setLevel(_ level: String, for id: String) {
+        UserDefaults.standard.set(level, forKey: "arenaRoutineLevel|" + id)
+    }
 }
 
 /// Remembers a check-in being recorded (signed, not yet seen by the backend), per user and

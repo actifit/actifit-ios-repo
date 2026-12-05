@@ -22,15 +22,16 @@ final class ArenaRoutineTests: XCTestCase {
         XCTAssertFalse(ArenaLogic.isRoutine("Routine_Completion"))
         XCTAssertFalse(ArenaLogic.isRoutine("activity_count"))
         XCTAssertFalse(ArenaLogic.isRoutine(nil))
-        XCTAssertNotNil(ArenaRoutine.forMetric("routine_completion"))
-        XCTAssertNil(ArenaRoutine.forMetric("steps"))
+        XCTAssertTrue(ArenaLogic.isRoutine("routine_sessions"))
+        XCTAssertNotNil(ArenaRoutine.bundled(metric: "routine_completion", routineId: ""))
+        XCTAssertNil(ArenaRoutine.bundled(metric: "steps", routineId: ""))
     }
 
     func testMobilityRoutineIsTheApprovedFiveMoves() {
         let r = ArenaRoutine.mobility
         XCTAssertEqual(r.moves.map { $0.name },
                        ["Couch knee drop", "Figure-4 hip thrust", "Seated windshield wipers", "Couch hip lift", "Tabletop kicks"])
-        XCTAssertEqual(r.moves.map { $0.reps }, ["20 each side", "20 each side", "15 reps", "10 reps", "8 each side"])
+        XCTAssertEqual(r.moves.map { ArenaText.dose($0.dose) }, ["20 each side", "20 each side", "15 reps", "10 reps", "8 each side"])
         XCTAssertEqual(r.moves.map { $0.focus }, ["Hip flexors", "Glutes and outer hip", "Hip rotation", "Glutes", "Hip control"])
         for m in r.moves {
             XCTAssertEqual(m.cues.count, 3)
@@ -194,6 +195,180 @@ final class ArenaRoutineTests: XCTestCase {
         XCTAssertFalse(c.isRoutine)
         XCTAssertEqual(c.recurrenceText, "Seasonal")
         XCTAssertEqual(c.prizeText, "Top 3 share 500 AFIT")
+    }
+
+    // MARK: Served routines and weekly schedules (Trello #203, Hold Strong)
+
+    /// Hold Strong: Jan 4-31 2027 (Jan 4 is a Monday), Mon/Wed/Fri, 12 sessions.
+    private lazy var hsStart = at("2027-01-04T00:00:00Z")
+    private lazy var hsEnd = at("2027-02-01T00:00:00Z")
+    private let mwf = ArenaSchedule(days: ["mon", "wed", "fri"], sessions: 12)
+
+    func testOnlyMobilityFallsBackToTheBundledRoutine() {
+        XCTAssertNotNil(ArenaRoutine.bundled(metric: "routine_completion", routineId: "mobility_v1"))
+        // Showing Mobility moves for another routine is the bug this replaces.
+        XCTAssertNil(ArenaRoutine.bundled(metric: "routine_sessions", routineId: "hold_strong_v1"))
+        XCTAssertNil(ArenaRoutine.bundled(metric: "steps", routineId: "mobility_v1"))
+    }
+
+    func testScheduledChallengeParses() {
+        let c = ArenaChallenge.fromDetail([
+            "challenge": ["id": "hold_strong_jan27", "state": "open", "routine_id": "hold_strong_v1",
+                          "schedule": ["days": ["mon", "wed", "fri"], "sessions": 12],
+                          "scoring": ["metric": "routine_sessions", "rule": "threshold", "threshold": 10],
+                          "rewards": ["afit": 0, "badges": ["hold_strong"]],
+                          "window": ["start": "2027-01-04T00:00:00.000Z", "end": "2027-02-01T00:00:00.000Z"]],
+            "participants": []], viewer: "alice")!
+        XCTAssertTrue(c.isRoutine)
+        XCTAssertEqual(c.routineId, "hold_strong_v1")
+        XCTAssertEqual(c.sessionSchedule, mwf)
+        XCTAssertEqual(c.scoredByText, "Sessions completed")
+        XCTAssertTrue(c.prizeText.hasPrefix("Hold strong badge for everyone who completes 10 of 12 sessions."))
+        XCTAssertNotEqual(c.recurrenceText, "Every 2 weeks")
+
+        // A schedule only applies to routine_sessions, and a malformed one is ignored.
+        var daily = c
+        daily.metric = "routine_completion"
+        XCTAssertNil(daily.sessionSchedule)
+        // routine_sessions without a usable schedule: no session days, so no check-in.
+        var broken = c
+        broken.schedule = nil
+        XCTAssertEqual(broken.sessionSchedule?.days, [])
+        XCTAssertFalse(ArenaLogic.checkinOpen(state: "open", start: hsStart, end: hsEnd, now: at("2027-01-13T10:00:00Z"),
+                                              schedule: broken.sessionSchedule))
+        XCTAssertNil(ArenaSchedule(json: ["days": ["mon", "mon"]]))
+        XCTAssertNil(ArenaSchedule(json: ["days": ["Mon"]]))
+        XCTAssertNil(ArenaSchedule(json: ["days": []]))
+        XCTAssertNil(ArenaSchedule(json: nil))
+    }
+
+    func testScheduleKeepsOnlySessionDays() {
+        let now = at("2027-01-13T10:00:00Z")   // Wednesday, session 5
+        let cells = ArenaLogic.dayCells(start: hsStart, end: hsEnd, done: ["2027-01-04", "2027-01-06", "2027-01-11"],
+                                        now: now, schedule: mwf)
+        XCTAssertEqual(cells.count, 12)
+        XCTAssertEqual(cells.map { $0.n }, Array(1...12))
+        XCTAssertEqual(cells.first?.day, "2027-01-04")
+        XCTAssertEqual(cells.last?.day, "2027-01-29")
+        XCTAssertEqual(cells.prefix(5).map { $0.state }, [.done, .done, .missed, .done, .today])
+        XCTAssertEqual(ArenaLogic.daysLeft(cells), 8)
+        XCTAssertEqual(ArenaLogic.nextSession(cells)?.day, "2027-01-15")
+        XCTAssertEqual(ArenaLogic.dayIndex(start: hsStart, end: hsEnd, now: now, schedule: mwf), 5)
+        // A rest day reports the session before it; before the start, 0.
+        XCTAssertEqual(ArenaLogic.dayIndex(start: hsStart, end: hsEnd, now: at("2027-01-12T10:00:00Z"), schedule: mwf), 4)
+        XCTAssertEqual(ArenaLogic.dayIndex(start: hsStart, end: hsEnd, now: at("2027-01-03T10:00:00Z"), schedule: mwf), 0)
+        XCTAssertEqual(ArenaLogic.dayIndex(start: hsStart, end: hsEnd, now: at("2027-02-05T10:00:00Z"), schedule: mwf), 12)
+    }
+
+    func testCheckinOnlyOnSessionDays() {
+        XCTAssertTrue(ArenaLogic.checkinOpen(state: "open", start: hsStart, end: hsEnd, now: at("2027-01-13T23:58:59Z"), schedule: mwf))
+        // The last minute of a session day is closed: a check-in could land in Thursday's block.
+        XCTAssertFalse(ArenaLogic.checkinOpen(state: "open", start: hsStart, end: hsEnd, now: at("2027-01-13T23:59:00Z"), schedule: mwf))
+        XCTAssertTrue(ArenaLogic.sessionClosing(at("2027-01-13T23:59:30Z"), schedule: mwf))
+        XCTAssertFalse(ArenaLogic.sessionClosing(at("2027-01-13T23:59:30Z"), schedule: nil))
+        XCTAssertFalse(ArenaLogic.checkinOpen(state: "open", start: hsStart, end: hsEnd, now: at("2027-01-12T10:00:00Z"), schedule: mwf))
+        // Without a schedule every day in the window is open.
+        XCTAssertTrue(ArenaLogic.checkinOpen(state: "open", start: hsStart, end: hsEnd, now: at("2027-01-12T10:00:00Z")))
+        // The weekday is the UTC one: Tuesday 23:30 in New York is already Wednesday in UTC.
+        XCTAssertEqual(ArenaLogic.utcWeekday(at("2027-01-13T04:30:00Z")), "wed")
+        XCTAssertEqual(ArenaLogic.sessionDays(["2027-01-04", "2027-01-05", "2027-01-06"], schedule: mwf), ["2027-01-04", "2027-01-06"])
+        XCTAssertEqual(ArenaLogic.sessionDays(["2027-01-05"], schedule: nil), ["2027-01-05"])
+    }
+
+    func testSessionStreakSkipsRestDays() {
+        let done = ["2027-01-04", "2027-01-06", "2027-01-08", "2027-01-11"]
+        // Mon, Wed, Fri, Mon is a run of 4; it lasts through Tuesday and the open Wednesday.
+        XCTAssertEqual(ArenaLogic.currentStreak(done, at: at("2027-01-12T10:00:00Z"), schedule: mwf), 4)
+        XCTAssertEqual(ArenaLogic.currentStreak(done, at: at("2027-01-13T10:00:00Z"), schedule: mwf), 4)
+        XCTAssertEqual(ArenaLogic.currentStreak(done + ["2027-01-13"], at: at("2027-01-13T10:00:00Z"), schedule: mwf), 5)
+        // Wednesday ended without a check-in.
+        XCTAssertEqual(ArenaLogic.currentStreak(done, at: at("2027-01-14T10:00:00Z"), schedule: mwf), 0)
+        // The daily rule is unchanged: Friday to Monday is not consecutive days.
+        XCTAssertEqual(ArenaLogic.currentStreak(done, at: at("2027-01-12T10:00:00Z")), 1)
+    }
+
+    private let holdStrongJson: [String: Any] = [
+        "id": "hold_strong_v1", "version": 2, "minutes": 8, "title": "Hold Strong",
+        "safety": "Breathe through every hold.", "default_level": "standard",
+        "art": ["base": "https://actifit.io/img/arena/moves/",
+                "moves": ["wall-sit": ["still": "https://actifit.io/img/arena/moves/wall-sit.svg",
+                                       "loop": "https://actifit.io/img/arena/moves/wall-sit.webp",
+                                       "loop_sm": "https://actifit.io/img/arena/moves/wall-sit-sm.webp"],
+                          "plank": ["loop": "http://example.com/plank.webp"]]],
+        "levels": [
+            "easy": ["moves": [
+                ["key": "wall-sit", "name": "Wall sit", "focus": "Quads",
+                 "dose": ["type": "hold", "value": 20, "sets": 2, "rest_s": 30], "cues": ["Back flat on the wall"]]]],
+            "standard": ["moves": [
+                ["key": "wall-sit", "name": "Wall sit", "focus": "Quads",
+                 "dose": ["type": "hold", "value": 30, "sets": 3, "rest_s": 30], "cues": ["Back flat on the wall"]],
+                ["key": "plank", "name": "Side plank", "focus": "Core",
+                 "dose": ["type": "hold", "value": 20, "per_side": true], "cues": ["Stack your feet"]],
+                ["key": "nameless", "dose": ["type": "reps", "value": 5], "cues": []],
+                ["key": "Bad Key", "name": "Bad", "dose": ["type": "reps", "value": 5]]]],
+            "extreme": ["moves": [["key": "x", "name": "X", "dose": ["type": "reps", "value": 1]]]]],
+        "i18n": ["ar": ["title": "اصمد", "moves": ["wall-sit": ["name": "الجلوس على الحائط"]]],
+                 "pt-PT": ["safety": "Respire em cada isometria."]]]
+
+    func testServedRoutineParsesLevelsArtAndTranslations() {
+        let doc = ArenaRoutineDoc(json: holdStrongJson)!
+        XCTAssertEqual(doc.id, "hold_strong_v1")
+        XCTAssertEqual(doc.version, 2)
+        XCTAssertEqual(doc.levelNames, ["easy", "standard"])   // unknown levels are ignored
+        XCTAssertEqual(doc.resolvedLevel(nil), "standard")
+        XCTAssertEqual(doc.resolvedLevel("hard"), "standard")
+        XCTAssertEqual(doc.resolvedLevel("easy"), "easy")
+
+        let std = doc.routine(level: nil, language: "en_US")
+        XCTAssertEqual(std.moves.map { $0.key }, ["wall-sit", "plank"])   // nameless and bad keys skipped
+        XCTAssertEqual(std.minutes, 8)
+        XCTAssertEqual(std.safety, "Breathe through every hold.")
+        XCTAssertEqual(std.moves[0].dose, ArenaRoutine.Dose(kind: .hold, value: 30, perSide: false, sets: 3, restSeconds: 30))
+        XCTAssertEqual(std.moves[0].loopURL?.absoluteString, "https://actifit.io/img/arena/moves/wall-sit.webp")
+        XCTAssertEqual(std.moves[0].loopSmallURL?.absoluteString, "https://actifit.io/img/arena/moves/wall-sit-sm.webp")
+        XCTAssertNil(std.moves[1].loopURL)   // https only
+        XCTAssertEqual(ArenaText.dose(std.moves[0].dose), "3 sets · Hold 30 s")
+        XCTAssertEqual(ArenaText.dose(std.moves[1].dose), "Hold 20 s each side")
+
+        XCTAssertEqual(doc.routine(level: "easy", language: "en").moves.first?.dose.value, 20)
+
+        // Arabic: translated name, English for the rest.
+        let ar = doc.routine(level: nil, language: "ar_LB")
+        XCTAssertEqual(ar.moves[0].name, "الجلوس على الحائط")
+        XCTAssertEqual(ar.moves[0].cues, ["Back flat on the wall"])
+        XCTAssertEqual(ar.moves[1].name, "Side plank")
+        XCTAssertEqual(doc.routine(level: nil, language: "pt-PT").safety, "Respire em cada isometria.")
+
+        XCTAssertNil(ArenaRoutineDoc(json: ["id": "empty", "levels": [:]]))
+        XCTAssertNil(ArenaRoutineDoc(json: ["levels": holdStrongJson["levels"]!]))
+    }
+
+    func testLanguagePicking() {
+        XCTAssertEqual(ArenaRoutineDoc.pickLanguage("pt_PT", among: ["pt-PT", "pt"]), "pt-pt")
+        XCTAssertEqual(ArenaRoutineDoc.pickLanguage("pt-BR", among: ["pt"]), "pt")
+        XCTAssertEqual(ArenaRoutineDoc.pickLanguage("pt-BR", among: ["pt-PT"]), "pt-pt")
+        XCTAssertEqual(ArenaRoutineDoc.pickLanguage("ar", among: ["ar"]), "ar")
+        XCTAssertNil(ArenaRoutineDoc.pickLanguage("en_GB", among: ["en", "ar"]))
+        XCTAssertNil(ArenaRoutineDoc.pickLanguage("de", among: ["ar"]))
+    }
+
+    func testHoldPlanStepsAndCountdown() {
+        let plan = ArenaHoldPlan(ArenaRoutine.Dose(kind: .hold, value: 30, perSide: true, sets: 2, restSeconds: 20))
+        XCTAssertEqual(plan.steps.map { $0.phase }, [.hold(set: 1, side: .left), .switchSides, .hold(set: 1, side: .right), .rest,
+                                                    .hold(set: 2, side: .left), .switchSides, .hold(set: 2, side: .right)])
+        let total = plan.steps.reduce(0) { $0 + $1.seconds }
+        XCTAssertEqual(total, 30 + 5 + 30 + 20 + 30 + 5 + 30)
+        XCTAssertEqual(plan.position(after: 0)?.index, 0)
+        XCTAssertEqual(plan.position(after: 0)?.remaining, 30)
+        XCTAssertEqual(plan.position(after: 29.5)?.remaining, 1)
+        XCTAssertEqual(plan.position(after: 30)?.index, 1)
+        XCTAssertEqual(plan.position(after: 30)?.remaining, 5)
+        XCTAssertNil(plan.position(after: Double(total)))
+
+        // One set: no rest after it.
+        let single = ArenaHoldPlan(ArenaRoutine.Dose(kind: .hold, value: 45, perSide: false, sets: 1, restSeconds: 30))
+        XCTAssertEqual(single.steps, [ArenaHoldPlan.Step(phase: .hold(set: 1, side: nil), seconds: 45)])
+        XCTAssertEqual(ArenaHoldClock.text(65), "1:05")
     }
 
     func testCheckinOpJson() {

@@ -268,6 +268,83 @@ enum ArenaText {
         return Copy.text("arena_recording_banner_body", "Signed with your posting key · usually a few seconds")
     }
 
+    // Scheduled routines (routine_sessions, e.g. Hold Strong on Mon/Wed/Fri): sessions, not days.
+    static func routinePrizeSessions(badge: String, threshold: Int, sessions: Int) -> String {
+        return Copy.format("arena_routine_prize_sessions", "%1$@ badge for everyone who completes %2$ld of %3$ld sessions.",
+                           badge, threshold, sessions)
+    }
+    static var metricSessions: String { return Copy.text("arena_metric_sessions", "Sessions completed") }
+    static func progressSession(_ n: Int, of total: Int) -> String {
+        return Copy.format("arena_progress_session", "Session %1$ld of %2$ld", n, total)
+    }
+    static func nextSession(_ day: String) -> String { return Copy.format("arena_next_session", "Next session: %1$@", day) }
+    static var sessionsDone: String { return Copy.text("arena_sessions_done", "sessions done") }
+    static var sessionStreak: String { return Copy.text("arena_session_streak", "session streak") }
+    static var sessionsLeft: String { return Copy.text("arena_sessions_left", "sessions left") }
+    static var sessionsToGo: String { return Copy.text("arena_sessions_to_go", "sessions to go") }
+    static func restDay(next: String) -> String {
+        return Copy.format("arena_rest_day", "Rest day today · next session %1$@", next)
+    }
+    static var restDayLast: String { return Copy.text("arena_rest_day_last", "Rest day today · no sessions left") }
+    static func statusCheckedSession(next: String) -> String {
+        return Copy.format("arena_status_checked_session", "Checked in today · next session %1$@", next)
+    }
+    static var statusLastSession: String { return Copy.text("arena_status_last_session", "Checked in today · that was the last session") }
+    static var sessionClosing: String {
+        return Copy.text("arena_session_closing", "Today's session closes at 00:00 UTC. Check-ins reopen next session.")
+    }
+    static func sessionRecorded(_ n: Int) -> String { return Copy.format("arena_session_recorded", "Session %1$ld recorded on Hive", n) }
+    static func sessionStreakLine(_ n: Int) -> String { return Copy.format("arena_session_streak_line", "🔥 %1$ld session streak", n) }
+    static func sessionCell(_ n: Int, _ state: ArenaLogic.DayState, date: String) -> String {
+        switch state {
+        case .done: return Copy.format("arena_session_cd_done", "Session %1$ld (%2$@), done", n, date)
+        case .missed: return Copy.format("arena_session_cd_missed", "Session %1$ld (%2$@), missed", n, date)
+        case .today: return Copy.format("arena_session_cd_today", "Session %1$ld (%2$@), today, not done yet", n, date)
+        case .future: return Copy.format("arena_session_cd_future", "Session %1$ld (%2$@), upcoming", n, date)
+        }
+    }
+    static var rankedBySessions: String { return Copy.text("arena_ranked_by_sessions", "by sessions completed") }
+
+    // Served routine content: loading, levels, doses and the hold timer.
+    static var routineLoading: String { return Copy.text("arena_routine_loading", "Loading the routine…") }
+    static var routineLoadFailed: String {
+        return Copy.text("arena_routine_load_failed", "Couldn't load this routine. Tap to try again.")
+    }
+    static var levelLabel: String { return Copy.text("arena_level", "Level") }
+    static func level(_ name: String) -> String {
+        switch name {
+        case "easy": return Copy.text("arena_level_easy", "Easy")
+        case "hard": return Copy.text("arena_level_hard", "Hard")
+        default: return Copy.text("arena_level_standard", "Standard")
+        }
+    }
+    static func dose(_ d: ArenaRoutine.Dose) -> String {
+        switch d.kind {
+        case .reps:
+            return d.perSide ? Copy.format("arena_dose_reps_side", "%1$ld each side", d.value)
+                             : Copy.format("arena_dose_reps", "%1$ld reps", d.value)
+        case .hold:
+            let hold = d.perSide ? Copy.format("arena_dose_hold_side", "Hold %1$ld s each side", d.value)
+                                 : Copy.format("arena_dose_hold", "Hold %1$ld s", d.value)
+            return d.sets > 1 ? Copy.format("arena_dose_sets", "%1$ld sets · %2$@", d.sets, hold) : hold
+        }
+    }
+    static var holdStart: String { return Copy.text("arena_hold_start", "Start timer") }
+    static var holdPause: String { return Copy.text("arena_hold_pause", "Pause") }
+    static var holdResume: String { return Copy.text("arena_hold_resume", "Resume") }
+    static var holdReset: String { return Copy.text("arena_hold_reset", "Reset") }
+    static var holdDone: String { return Copy.text("arena_hold_done", "Done! On to the next move.") }
+    static var holdRest: String { return Copy.text("arena_hold_rest", "Rest") }
+    static var holdSwitch: String { return Copy.text("arena_hold_switch", "Switch sides") }
+    static func holdSet(_ n: Int, of total: Int, side: ArenaHoldPlan.Side?) -> String {
+        let set = Copy.format("arena_hold_set", "Set %1$ld of %2$ld", n, total)
+        switch side {
+        case .left?: return set + " · " + Copy.text("arena_hold_left", "Left side")
+        case .right?: return set + " · " + Copy.text("arena_hold_right", "Right side")
+        case nil: return set
+        }
+    }
+
     static func badgeRow(_ badge: String, _ challenge: String, community: Bool) -> String {
         if challenge.isEmpty { return community ? badge + " · " + ArenaText.community : badge }
         return community ? Copy.format("arena_badge_row_community", "%1$@ · %2$@ · Community", badge, challenge)
@@ -283,7 +360,7 @@ extension ArenaChallenge {
 
     var recurrenceText: String {
         // The routine challenge recurs every 14 days; the doc calls that "Seasonal".
-        if isRoutine && recurrence == "Seasonal" { return ArenaText.every2Weeks }
+        if metric == ArenaLogic.metricRoutine && recurrence == "Seasonal" { return ArenaText.every2Weeks }
         return recurrence.isEmpty ? ArenaText.recurrence(kind) : recurrence
     }
     var taglineText: String { return tagline.isEmpty ? ArenaText.tagline(kind) : tagline }
@@ -296,9 +373,11 @@ extension ArenaChallenge {
     /// "Mobility 14 badge for everyone who completes 10 of 14 days." plus why it isn't AFIT.
     var routinePrizeText: String {
         let badge = offeredBadges.first.map { ArenaLogic.badgeLabel($0) } ?? ArenaText.routineChip
-        let days = ArenaLogic.dayCells(start: start, end: end, done: [], now: Date()).count
-        return ArenaText.routinePrize(badge: badge, threshold: Int(threshold), days: days)
-            + "\n" + ArenaText.routinePrizeWhy + "\n" + ArenaText.routineFairPlay
+        let days = ArenaLogic.dayCells(start: start, end: end, done: [], now: Date(), schedule: sessionSchedule).count
+        let prize = sessionSchedule != nil
+            ? ArenaText.routinePrizeSessions(badge: badge, threshold: Int(threshold), sessions: days)
+            : ArenaText.routinePrize(badge: badge, threshold: Int(threshold), days: days)
+        return prize + "\n" + ArenaText.routinePrizeWhy + "\n" + ArenaText.routineFairPlay
     }
     var artURL: URL? { return ArenaLogic.artURL(art: art, type: type) }
 
@@ -351,6 +430,7 @@ extension ArenaChallenge {
         case "steps": return ArenaText.metricSteps
         case "distance": return ArenaText.metricDistance
         case ArenaLogic.metricRoutine: return ArenaText.metricDays
+        case ArenaLogic.metricSessions: return ArenaText.metricSessions
         case "goal_hit":
             // The target moves between instances, so it always comes from the challenge.
             return threshold > 0 ? ArenaText.metricGoal(target: ArenaFormat.number(threshold)) : ArenaText.metricGoal
