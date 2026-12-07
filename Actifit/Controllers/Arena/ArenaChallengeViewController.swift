@@ -144,8 +144,10 @@ final class ArenaChallengeViewController: UIViewController {
         renderChips()
         // A routine's day turns over at 00:00 UTC, and its window opens and closes at exact times.
         if let c = challenge, c.isRoutine, routineRenderKey(c, now: Date()) != renderedDay {
-            // Yesterday's failure or "recorded" banner says nothing about the new day.
-            if !renderedDay.isEmpty && recordingSince == nil {
+            // Yesterday's failure or "recorded" banner says nothing about the new day. Only a new
+            // UTC day clears them: a failure stays shown through the session's closing minute.
+            let newDay = !renderedDay.hasPrefix(ArenaLogic.utcDay(Date()) + "|")
+            if !renderedDay.isEmpty && newDay && recordingSince == nil {
                 checkinFailed = false
                 recordedDay = nil
                 statusOverride = nil
@@ -927,6 +929,7 @@ extension ArenaChallengeViewController {
             return true
         }
         let reset = localResetTime(now)
+        let closing = ArenaLogic.sessionClosing(now, schedule: schedule)
         var status: String
         var title: String
         var enabled = false
@@ -937,7 +940,8 @@ extension ArenaChallengeViewController {
             status = schedule == nil ? ArenaText.statusChecked(reset)
                 : next.map { ArenaText.statusCheckedSession(next: sessionDayName($0.day)) } ?? ArenaText.statusLastSession
             title = ArenaText.doneToday
-        } else if ArenaLogic.sessionClosing(now, schedule: schedule) {
+        } else if closing && !checkinActing && !checkinFailed {
+            // A check-in still signing keeps "Working…", and a failure stays shown, past the cutoff.
             status = ArenaText.sessionClosing
             title = ArenaText.markTodayDone
         } else if m == .pendingJoin {
@@ -947,7 +951,7 @@ extension ArenaChallengeViewController {
         } else if checkinFailed {
             status = ArenaText.checkinFailed
             title = ArenaText.tryAgain
-            enabled = !checkinActing
+            enabled = !checkinActing && !closing
         } else {
             status = schedule == nil ? ArenaText.statusNotChecked(reset + " (00:00 UTC)") : ArenaText.sessionOpen(closes: reset)
             title = checkinActing ? ArenaText.working : ArenaText.markTodayDone
