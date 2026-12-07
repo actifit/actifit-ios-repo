@@ -166,6 +166,7 @@ class TabbarController: UITabBarController {
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         ArenaDeepLink.deliver()   // a notification tapped before the tab bar existed
+        BadgesDeepLink.deliver()
     }
 
     /// Opens the Arena tab on its challenge list (used by the dashboard's Arena card), or on one
@@ -180,6 +181,12 @@ class TabbarController: UITabBarController {
         if let id = challengeId {
             nav.pushViewController(ArenaChallengeViewController(challengeId: id), animated: true)
         }
+    }
+
+    /// Badge progress for the logged-in user (badge_claim notification links).
+    func showBadges() {
+        presentedViewController?.dismiss(animated: false)
+        present(BadgesViewController(user: arenaCurrentUser()), animated: true)
     }
 
     /// The More tab is tinted green while one of its screens is showing; other tabs stay red.
@@ -226,6 +233,7 @@ extension TabbarController: UITabBarControllerDelegate {
     func tabBarController(_ tabBarController: UITabBarController, didSelect viewController: UIViewController) {
         updateTabTint()
         ArenaDeepLink.deliver()   // one that waited for a modal to close
+        BadgesDeepLink.deliver()
     }
 }
 

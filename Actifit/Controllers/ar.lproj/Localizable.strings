@@ -515,3 +515,12 @@
 //VoiceOver labels
 "a11y_back"  = "رجوع";
 "a11y_profile"  = "الملف الشخصي";
+//Dashboard: badges to claim card
+"badges_card_title" = "شارات للاستلام";
+"badges_card_claim_now" = "استلم الآن";
+"badges_card_body_zero" = "ليس لديك شارات للاستلام.";
+"badges_card_body_one" = "لديك شارة جاهزة للاستلام.";
+"badges_card_body_two" = "لديك شارتان جاهزتان للاستلام.";
+"badges_card_body_few" = "لديك %1$ld شارات جاهزة للاستلام.";
+"badges_card_body_many" = "لديك %1$ld شارة جاهزة للاستلام.";
+"badges_card_body_other" = "لديك %1$ld شارة جاهزة للاستلام.";

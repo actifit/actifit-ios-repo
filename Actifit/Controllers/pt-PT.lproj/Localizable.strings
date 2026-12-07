@@ -545,3 +545,8 @@
 //VoiceOver labels
 "a11y_back"  = "Voltar";
 "a11y_profile"  = "Perfil";
+//Dashboard: badges to claim card
+"badges_card_title" = "Insígnias por reclamar";
+"badges_card_claim_now" = "Reclamar agora";
+"badges_card_body_one" = "Tem uma insígnia pronta a reclamar.";
+"badges_card_body_other" = "Tem %1$ld insígnias prontas a reclamar.";

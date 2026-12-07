@@ -475,3 +475,7 @@
 //VoiceOver labels
 "a11y_back"  = "뒤로";
 "a11y_profile"  = "프로필";
+//Dashboard: badges to claim card
+"badges_card_title" = "받을 배지";
+"badges_card_claim_now" = "지금 받기";
+"badges_card_body_other" = "받을 수 있는 배지가 %1$ld개 있습니다.";

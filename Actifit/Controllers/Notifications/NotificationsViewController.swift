@@ -109,6 +109,11 @@ extension NotificationsViewController: UITableViewDataSource {
                 tabs.showArena(challengeId: id)
                 return
             }
+            // The logged-in user's own badge reminder opens Badge progress.
+            if let tabs = self?.tabBarController as? TabbarController, BadgeLogic.badgesUser(fromURL: url) == arenaCurrentUser() {
+                tabs.showBadges()
+                return
+            }
             self?.openLink(url: url)
         }
         return cell!

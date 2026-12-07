@@ -10,6 +10,123 @@
 
 import UIKit
 
+/// The dashboard's "Badges to claim" card: shown only for the logged-in user when
+/// /badgeClaimable counts at least one. "Claim now" opens Badge progress, where claiming works
+/// as before. VoiceOver reads the whole card as one button.
+final class BadgesToClaimCard: UIView {
+
+    var onOpen: (() -> Void)?
+    private let body = UILabel()
+    /// Bumped per refresh so a slow earlier answer can't show a stale count.
+    private var generation = 0
+
+    init() {
+        super.init(frame: .zero)
+        translatesAutoresizingMaskIntoConstraints = false
+        isHidden = true
+        backgroundColor = .white
+        layer.cornerRadius = 16
+        layer.shadowColor = UIColor.black.cgColor
+        layer.shadowOpacity = 0.08
+        layer.shadowRadius = 5
+        layer.shadowOffset = CGSize(width: 0, height: 2)
+
+        let title = UILabel()
+        title.text = "🏅  " + BadgeText.cardTitle
+        title.font = .systemFont(ofSize: 17, weight: .bold)
+        title.textColor = UIColor(white: 0.13, alpha: 1)
+        title.numberOfLines = 0
+        body.font = .systemFont(ofSize: 15)
+        body.textColor = UIColor(white: 0.25, alpha: 1)
+        body.numberOfLines = 0
+
+        let button = UIButton(type: .system)
+        button.setTitle(BadgeText.cardClaimNow, for: .normal)
+        button.titleLabel?.font = .systemFont(ofSize: 16, weight: .semibold)
+        button.setTitleColor(.white, for: .normal)
+        button.backgroundColor = UIColor.primaryRedColor()
+        button.layer.cornerRadius = 12
+        button.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
+        button.addTarget(self, action: #selector(open), for: .touchUpInside)
+
+        let stack = UIStackView(arrangedSubviews: [title, body, button])
+        stack.axis = .vertical
+        stack.spacing = 10
+        stack.setCustomSpacing(14, after: body)
+        stack.isLayoutMarginsRelativeArrangement = true
+        stack.layoutMargins = UIEdgeInsets(top: 16, left: 16, bottom: 16, right: 16)
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(stack)
+        NSLayoutConstraint.activate([
+            stack.topAnchor.constraint(equalTo: topAnchor),
+            stack.leadingAnchor.constraint(equalTo: leadingAnchor),
+            stack.trailingAnchor.constraint(equalTo: trailingAnchor),
+            stack.bottomAnchor.constraint(equalTo: bottomAnchor)
+        ])
+        // The whole card opens Badge progress, not just the button.
+        addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(open)))
+        isAccessibilityElement = true
+        accessibilityTraits = UIAccessibilityTraitButton
+        accessibilityIdentifier = "badgesToClaimCard"
+    }
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    /// Re-reads the count for the logged-in `user` (empty when logged out: no card).
+    func refresh(user: String) {
+        generation += 1
+        let run = generation
+        BadgesAPI.claimable(user: user) { [weak self] n in
+            guard let self = self, run == self.generation else { return }
+            self.show(n ?? 0)
+        }
+    }
+
+    private func show(_ n: Int) {
+        isHidden = n == 0
+        guard n > 0 else { return }
+        body.text = BadgeText.cardBody(n)
+        // The body ends in its own full stop (".", "।"), so only the title gets one.
+        accessibilityLabel = BadgeText.cardTitle + ". " + BadgeText.cardBody(n) + " " + BadgeText.cardClaimNow
+    }
+
+    @objc private func open() { onOpen?() }
+
+    override func accessibilityActivate() -> Bool {
+        open()
+        return true
+    }
+}
+
+/// Opens Badge progress from a badge_claim notification (actifit.io/<user>?tab=badges), only
+/// for the logged-in user's own link; any other link opens as before.
+enum BadgesDeepLink {
+    /// The user whose link is waiting for the tab bar.
+    private static var pendingUser: String?
+
+    /// Returns false (and does nothing) when the URL is not the logged-in user's badges link.
+    @discardableResult
+    static func open(_ url: String?) -> Bool {
+        // badgesUser is never empty, so a logged-out app never matches.
+        guard let user = BadgeLogic.badgesUser(fromURL: url), user == arenaCurrentUser() else { return false }
+        pendingUser = user
+        deliver()
+        return true
+    }
+
+    /// Called by the tab bar when it appears or a tab is tapped, as ArenaDeepLink.deliver.
+    static func deliver() {
+        guard let user = pendingUser, let tabs = TabbarController.current, tabs.viewIfLoaded?.window != nil else { return }
+        // A logout or account switch since the tap, or Badges already open: nothing to do.
+        if user != arenaCurrentUser() || tabs.presentedViewController is BadgesViewController {
+            pendingUser = nil
+            return
+        }
+        guard tabs.presentedViewController == nil || tabs.presentedViewController is MoreMenuViewController else { return }
+        pendingUser = nil
+        tabs.showBadges()
+    }
+}
+
 /// Badge art from actifit.io, with a tier-coloured medal while it loads or if it is missing.
 /// Locked art is shown in grey and dimmed.
 final class BadgeArtView: UIView {

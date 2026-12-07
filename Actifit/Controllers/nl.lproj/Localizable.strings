@@ -507,3 +507,8 @@
 //VoiceOver labels
 "a11y_back"  = "Terug";
 "a11y_profile"  = "Profiel";
+//Dashboard: badges to claim card
+"badges_card_title" = "Badges om te claimen";
+"badges_card_claim_now" = "Nu claimen";
+"badges_card_body_one" = "Je hebt een badge klaar om te claimen.";
+"badges_card_body_other" = "Je hebt %1$ld badges klaar om te claimen.";

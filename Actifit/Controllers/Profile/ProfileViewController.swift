@@ -461,9 +461,14 @@ final class ProfileViewController: UIViewController {
     /// The claimable count on the user's own profile (others can view, not claim).
     private func loadBadgeCount() {
         guard isSelf, username == viewer else { return }
-        BadgesAPI.progress(user: username) { [weak self] p in
-            guard let self = self, let p = p else { return }
-            self.setBadgeProgressTitle(claimable: BadgeLogic.claimableCount(p))
+        // The same /badgeClaimable count as the dashboard card, web and Android. While that
+        // endpoint is unreachable (before bot 0.3.20) fall back to the /badgeProgress count.
+        BadgesAPI.claimable(user: username) { [weak self] n in
+            if let n = n { self?.setBadgeProgressTitle(claimable: n); return }
+            BadgesAPI.progress(user: self?.username ?? "") { [weak self] p in
+                guard let self = self, let p = p else { return }
+                self.setBadgeProgressTitle(claimable: BadgeLogic.claimableCount(p))
+            }
         }
     }
 

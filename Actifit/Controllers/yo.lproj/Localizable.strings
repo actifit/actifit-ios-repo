@@ -492,3 +492,7 @@
 //VoiceOver labels
 "a11y_back"  = "Padà";
 "a11y_profile"  = "Profaili";
+//Dashboard: badges to claim card
+"badges_card_title" = "Àmì-ẹ̀yẹ láti gbà";
+"badges_card_claim_now" = "Gbà á báyìí";
+"badges_card_body_other" = "O ní àmì-ẹ̀yẹ %1$ld tí ó ti ṣetán láti gbà.";
