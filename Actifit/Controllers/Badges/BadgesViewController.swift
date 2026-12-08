@@ -116,8 +116,9 @@ enum BadgesDeepLink {
     /// Called by the tab bar when it appears or a tab is tapped, as ArenaDeepLink.deliver.
     static func deliver() {
         guard let user = pendingUser, let tabs = TabbarController.current, tabs.viewIfLoaded?.window != nil else { return }
-        // A logout or account switch since the tap, or Badges already open: nothing to do.
-        if user != arenaCurrentUser() || tabs.presentedViewController is BadgesViewController {
+        // A logout or account switch since the tap, or my own Badges already open: nothing to do.
+        // Someone else's Badges is a modal like any other: the link waits until it closes.
+        if user != arenaCurrentUser() || (tabs.presentedViewController as? BadgesViewController)?.user == user {
             pendingUser = nil
             return
         }
@@ -203,7 +204,7 @@ final class BadgeArtView: UIView {
 
 final class BadgesViewController: UIViewController {
 
-    private let user: String
+    let user: String
     /// Claims are offered only on the logged-in user's own progress.
     private let canClaim: Bool
     /// Called after a successful claim, so the opener can refresh its own count.
