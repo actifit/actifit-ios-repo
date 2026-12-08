@@ -267,7 +267,27 @@ enum BadgeLogic {
         return "{\"claimed_badge\":" + HiveJSON.string(badge) + "}"
     }
 
-    /// How many badges the user could claim right now (for the Profile entry).
+    /// GET /badgeClaimable/:user ({status:"success", count, badges}), the one count every
+    /// platform shows. nil for any other reply: the caller shows no nudge rather than a wrong one.
+    static func claimableCount(_ json: [String: Any]?) -> Int? {
+        guard json?["status"] as? String == "success", let n = (json?["count"] as? NSNumber)?.intValue else { return nil }
+        return max(0, n)
+    }
+
+    /// The user in an actifit.io/<user>?tab=badges link (a badge_claim notification), else nil.
+    static func badgesUser(fromURL url: String?) -> String? {
+        guard let s = url?.trimmingCharacters(in: .whitespacesAndNewlines),
+              let c = URLComponents(string: s), ["http", "https"].contains(c.scheme?.lowercased() ?? ""),
+              ["actifit.io", "www.actifit.io"].contains(c.host?.lowercased() ?? ""),
+              c.queryItems?.contains(where: { $0.name == "tab" && $0.value == "badges" }) == true else { return nil }
+        let parts = c.path.split(separator: "/")
+        guard parts.count == 1 else { return nil }
+        let user = String(parts[0]).trimmingCharacters(in: CharacterSet(charactersIn: "@")).lowercased()
+        return user.isEmpty ? nil : user
+    }
+
+    /// The Profile entry's fallback count from /badgeProgress, used only while /badgeClaimable
+    /// is unreachable (before bot 0.3.20). Drop once that is live everywhere.
     static func claimableCount(_ progress: BadgeProgress) -> Int {
         return progress.families.values.filter { $0.nextClaimable }.count
             + progress.limited.values.filter { $0.claimable && !$0.claimed }.count
@@ -394,6 +414,14 @@ enum BadgeText {
     /// The profile section of held badges: "Badges (3)".
     static func header(_ n: Int) -> String {
         return Copy.plural("badges_header", n, one: "Badge (%1$ld)", other: "Badges (%1$ld)", n)
+    }
+
+    /// The dashboard's "Badges to claim" card.
+    static var cardTitle: String { return Copy.text("badges_card_title", "Badges to claim") }
+    static var cardClaimNow: String { return Copy.text("badges_card_claim_now", "Claim now") }
+    static func cardBody(_ n: Int) -> String {
+        return Copy.plural("badges_card_body", n, one: "You have a badge ready to claim.",
+                           other: "You have %1$ld badges ready to claim.", n)
     }
 
     static func toClaim(_ n: Int) -> String {

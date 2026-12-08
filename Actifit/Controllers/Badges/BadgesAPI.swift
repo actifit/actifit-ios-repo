@@ -36,6 +36,28 @@ enum BadgesAPI {
         }
     }
 
+    /// Recent /badgeClaimable counts by user. Cleared by a claim, so the count goes down at once.
+    private static var claimableCache: [String: (count: Int, at: Date)] = [:]
+    private static let claimableTTL: TimeInterval = 5 * 60
+    /// Bumped by every claim: a count requested before a claim is never cached after it.
+    private static var claimEpoch = 0
+
+    /// How many badges `user` can claim now (public /badgeClaimable). nil on an HTTP or network
+    /// error or any reply but success; a 404 before bot 0.3.20 is one of those.
+    static func claimable(user: String, completion: @escaping (Int?) -> Void) {
+        let key = user.lowercased()
+        guard !key.isEmpty else { return DispatchQueue.main.async { completion(nil) } }
+        if let c = claimableCache[key], Date().timeIntervalSince(c.at) < claimableTTL {
+            return DispatchQueue.main.async { completion(c.count) }
+        }
+        let epoch = claimEpoch
+        getJSON(base + "badgeClaimable/" + enc(key)) { json in
+            let n = BadgeLogic.claimableCount(json)
+            if let n = n, epoch == claimEpoch { claimableCache[key] = (n, Date()) }
+            completion(n)
+        }
+    }
+
     /// The badge ids `user` holds (public: any profile); nil when the request failed.
     static func held(user: String, completion: @escaping (Set<String>?) -> Void) {
         guard !user.isEmpty, let url = URL(string: base + "userBadges/" + enc(user)) else {
@@ -64,6 +86,9 @@ enum BadgesAPI {
         }
         inFlight[badge] = [completion]
         let finish: (BadgeLogic.ClaimReply) -> Void = { reply in
+            // Whatever the reply, the next count is read fresh.
+            claimableCache.removeAll()
+            claimEpoch += 1
             let waiting = inFlight.removeValue(forKey: badge) ?? []
             waiting.forEach { $0(reply) }
         }

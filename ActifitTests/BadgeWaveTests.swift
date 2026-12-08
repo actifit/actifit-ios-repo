@@ -213,4 +213,43 @@ final class BadgeWaveTests: XCTestCase {
             XCTAssertFalse(copy.contains(word), word)
         }
     }
+
+    // MARK: Badges to claim (/badgeClaimable)
+
+    func testClaimableCountOnlyFromASuccessReply() {
+        XCTAssertEqual(BadgeLogic.claimableCount(json("""
+        {"status":"success","user":"alice","count":3,"badges":[{"badge":"on_fire_lev_1","name":"On Fire level 1"}]}
+        """)), 3)
+        XCTAssertEqual(BadgeLogic.claimableCount(json(#"{"status":"success","count":0,"badges":[]}"#)), 0)
+        // Anything else means no card, never a guessed count.
+        XCTAssertNil(BadgeLogic.claimableCount(json(#"{"status":"error","count":3}"#)))
+        XCTAssertNil(BadgeLogic.claimableCount(json(#"{"status":"success"}"#)))
+        XCTAssertNil(BadgeLogic.claimableCount(json(#"{"error":"Not found"}"#)))
+        XCTAssertNil(BadgeLogic.claimableCount(nil))
+        XCTAssertEqual(BadgeLogic.claimableCount(json(#"{"status":"success","count":-2}"#)), 0)
+    }
+
+    func testBadgesLinkUser() {
+        XCTAssertEqual(BadgeLogic.badgesUser(fromURL: "https://actifit.io/alice?tab=badges"), "alice")
+        XCTAssertEqual(BadgeLogic.badgesUser(fromURL: "https://www.actifit.io/@Alice?tab=badges"), "alice")
+        XCTAssertEqual(BadgeLogic.badgesUser(fromURL: " https://actifit.io/alice/?x=1&tab=badges "), "alice")
+        XCTAssertNil(BadgeLogic.badgesUser(fromURL: "https://actifit.io/alice"))
+        XCTAssertNil(BadgeLogic.badgesUser(fromURL: "https://actifit.io/alice?tab=wallet"))
+        XCTAssertNil(BadgeLogic.badgesUser(fromURL: "https://actifit.io/arena/abc?tab=badges"))
+        XCTAssertNil(BadgeLogic.badgesUser(fromURL: "https://evil.example/alice?tab=badges"))
+        XCTAssertNil(BadgeLogic.badgesUser(fromURL: "https://actifit.io/?tab=badges"))
+        XCTAssertNil(BadgeLogic.badgesUser(fromURL: nil))
+    }
+
+    func testCardCopy() {
+        let saved = UserDefaults.standard.string(forKey: "Localizr_current_locale")
+        defer { UserDefaults.standard.set(saved, forKey: "Localizr_current_locale") }
+        UserDefaults.standard.removeObject(forKey: "Localizr_current_locale")
+        XCTAssertEqual(BadgeText.cardTitle, "Badges to claim")
+        XCTAssertEqual(BadgeText.cardBody(1), "You have a badge ready to claim.")
+        XCTAssertEqual(BadgeText.cardBody(3), "You have 3 badges ready to claim.")
+        XCTAssertEqual(BadgeText.cardClaimNow, "Claim now")
+        let copy = [BadgeText.cardTitle, BadgeText.cardBody(3), BadgeText.cardClaimNow].joined(separator: " ").lowercased()
+        for word in ["afit", "reward", "prize"] { XCTAssertFalse(copy.contains(word), word) }
+    }
 }

@@ -509,3 +509,8 @@
 //VoiceOver labels
 "a11y_back"  = "Indietro";
 "a11y_profile"  = "Profilo";
+//Dashboard: badges to claim card
+"badges_card_title" = "Badge da riscattare";
+"badges_card_claim_now" = "Riscatta ora";
+"badges_card_body_one" = "Hai un badge pronto da riscattare.";
+"badges_card_body_other" = "Hai %1$ld badge pronti da riscattare.";

@@ -504,3 +504,8 @@
 //VoiceOver labels
 "a11y_back"  = "वापस";
 "a11y_profile"  = "प्रोफ़ाइल";
+//Dashboard: badges to claim card
+"badges_card_title" = "क्लेम के लिए बैज";
+"badges_card_claim_now" = "अभी क्लेम करें";
+"badges_card_body_one" = "आपका एक बैज क्लेम के लिए तैयार है।";
+"badges_card_body_other" = "आपके %1$ld बैज क्लेम के लिए तैयार हैं।";

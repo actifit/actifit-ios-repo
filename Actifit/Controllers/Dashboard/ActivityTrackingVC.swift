@@ -133,6 +133,7 @@ class ActivityTrackingVC: UIViewController, UIImagePickerControllerDelegate,UINa
   var appliedTrackingMode: TrackingMode?
   var revampCommunityStack: UIStackView?
   var revampArenaCard: ArenaHomeCardView?
+  var badgesToClaimCard: BadgesToClaimCard?
   var revampRouteSummaryLabel: UILabel?
   var revampTweetBanners: [BannerImageModel] = []
   var lastNewsCarouselWidth: CGFloat = 0
@@ -1084,6 +1085,7 @@ class ActivityTrackingVC: UIViewController, UIImagePickerControllerDelegate,UINa
     displayUserAndRank()
     everyDayChart()
     revampArenaCard?.refresh(user: arenaCurrentUser())
+    badgesToClaimCard?.refresh(user: arenaCurrentUser())
     // "Use Apple Health" in Post & Earn or Settings changes the mode while the dashboard is hidden
     if appliedTrackingMode != nil && appliedTrackingMode != viewModel.trackingMode && viewModel.trackingMode == .health {
       switchToAppleHealth()
@@ -1739,6 +1741,15 @@ extension ActivityTrackingVC {
         let dhfCard = DhfVoteCard(host: self)
         dhfVoteCard = dhfCard
         content.addArrangedSubview(dhfCard)
+        let badgesCard = BadgesToClaimCard()
+        badgesCard.onOpen = { [weak self, weak badgesCard] in
+            let vc = BadgesViewController(user: arenaCurrentUser())
+            // A claim clears the cached count, so this reads the lower one.
+            vc.onClaimed = { badgesCard?.refresh(user: arenaCurrentUser()) }
+            self?.present(vc, animated: true)
+        }
+        badgesToClaimCard = badgesCard
+        content.addArrangedSubview(badgesCard)
         content.addArrangedSubview(buildRevampArenaCard())
         content.addArrangedSubview(buildRevampCommunityCard())
         content.addArrangedSubview(buildRevampRouteCard())
