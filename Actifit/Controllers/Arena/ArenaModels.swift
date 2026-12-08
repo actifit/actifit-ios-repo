@@ -55,6 +55,32 @@ struct ArenaBadge {
     var official = false
 }
 
+/// The weekly session days of a `routine_sessions` challenge, e.g. Mon/Wed/Fri. Check-ins count
+/// only on these UTC weekdays.
+struct ArenaSchedule: Equatable {
+    /// UTC weekday names as the backend writes them: "sun" ... "sat".
+    var days: [String]
+    /// Scheduled days inside the window, as the challenge states it.
+    var sessions: Int
+
+    static let weekdays = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"]
+
+    /// nil unless `days` is a non-empty list of distinct weekday names (the backend's rule).
+    init?(json o: [String: Any]?) {
+        guard let o = o else { return nil }
+        let days = strings(o["days"])
+        guard !days.isEmpty, days.count <= 7, Set(days).count == days.count,
+              days.allSatisfy(ArenaSchedule.weekdays.contains) else { return nil }
+        self.days = days
+        sessions = Int(num(o["sessions"]))
+    }
+
+    init(days: [String], sessions: Int) {
+        self.days = days
+        self.sessions = sessions
+    }
+}
+
 struct ArenaChallenge {
     var id = ""
     var title = ""
@@ -73,6 +99,11 @@ struct ArenaChallenge {
     var start: Date?
     var end: Date?
     var offeredBadges: [String] = []
+    /// The routine content to show (GET arena/routines/:id); empty on older challenges, which
+    /// use the bundled Mobility routine.
+    var routineId = ""
+    /// Only on `routine_sessions` challenges.
+    var schedule: ArenaSchedule?
 
     // Filled from the detail call only.
     var participantCount: Int?
@@ -112,6 +143,8 @@ struct ArenaChallenge {
             if !summary.isEmpty { prizeSummary = summary }
             offeredBadges = strings(rewards["badges"])
         }
+        routineId = str(o["routine_id"])
+        schedule = ArenaSchedule(json: o["schedule"] as? [String: Any])
     }
 
     /// Parses the `{ challenge, participants }` detail envelope; nil if it has no challenge.
@@ -142,6 +175,13 @@ struct ArenaChallenge {
 
     var isRoutine: Bool { return ArenaLogic.isRoutine(metric) }
 
+    /// The schedule check-ins follow; nil (every day) unless this is a routine_sessions challenge.
+    /// One without a valid schedule has no session days: the backend would refuse every check-in.
+    var sessionSchedule: ArenaSchedule? {
+        guard metric == ArenaLogic.metricSessions else { return nil }
+        return schedule ?? ArenaSchedule(days: [], sessions: 0)
+    }
+
     func participant(_ entity: String) -> ArenaParticipant? {
         return participants.first { $0.entity == entity }
     }
@@ -169,6 +209,162 @@ struct ArenaChallenge {
     }
 }
 
+/// A routine as served by GET arena/routines/:id: every level, the English text and its
+/// translations. Parsed leniently: a move without a key or name is skipped, a level without
+/// moves is dropped, and the document is nil only when no level is left.
+struct ArenaRoutineDoc {
+
+    static let levelOrder = ["easy", "standard", "hard"]
+
+    private struct Text {
+        var name: String?
+        var focus: String?
+        var cues: [String]?
+    }
+
+    private struct Translation {
+        var title: String?
+        var safety: String?
+        var moves: [String: Text]
+    }
+
+    private struct RawMove {
+        let key: String
+        let name: String
+        let focus: String
+        let dose: ArenaRoutine.Dose
+        let cues: [String]
+    }
+
+    let id: String
+    let version: Int
+    let minutes: Int
+    let safety: String
+    /// Not shown in the app, but part of a translation's completeness check (same rule as web).
+    private let title: String
+    let defaultLevel: String
+    private let levels: [String: [RawMove]]
+    private let loops: [String: (loop: URL?, small: URL?)]
+    /// Language code → safety and per-move text.
+    private let i18n: [String: Translation]
+
+    /// The levels this routine has, easiest first.
+    var levelNames: [String] { return ArenaRoutineDoc.levelOrder.filter { levels[$0] != nil } }
+
+    init?(json o: [String: Any]) {
+        id = str(o["id"])
+        version = Int(num(o["version"]))
+        minutes = max(1, Int(num(o["minutes"])))
+        safety = str(o["safety"])
+        title = str(o["title"])
+
+        var levels: [String: [RawMove]] = [:]
+        for name in ArenaRoutineDoc.levelOrder {
+            guard let level = (o["levels"] as? [String: Any])?[name] as? [String: Any] else { continue }
+            var seen = Set<String>()
+            let moves: [RawMove] = ((level["moves"] as? [[String: Any]]) ?? []).compactMap { m in
+                let key = str(m["key"]), name = str(m["name"])
+                guard key.range(of: "^[a-z0-9-]{1,60}$", options: .regularExpression) != nil, !name.isEmpty,
+                      seen.insert(key).inserted else { return nil }
+                return RawMove(key: key, name: name, focus: str(m["focus"]),
+                               dose: ArenaRoutineDoc.dose(m["dose"] as? [String: Any]), cues: strings(m["cues"]))
+            }
+            if !moves.isEmpty { levels[name] = moves }
+        }
+        guard !id.isEmpty, !levels.isEmpty else { return nil }
+        self.levels = levels
+        let wanted = str(o["default_level"])
+        // default_level, else the first level there is in easy / standard / hard order (all clients).
+        defaultLevel = levels[wanted] != nil ? wanted : ArenaRoutineDoc.levelOrder.first { levels[$0] != nil }!
+
+        // Explicit URLs per move; https only, so served content can't point the app anywhere else.
+        var loops: [String: (loop: URL?, small: URL?)] = [:]
+        let art = o["art"] as? [String: Any]
+        for (key, v) in (art?["moves"] as? [String: Any]) ?? [:] {
+            let urls = v as? [String: Any]
+            loops[key] = (ArenaRoutineDoc.https(urls?["loop"]), ArenaRoutineDoc.https(urls?["loop_sm"]))
+        }
+        self.loops = loops
+
+        var i18n: [String: Translation] = [:]
+        for (lang, v) in (o["i18n"] as? [String: Any]) ?? [:] {
+            guard let t = v as? [String: Any] else { continue }
+            var moves: [String: Text] = [:]
+            for (key, mv) in (t["moves"] as? [String: Any]) ?? [:] {
+                guard let m = mv as? [String: Any] else { continue }
+                let cues = strings(m["cues"])
+                moves[key] = Text(name: nonEmpty(str(m["name"])), focus: nonEmpty(str(m["focus"])),
+                                  cues: cues.isEmpty ? nil : cues)
+            }
+            i18n[ArenaRoutineDoc.normalized(lang)] = Translation(title: nonEmpty(str(t["title"])), safety: nonEmpty(str(t["safety"])), moves: moves)
+        }
+        self.i18n = i18n
+    }
+
+    /// `level` if this routine has it, else its default.
+    func resolvedLevel(_ level: String?) -> String {
+        if let level = level, levels[level] != nil { return level }
+        return defaultLevel
+    }
+
+    /// The routine to show at `level` (default if missing) in `language`. All or nothing, as on
+    /// the web and Android: the translation is used only when it covers every field shown
+    /// (safety, and each move's name, focus and cues); otherwise the whole routine is English,
+    /// shown left to right. Never a mix of languages.
+    func routine(level: String?, language: String) -> ArenaRoutine {
+        let raw = levels[resolvedLevel(level)] ?? []
+        let t = ArenaRoutineDoc.pickLanguage(language, among: Array(i18n.keys)).flatMap { i18n[$0] }
+            .flatMap { covers($0, moves: raw) ? $0 : nil }
+        let moves = raw.map { m -> ArenaRoutine.Move in
+            let mt = t?.moves[m.key]
+            return ArenaRoutine.Move(key: m.key, name: mt?.name ?? m.name, focus: mt?.focus ?? m.focus, dose: m.dose,
+                                     cues: mt?.cues ?? m.cues, loopURL: loops[m.key]?.loop, loopSmallURL: loops[m.key]?.small)
+        }
+        return ArenaRoutine(minutes: minutes, safety: t?.safety ?? safety, moves: moves, english: t == nil)
+    }
+
+    /// Every non-empty English field shown has a translation.
+    private func covers(_ t: Translation, moves: [RawMove]) -> Bool {
+        if !title.isEmpty && t.title == nil { return false }
+        if !safety.isEmpty && t.safety == nil { return false }
+        return moves.allSatisfy { m in
+            guard let mt = t.moves[m.key], mt.name != nil else { return false }
+            return (m.focus.isEmpty || mt.focus != nil) && (m.cues.isEmpty || mt.cues != nil)
+        }
+    }
+
+    /// The best of `available` for `preferred` ("pt-PT", "pt_BR", "ar"): the exact tag, else the
+    /// same language. nil for English or no match, which means the base text.
+    static func pickLanguage(_ preferred: String, among available: [String]) -> String? {
+        let want = normalized(preferred)
+        let lang = want.components(separatedBy: "-").first ?? want
+        guard !lang.isEmpty, lang != "en" else { return nil }
+        let have = available.map(normalized)
+        if have.contains(want) { return want }
+        if have.contains(lang) { return lang }
+        return have.sorted().first { $0.hasPrefix(lang + "-") }
+    }
+
+    /// "pt_PT" and "PT-pt" become "pt-pt".
+    private static func normalized(_ tag: String) -> String {
+        return tag.replacingOccurrences(of: "_", with: "-").lowercased()
+    }
+
+    private static func dose(_ d: [String: Any]?) -> ArenaRoutine.Dose {
+        let kind = ArenaRoutine.Dose.Kind(rawValue: str(d?["type"])) ?? .reps
+        return ArenaRoutine.Dose(kind: kind, value: max(0, Int(num(d?["value"]))),
+                                 perSide: (d?["per_side"] as? Bool) ?? false,
+                                 sets: max(1, Int(num(d?["sets"]))),
+                                 restSeconds: max(0, Int(num(d?["rest_s"]))))
+    }
+
+    private static func https(_ v: Any?) -> URL? {
+        let s = str(v)
+        guard s.lowercased().hasPrefix("https://") else { return nil }
+        return URL(string: s)
+    }
+}
+
 private func str(_ v: Any?) -> String {
     return (v as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
 }
@@ -181,4 +377,8 @@ private func num(_ v: Any?) -> Double {
 
 private func strings(_ v: Any?) -> [String] {
     return ((v as? [Any]) ?? []).map { str($0) }.filter { !$0.isEmpty }
+}
+
+private func nonEmpty(_ s: String) -> String? {
+    return s.isEmpty ? nil : s
 }
