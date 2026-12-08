@@ -953,7 +953,8 @@ extension ArenaChallengeViewController {
             title = ArenaText.tryAgain
             enabled = !checkinActing && !closing
         } else {
-            status = schedule == nil ? ArenaText.statusNotChecked(reset + " (00:00 UTC)") : ArenaText.sessionOpen(closes: reset)
+            status = closing ? ArenaText.sessionClosing
+                : schedule == nil ? ArenaText.statusNotChecked(reset + " (00:00 UTC)") : ArenaText.sessionOpen(closes: reset)
             title = checkinActing ? ArenaText.working : ArenaText.markTodayDone
             enabled = !checkinActing
         }
@@ -1043,9 +1044,11 @@ extension ArenaChallengeViewController {
             self.checkinActing = false
             guard self.me == user, self.challenge?.id == id else { return }
             if !ok && !ambiguous {
-                self.checkinFailed = true
+                // A refusal that arrives after 00:00 UTC is yesterday's: the new day starts clean.
+                let sameDay = ArenaLogic.utcDay(started) == ArenaLogic.utcDay(Date())
+                self.checkinFailed = sameDay
                 // Keep the plain "nothing was counted" text; the signer's reason goes underneath.
-                self.statusOverride = message.map { ArenaText.checkinFailed + "\n" + $0 }
+                self.statusOverride = sameDay ? message.map { ArenaText.checkinFailed + "\n" + $0 } : nil
                 // The broadcaster also refuses a tap whose earlier, identical attempt already
                 // landed (the check-in json is the same every day). Ask the backend: a counted
                 // day shows "Done for today", which outranks the failure.
