@@ -152,8 +152,12 @@ final class ArenaViewController: UIViewController {
                 featuredCountdown.text = ArenaFormat.countdown(c.end)
             }
         }
-        // The cards say "Ends in 5d 3h": refresh them once a minute.
-        if ticks % 60 == 0 { tableView.reloadData() }
+        // The cards say "Ends in 5d 3h": refresh them once a minute, and the banner too, since a
+        // challenge that just started can now be the one ending soonest.
+        if ticks % 60 == 0 {
+            renderFeatured()
+            tableView.reloadData()
+        }
     }
 
     // MARK: - Layout

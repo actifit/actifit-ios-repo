@@ -211,7 +211,7 @@ final class ArenaHomeCardView: UIView {
                 // Not on the board, or the board couldn't be read: then don't claim no score.
                 statusLabel.text = s.complete ? ArenaText.homeNoScore : c.taglineText
             }
-            timeLabel.text = c.timeText
+            timeLabel.text = [c.isUpcoming ? ArenaText.upcoming : "", c.timeText].filter { !$0.isEmpty }.joined(separator: "  ·  ")
             timeLabel.textColor = c.endsWithinADay ? .primaryRedColor() : .gray
             timeLabel.isHidden = false
         } else if s.openCount > 0 {

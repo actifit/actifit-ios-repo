@@ -164,6 +164,8 @@ final class ArenaChallengeViewController: UIViewController {
         chipsLabel.text = [c.recurrenceText, c.tierText ?? "", c.isUpcoming ? ArenaText.upcoming : "", c.liveTimeText]
             .filter { !$0.isEmpty }.joined(separator: "  ·  ")
         chipsLabel.textColor = c.endsWithinADay ? brandRed : .gray
+        // Every tick, so the heading turns to "Today's routine" the second the challenge starts.
+        routineHeader.text = c.isUpcoming ? ArenaText.theRoutine : ArenaText.todaysRoutine
     }
 
     // MARK: - Loading
@@ -789,9 +791,8 @@ extension ArenaChallengeViewController {
         let now = Date()
         renderedDay = routineRenderKey(c, now: now)
 
-        // Today's routine: shown to everyone, joined or not. Before the start it's a preview.
+        // Today's routine: shown to everyone, joined or not.
         routineSection.isHidden = false
-        routineHeader.text = c.isUpcoming ? ArenaText.theRoutine : ArenaText.todaysRoutine
         renderRoutineContent(c)
 
         // Your progress: joined only.
