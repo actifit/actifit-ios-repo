@@ -152,8 +152,12 @@ final class ArenaViewController: UIViewController {
                 featuredCountdown.text = ArenaFormat.countdown(c.end)
             }
         }
-        // The cards say "Ends in 5d 3h": refresh them once a minute.
-        if ticks % 60 == 0 { tableView.reloadData() }
+        // The cards say "Ends in 5d 3h": refresh them once a minute, and the banner too, since a
+        // challenge that just started can now be the one ending soonest.
+        if ticks % 60 == 0 {
+            renderFeatured()
+            tableView.reloadData()
+        }
     }
 
     // MARK: - Layout
@@ -288,7 +292,8 @@ final class ArenaViewController: UIViewController {
         var pick: ArenaChallenge?
         var joinedPick: ArenaChallenge?
         if selectedTab == .open {
-            for c in running where ArenaLogic.isJoinable(c.state) && c.end != nil && !ArenaLogic.hasEnded(c.end, now: Date()) {
+            // An upcoming challenge isn't "ending soon": its countdown is to the start.
+            for c in running where ArenaLogic.isJoinable(c.state) && !c.isUpcoming && c.end != nil && !ArenaLogic.hasEnded(c.end, now: Date()) {
                 if !ArenaPendingStore.membership(user: me, challenge: c).isIn { pick = c; break }
                 if joinedPick == nil { joinedPick = c }
             }
@@ -568,7 +573,7 @@ final class ArenaCardCell: UITableViewCell {
     func configure(_ c: ArenaChallenge, joined: Bool) {
         titleLabel.text = c.title
         taglineLabel.text = c.taglineText
-        var meta = [c.recurrenceText, c.tierText ?? "", c.timeText].filter { !$0.isEmpty }
+        var meta = [c.recurrenceText, c.tierText ?? "", c.isUpcoming ? ArenaText.upcoming : "", c.timeText].filter { !$0.isEmpty }
         if let n = c.participantCount { meta.append(ArenaText.participants(n)) }
         metaLabel.text = meta.joined(separator: "  ·  ")
         metaLabel.textColor = c.endsWithinADay ? .primaryRedColor() : .gray

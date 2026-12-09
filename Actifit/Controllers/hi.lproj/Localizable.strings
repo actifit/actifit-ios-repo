@@ -509,3 +509,8 @@
 "badges_card_claim_now" = "अभी क्लेम करें";
 "badges_card_body_one" = "आपका एक बैज क्लेम के लिए तैयार है।";
 "badges_card_body_other" = "आपके %1$ld बैज क्लेम के लिए तैयार हैं।";
+"arena_upcoming" = "आगामी";
+"arena_starts_in_days" = "%1$ld दि %2$ld घं में शुरू";
+"arena_starts_in_hours" = "%1$ld घं %2$ld मि में शुरू";
+"arena_starts_in_minutes" = "%1$ld मि में शुरू";
+"arena_the_routine" = "रूटीन";

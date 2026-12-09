@@ -512,3 +512,8 @@
 "badges_card_claim_now" = "Nu claimen";
 "badges_card_body_one" = "Je hebt een badge klaar om te claimen.";
 "badges_card_body_other" = "Je hebt %1$ld badges klaar om te claimen.";
+"arena_upcoming" = "Binnenkort";
+"arena_starts_in_days" = "Begint over %1$ld d %2$ld u";
+"arena_starts_in_hours" = "Begint over %1$ld u %2$ld min";
+"arena_starts_in_minutes" = "Begint over %1$ld min";
+"arena_the_routine" = "De routine";

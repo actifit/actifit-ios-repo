@@ -550,3 +550,8 @@
 "badges_card_claim_now" = "Reclamar agora";
 "badges_card_body_one" = "Tem uma insígnia pronta a reclamar.";
 "badges_card_body_other" = "Tem %1$ld insígnias prontas a reclamar.";
+"arena_upcoming" = "Em breve";
+"arena_starts_in_days" = "Começa em %1$ld d %2$ld h";
+"arena_starts_in_hours" = "Começa em %1$ld h %2$ld min";
+"arena_starts_in_minutes" = "Começa em %1$ld min";
+"arena_the_routine" = "A rotina";

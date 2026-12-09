@@ -479,3 +479,8 @@
 "badges_card_title" = "받을 배지";
 "badges_card_claim_now" = "지금 받기";
 "badges_card_body_other" = "받을 수 있는 배지가 %1$ld개 있습니다.";
+"arena_upcoming" = "예정";
+"arena_starts_in_days" = "%1$ld일 %2$ld시간 후 시작";
+"arena_starts_in_hours" = "%1$ld시간 %2$ld분 후 시작";
+"arena_starts_in_minutes" = "%1$ld분 후 시작";
+"arena_the_routine" = "루틴";
