@@ -172,6 +172,10 @@ enum ArenaText {
     static func endsIn(days: Int, hours: Int) -> String { return Copy.format("arena_ends_in_days", "Ends in %1$ldd %2$ldh", days, hours) }
     static func endsIn(hours: Int, minutes: Int) -> String { return Copy.format("arena_ends_in_hours", "Ends in %1$ldh %2$ldm", hours, minutes) }
     static func endsIn(minutes: Int) -> String { return Copy.format("arena_ends_in_minutes", "Ends in %1$ldm", minutes) }
+    static func startsIn(days: Int, hours: Int) -> String { return Copy.format("arena_starts_in_days", "Starts in %1$ldd %2$ldh", days, hours) }
+    static func startsIn(hours: Int, minutes: Int) -> String { return Copy.format("arena_starts_in_hours", "Starts in %1$ldh %2$ldm", hours, minutes) }
+    static func startsIn(minutes: Int) -> String { return Copy.format("arena_starts_in_minutes", "Starts in %1$ldm", minutes) }
+    static var upcoming: String { return Copy.text("arena_upcoming", "Upcoming") }
     static var ended: String { return Copy.text("arena_ended", "Ended") }
     static func ended(on date: String) -> String { return Copy.format("arena_ended_on", "Ended %1$@", date) }
 
@@ -216,6 +220,7 @@ enum ArenaText {
     static var routineChip: String { return Copy.text("arena_routine_chip", "Routine") }
     static var every2Weeks: String { return Copy.text("arena_every_2_weeks", "Every 2 weeks") }
     static var todaysRoutine: String { return Copy.text("arena_todays_routine", "Today's routine") }
+    static var theRoutine: String { return Copy.text("arena_the_routine", "The routine") }
     static func routineMinutes(_ n: Int) -> String { return Copy.format("arena_routine_minutes", "≈ %1$ld min", n) }
     static var routineStart: String { return Copy.text("arena_routine_start", "Start guided routine") }
     static func moveOf(_ i: Int, _ total: Int) -> String { return Copy.format("arena_routine_move_of", "Move %1$ld of %2$ld", i, total) }
@@ -375,7 +380,10 @@ extension ArenaChallenge {
 
     /// "Mobility 14 badge for everyone who completes 10 of 14 days." plus why it isn't AFIT.
     var routinePrizeText: String {
-        let badge = offeredBadges.first.map { ArenaLogic.badgeLabel($0) } ?? ArenaText.routineChip
+        // "hold_strong" reads as the challenge's own title ("Hold Strong"), not "Hold strong".
+        let badge = offeredBadges.first.map {
+            ArenaLogic.badgeLabel($0).lowercased() == title.lowercased() ? title : ArenaLogic.badgeLabel($0)
+        } ?? ArenaText.routineChip
         let days = ArenaLogic.dayCells(start: start, end: end, done: [], now: Date(), schedule: sessionSchedule).count
         let prize = sessionSchedule != nil
             ? ArenaText.routinePrizeSessions(badge: badge, threshold: Int(threshold), sessions: days)
@@ -395,12 +403,25 @@ extension ArenaChallenge {
         return ArenaLogic.isJoinable(state) && !ArenaLogic.hasEnded(end, now: Date())
     }
 
-    /// "Ends in 5h 12m" while running; "Ended 30 Sep 2026" once closed.
+    /// Open but before its window starts (joining is allowed, check-ins don't count yet).
+    var isUpcoming: Bool {
+        guard ArenaLogic.isJoinable(state), let start = start else { return false }
+        return Date() < start
+    }
+
+    /// "Starts in 25d 11h" before the window opens, "Ends in 5h 12m" while running, "Ended
+    /// 30 Sep 2026" once closed. Same wording as the website.
     var timeText: String {
         let now = Date()
         if !ArenaLogic.isJoinable(state) || ArenaLogic.hasEnded(end, now: now) {
             let date = ArenaFormat.date(end)
             return date.isEmpty ? ArenaText.ended : ArenaText.ended(on: date)
+        }
+        if isUpcoming {
+            let left = ArenaLogic.remaining(until: start, now: now)
+            if left.days > 0 { return ArenaText.startsIn(days: left.days, hours: left.hours) }
+            if left.hours > 0 { return ArenaText.startsIn(hours: left.hours, minutes: left.minutes) }
+            return ArenaText.startsIn(minutes: max(1, left.minutes))
         }
         guard end != nil else { return "" }
         let left = ArenaLogic.remaining(until: end, now: now)
@@ -411,13 +432,13 @@ extension ArenaChallenge {
 
     /// "Ends in 2d 04:12:09" while it runs, ticking each second; the usual time text otherwise.
     var liveTimeText: String {
-        let clock = ArenaLogic.isJoinable(state) ? ArenaFormat.countdown(end) : ""
+        let clock = ArenaLogic.isJoinable(state) && !isUpcoming ? ArenaFormat.countdown(end) : ""
         return clock.isEmpty ? timeText : ArenaText.endsInClock(clock)
     }
 
     /// The last day of a running challenge, shown in an urgent style.
     var endsWithinADay: Bool {
-        guard ArenaLogic.isJoinable(state), let end = end else { return false }
+        guard ArenaLogic.isJoinable(state), !isUpcoming, let end = end else { return false }
         let left = end.timeIntervalSinceNow
         return left > 0 && left < 86400
     }

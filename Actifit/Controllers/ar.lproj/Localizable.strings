@@ -524,3 +524,8 @@
 "badges_card_body_few" = "لديك %1$ld شارات جاهزة للاستلام.";
 "badges_card_body_many" = "لديك %1$ld شارة جاهزة للاستلام.";
 "badges_card_body_other" = "لديك %1$ld شارة جاهزة للاستلام.";
+"arena_upcoming" = "قادم";
+"arena_starts_in_days" = "يبدأ خلال %1$ld ي %2$ld س";
+"arena_starts_in_hours" = "يبدأ خلال %1$ld س %2$ld د";
+"arena_starts_in_minutes" = "يبدأ خلال %1$ld د";
+"arena_the_routine" = "الروتين";

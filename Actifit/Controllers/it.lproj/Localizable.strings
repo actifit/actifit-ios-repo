@@ -514,3 +514,8 @@
 "badges_card_claim_now" = "Riscatta ora";
 "badges_card_body_one" = "Hai un badge pronto da riscattare.";
 "badges_card_body_other" = "Hai %1$ld badge pronti da riscattare.";
+"arena_upcoming" = "In arrivo";
+"arena_starts_in_days" = "Inizia tra %1$ld g %2$ld h";
+"arena_starts_in_hours" = "Inizia tra %1$ld h %2$ld min";
+"arena_starts_in_minutes" = "Inizia tra %1$ld min";
+"arena_the_routine" = "La routine";

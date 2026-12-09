@@ -190,6 +190,37 @@ final class ArenaLogicTests: XCTestCase {
         XCTAssertEqual(c.taglineText, "Own tagline")
     }
 
+    /// Open but not started: "Starts in", never "Ends in", and never "ending soon" (as the website).
+    func testUpcomingChallengeCountsDownToTheStart() {
+        var c = ArenaChallenge()
+        c.state = "open"
+        c.start = Date().addingTimeInterval(3 * 86400 + 5 * 3600 + 120)
+        c.end = c.start?.addingTimeInterval(20 * 3600)
+        XCTAssertTrue(c.isUpcoming)
+        XCTAssertEqual(c.timeText, ArenaText.startsIn(days: 3, hours: 5))
+        XCTAssertEqual(c.liveTimeText, c.timeText)
+        XCTAssertFalse(c.endsWithinADay)
+
+        c.start = Date().addingTimeInterval(-60)
+        c.end = Date().addingTimeInterval(20 * 3600)
+        XCTAssertFalse(c.isUpcoming)
+        XCTAssertTrue(c.timeText.hasPrefix("Ends in"))
+        XCTAssertTrue(c.endsWithinADay)
+
+        c.start = Date().addingTimeInterval(3600)
+        c.state = "settled"
+        XCTAssertFalse(c.isUpcoming)
+    }
+
+    func testRoutinePrizeUsesTheTitleForItsOwnBadge() {
+        var c = ArenaChallenge(json: ["id": "def_hold_strong", "title": "Hold Strong", "routine_id": "hold_strong_v1",
+                                      "scoring": ["metric": "routine_sessions", "threshold": 10],
+                                      "rewards": ["badges": ["hold_strong"]]])
+        XCTAssertTrue(c.routinePrizeText.hasPrefix("Hold Strong badge"), c.routinePrizeText)
+        c.title = "Other"
+        XCTAssertTrue(c.routinePrizeText.hasPrefix("Hold strong badge"), c.routinePrizeText)
+    }
+
     /// Entry is free: no Arena copy may read like gambling (mirrors the web repo's check).
     func testArenaCopyNeverUsesWageringWords() throws {
         let source = URL(fileURLWithPath: #file).deletingLastPathComponent()

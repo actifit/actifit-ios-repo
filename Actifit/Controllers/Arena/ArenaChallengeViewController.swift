@@ -58,6 +58,7 @@ final class ArenaChallengeViewController: UIViewController {
     private let progressLeave = UIButton(type: .system)
     private let routineSection = UIStackView()
     private let routineMinutesLabel = UILabel()
+    private lazy var routineHeader = sectionHeader(ArenaText.todaysRoutine)
     private let routineMoves = UIStackView()
     private let routineSafety = ArenaPaddedLabel()
     /// The move cards' animated loops; only the ones on screen play.
@@ -160,7 +161,8 @@ final class ArenaChallengeViewController: UIViewController {
 
     private func renderChips() {
         guard let c = challenge else { return }
-        chipsLabel.text = [c.recurrenceText, c.tierText ?? "", c.liveTimeText].filter { !$0.isEmpty }.joined(separator: "  ·  ")
+        chipsLabel.text = [c.recurrenceText, c.tierText ?? "", c.isUpcoming ? ArenaText.upcoming : "", c.liveTimeText]
+            .filter { !$0.isEmpty }.joined(separator: "  ·  ")
         chipsLabel.textColor = c.endsWithinADay ? brandRed : .gray
     }
 
@@ -787,8 +789,9 @@ extension ArenaChallengeViewController {
         let now = Date()
         renderedDay = routineRenderKey(c, now: now)
 
-        // Today's routine: shown to everyone, joined or not.
+        // Today's routine: shown to everyone, joined or not. Before the start it's a preview.
         routineSection.isHidden = false
+        routineHeader.text = c.isUpcoming ? ArenaText.theRoutine : ArenaText.todaysRoutine
         renderRoutineContent(c)
 
         // Your progress: joined only.
@@ -1218,7 +1221,7 @@ extension ArenaChallengeViewController {
         routineMinutesLabel.font = .systemFont(ofSize: 13, weight: .semibold)
         routineMinutesLabel.textColor = .gray
         routineMinutesLabel.setContentHuggingPriority(.required, for: .horizontal)
-        let header = UIStackView(arrangedSubviews: [sectionHeader(ArenaText.todaysRoutine), routineMinutesLabel])
+        let header = UIStackView(arrangedSubviews: [routineHeader, routineMinutesLabel])
         header.alignment = .firstBaseline
         header.spacing = 8
         routineMoves.axis = .vertical

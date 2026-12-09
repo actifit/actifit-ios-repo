@@ -509,3 +509,8 @@
 "badges_card_claim_now" = "Jetzt abholen";
 "badges_card_body_one" = "Du hast ein Abzeichen, das abgeholt werden kann.";
 "badges_card_body_other" = "Du hast %1$ld Abzeichen, die abgeholt werden können.";
+"arena_upcoming" = "Demnächst";
+"arena_starts_in_days" = "Beginnt in %1$ld T. %2$ld Std.";
+"arena_starts_in_hours" = "Beginnt in %1$ld Std. %2$ld Min.";
+"arena_starts_in_minutes" = "Beginnt in %1$ld Min.";
+"arena_the_routine" = "Die Routine";
