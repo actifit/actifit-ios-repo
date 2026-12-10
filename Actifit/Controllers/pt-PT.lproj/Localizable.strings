@@ -555,3 +555,34 @@
 "arena_starts_in_hours" = "Começa em %1$ld h %2$ld min";
 "arena_starts_in_minutes" = "Começa em %1$ld min";
 "arena_the_routine" = "A rotina";
+
+/* Arena: Hold Strong / session challenges, routine player */
+"arena_load_error_pull" = "Não foi possível carregar a Arena. Puxa para baixo para tentar novamente.";
+"arena_detail_load_error" = "Não foi possível carregar este desafio. Toca para tentar novamente.";
+"arena_challenge" = "Desafio";
+"arena_standings_error" = "Não foi possível carregar a classificação agora.";
+"arena_community" = "Comunidade";
+"arena_metric_sessions" = "Sessões completas";
+"arena_sessions_done" = "sessões feitas";
+"arena_session_streak" = "sessões seguidas";
+"arena_sessions_left" = "sessões restantes";
+"arena_sessions_to_go" = "sessões pela frente";
+"arena_rest_day_last" = "Hoje é dia de descanso · não restam sessões";
+"arena_status_last_session" = "Feito hoje · esta foi a última sessão";
+"arena_session_closing" = "Os registos da sessão de hoje já fecharam.";
+"arena_ranked_by_sessions" = "por sessões completas";
+"arena_routine_loading" = "A carregar a rotina…";
+"arena_routine_load_failed" = "Não foi possível carregar esta rotina. Toca para tentar novamente.";
+"arena_level" = "Nível";
+"arena_level_easy" = "Fácil";
+"arena_level_hard" = "Difícil";
+"arena_level_standard" = "Normal";
+"arena_hold_start" = "Iniciar temporizador";
+"arena_hold_pause" = "Pausa";
+"arena_hold_resume" = "Retomar";
+"arena_hold_reset" = "Repor";
+"arena_hold_done" = "Feito! Passa ao próximo exercício.";
+"arena_hold_rest" = "Descanso";
+"arena_hold_switch" = "Troca de lado";
+"arena_hold_left" = "Lado esquerdo";
+"arena_hold_right" = "Lado direito";

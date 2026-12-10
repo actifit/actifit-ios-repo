@@ -501,3 +501,37 @@
 "arena_starts_in_hours" = "Bẹ̀rẹ̀ ní %1$ldh %2$ldm";
 "arena_starts_in_minutes" = "Bẹ̀rẹ̀ ní %1$ldm";
 "arena_the_routine" = "Ìlànà náà";
+
+/* Arena: Hold Strong / session challenges, routine player */
+"arena_load_error_pull" = "Mi ò lè gbé Arena náà. Fà á sísàlẹ̀ láti gbìyànjú lẹ́ẹ̀kan síi.";
+"arena_detail_load_error" = "Mi ò lè gbé ìpèníjà yìí. Tẹ láti gbìyànjú lẹ́ẹ̀kan síi.";
+"arena_challenge" = "Ìpèníjà";
+"arena_standings_error" = "Mi ò lè gbé ipò àwọn olùkópa báyìí.";
+"arena_featured_label" = "Ó fẹ́rẹ̀ parí";
+"arena_featured_join" = "Ọ̀fẹ́ ni láti darapọ̀. Wọlé kí àkókò tó tán.";
+"arena_featured_joined" = "O ti wọlé. Fi ìjábọ̀ òní ránṣẹ́ kí ó lè kà fún ọ.";
+"arena_community" = "Àwùjọ";
+"arena_metric_sessions" = "Ìdárayá tí a parí";
+"arena_sessions_done" = "ìdárayá tí o parí";
+"arena_session_streak" = "ìdárayá léraléra";
+"arena_sessions_left" = "ìdárayá tó kù";
+"arena_sessions_to_go" = "ìdárayá tó ṣì kù";
+"arena_rest_day_last" = "Ọjọ́ ìsinmi lónìí · kò sí ìdárayá tó kù";
+"arena_status_last_session" = "O ti wọlé lónìí · ìyẹn ni ìdárayá tó kẹ́yìn";
+"arena_session_closing" = "Ìforúkọsílẹ̀ fún ìdárayá òní ti parí.";
+"arena_ranked_by_sessions" = "gẹ́gẹ́ bí ìdárayá tí a parí";
+"arena_routine_loading" = "Ń gbé ìlànà náà…";
+"arena_routine_load_failed" = "A kò lè gbé ìlànà yìí wọlé. Tẹ̀ ẹ́ láti gbìyànjú lẹ́ẹ̀kan sí i.";
+"arena_level" = "Ipele";
+"arena_level_easy" = "Rọrùn";
+"arena_level_hard" = "Le";
+"arena_level_standard" = "Àárín";
+"arena_hold_start" = "Bẹ̀rẹ̀ aago";
+"arena_hold_pause" = "Dánu dúró";
+"arena_hold_resume" = "Tẹ̀síwájú";
+"arena_hold_reset" = "Tún aago ṣe";
+"arena_hold_done" = "Ó ti parí! Lọ sí ìgbésẹ̀ tó kàn.";
+"arena_hold_rest" = "Sinmi";
+"arena_hold_switch" = "Yí ẹ̀gbẹ́ padà";
+"arena_hold_left" = "Ẹ̀gbẹ́ òsì";
+"arena_hold_right" = "Ẹ̀gbẹ́ ọ̀tún";

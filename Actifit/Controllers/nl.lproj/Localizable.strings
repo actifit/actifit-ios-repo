@@ -517,3 +517,34 @@
 "arena_starts_in_hours" = "Begint over %1$ld u %2$ld min";
 "arena_starts_in_minutes" = "Begint over %1$ld min";
 "arena_the_routine" = "De routine";
+
+/* Arena: Hold Strong / session challenges, routine player */
+"arena_load_error_pull" = "De Arena kon niet worden geladen. Trek omlaag om het opnieuw te proberen.";
+"arena_detail_load_error" = "Deze uitdaging kon niet worden geladen. Tik om het opnieuw te proberen.";
+"arena_challenge" = "Uitdaging";
+"arena_standings_error" = "De ranglijst kon nu niet worden geladen.";
+"arena_community" = "Community";
+"arena_metric_sessions" = "Voltooide sessies";
+"arena_sessions_done" = "sessies gedaan";
+"arena_session_streak" = "sessies reeks";
+"arena_sessions_left" = "sessies over";
+"arena_sessions_to_go" = "sessies te gaan";
+"arena_rest_day_last" = "Vandaag rustdag · geen sessies meer over";
+"arena_status_last_session" = "Vandaag gedaan · dat was de laatste sessie";
+"arena_session_closing" = "Inchecken voor de sessie van vandaag is gesloten.";
+"arena_ranked_by_sessions" = "op voltooide sessies";
+"arena_routine_loading" = "Routine laden…";
+"arena_routine_load_failed" = "Deze routine kon niet worden geladen. Tik om het opnieuw te proberen.";
+"arena_level" = "Niveau";
+"arena_level_easy" = "Makkelijk";
+"arena_level_hard" = "Zwaar";
+"arena_level_standard" = "Standaard";
+"arena_hold_start" = "Start timer";
+"arena_hold_pause" = "Pauze";
+"arena_hold_resume" = "Hervatten";
+"arena_hold_reset" = "Resetten";
+"arena_hold_done" = "Klaar! Door naar de volgende oefening.";
+"arena_hold_rest" = "Rust";
+"arena_hold_switch" = "Wissel van kant";
+"arena_hold_left" = "Linkerkant";
+"arena_hold_right" = "Rechterkant";

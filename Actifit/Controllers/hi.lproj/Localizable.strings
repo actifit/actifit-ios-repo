@@ -514,3 +514,34 @@
 "arena_starts_in_hours" = "%1$ld घं %2$ld मि में शुरू";
 "arena_starts_in_minutes" = "%1$ld मि में शुरू";
 "arena_the_routine" = "रूटीन";
+
+/* Arena: Hold Strong / session challenges, routine player */
+"arena_load_error_pull" = "एरीना लोड नहीं हो सका। फिर से कोशिश करने के लिए नीचे खींचें।";
+"arena_detail_load_error" = "यह चुनौती लोड नहीं हो सकी। फिर से कोशिश करने के लिए टैप करें।";
+"arena_challenge" = "चुनौती";
+"arena_standings_error" = "अभी रैंकिंग लोड नहीं हो सकी।";
+"arena_community" = "समुदाय";
+"arena_metric_sessions" = "पूरे किए सेशन";
+"arena_sessions_done" = "सेशन पूरे";
+"arena_session_streak" = "सेशन की स्ट्रीक";
+"arena_sessions_left" = "सेशन बाकी";
+"arena_sessions_to_go" = "सेशन अभी बाकी";
+"arena_rest_day_last" = "आज आराम का दिन · कोई सेशन बाकी नहीं";
+"arena_status_last_session" = "आज चेक-इन हो गया · यह आख़िरी सेशन था";
+"arena_session_closing" = "आज के सेशन के लिए चेक-इन बंद हो गया है।";
+"arena_ranked_by_sessions" = "पूरे किए सेशन के अनुसार";
+"arena_routine_loading" = "रूटीन लोड हो रहा है…";
+"arena_routine_load_failed" = "यह रूटीन लोड नहीं हो सका। फिर से कोशिश करने के लिए टैप करें।";
+"arena_level" = "स्तर";
+"arena_level_easy" = "आसान";
+"arena_level_hard" = "कठिन";
+"arena_level_standard" = "सामान्य";
+"arena_hold_start" = "टाइमर शुरू करें";
+"arena_hold_pause" = "रोकें";
+"arena_hold_resume" = "फिर शुरू करें";
+"arena_hold_reset" = "रीसेट";
+"arena_hold_done" = "हो गया! अगली एक्सरसाइज़ पर चलें।";
+"arena_hold_rest" = "आराम";
+"arena_hold_switch" = "तरफ़ बदलें";
+"arena_hold_left" = "बायां हिस्सा";
+"arena_hold_right" = "दायां हिस्सा";
