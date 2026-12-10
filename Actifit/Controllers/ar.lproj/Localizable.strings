@@ -529,3 +529,34 @@
 "arena_starts_in_hours" = "يبدأ خلال %1$ld س %2$ld د";
 "arena_starts_in_minutes" = "يبدأ خلال %1$ld د";
 "arena_the_routine" = "الروتين";
+
+/* Arena: Hold Strong / session challenges, routine player */
+"arena_load_error_pull" = "تعذّر تحميل الساحة. اسحب للأسفل للمحاولة مرة أخرى.";
+"arena_detail_load_error" = "تعذّر تحميل هذا التحدي. انقر للمحاولة مرة أخرى.";
+"arena_challenge" = "تحدٍّ";
+"arena_standings_error" = "تعذّر تحميل الترتيب الآن.";
+"arena_community" = "مجتمع";
+"arena_metric_sessions" = "الجلسات المُنجزة";
+"arena_sessions_done" = "جلسات مُنجزة";
+"arena_session_streak" = "جلسات متتالية";
+"arena_sessions_left" = "جلسات متبقية";
+"arena_sessions_to_go" = "جلسات قادمة";
+"arena_rest_day_last" = "يوم راحة اليوم · لم تتبقَّ جلسات";
+"arena_status_last_session" = "تم اليوم · كانت هذه الجلسة الأخيرة";
+"arena_session_closing" = "انتهى التسجيل لجلسة اليوم.";
+"arena_ranked_by_sessions" = "حسب الجلسات المُنجزة";
+"arena_routine_loading" = "جارٍ تحميل الروتين…";
+"arena_routine_load_failed" = "تعذّر تحميل هذا الروتين. اضغط للمحاولة مرة أخرى.";
+"arena_level" = "المستوى";
+"arena_level_easy" = "سهل";
+"arena_level_hard" = "صعب";
+"arena_level_standard" = "عادي";
+"arena_hold_start" = "ابدأ المؤقّت";
+"arena_hold_pause" = "إيقاف مؤقت";
+"arena_hold_resume" = "استئناف";
+"arena_hold_reset" = "إعادة الضبط";
+"arena_hold_done" = "أحسنت! إلى الحركة التالية.";
+"arena_hold_rest" = "راحة";
+"arena_hold_switch" = "بدّل الجانب";
+"arena_hold_left" = "الجانب الأيسر";
+"arena_hold_right" = "الجانب الأيمن";

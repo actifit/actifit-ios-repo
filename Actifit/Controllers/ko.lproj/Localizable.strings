@@ -484,3 +484,34 @@
 "arena_starts_in_hours" = "%1$ld시간 %2$ld분 후 시작";
 "arena_starts_in_minutes" = "%1$ld분 후 시작";
 "arena_the_routine" = "루틴";
+
+/* Arena: Hold Strong / session challenges, routine player */
+"arena_load_error_pull" = "아레나를 불러오지 못했습니다. 아래로 당겨 다시 시도하세요.";
+"arena_detail_load_error" = "이 챌린지를 불러오지 못했습니다. 탭하여 다시 시도하세요.";
+"arena_challenge" = "챌린지";
+"arena_standings_error" = "지금은 순위를 불러올 수 없습니다.";
+"arena_community" = "커뮤니티";
+"arena_metric_sessions" = "완료한 세션";
+"arena_sessions_done" = "완료한 세션";
+"arena_session_streak" = "세션 연속";
+"arena_sessions_left" = "남은 세션";
+"arena_sessions_to_go" = "남은 세션";
+"arena_rest_day_last" = "오늘은 휴식일 · 남은 세션 없음";
+"arena_status_last_session" = "오늘 완료 · 마지막 세션이었습니다";
+"arena_session_closing" = "오늘 세션의 체크인이 마감되었습니다.";
+"arena_ranked_by_sessions" = "완료한 세션 기준";
+"arena_routine_loading" = "루틴을 불러오는 중…";
+"arena_routine_load_failed" = "이 루틴을 불러오지 못했습니다. 탭하여 다시 시도하세요.";
+"arena_level" = "레벨";
+"arena_level_easy" = "쉬움";
+"arena_level_hard" = "어려움";
+"arena_level_standard" = "보통";
+"arena_hold_start" = "타이머 시작";
+"arena_hold_pause" = "일시정지";
+"arena_hold_resume" = "계속";
+"arena_hold_reset" = "초기화";
+"arena_hold_done" = "완료! 다음 동작으로 넘어가세요.";
+"arena_hold_rest" = "휴식";
+"arena_hold_switch" = "반대쪽으로 바꾸기";
+"arena_hold_left" = "왼쪽";
+"arena_hold_right" = "오른쪽";

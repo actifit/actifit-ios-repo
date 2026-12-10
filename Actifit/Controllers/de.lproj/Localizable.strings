@@ -514,3 +514,34 @@
 "arena_starts_in_hours" = "Beginnt in %1$ld Std. %2$ld Min.";
 "arena_starts_in_minutes" = "Beginnt in %1$ld Min.";
 "arena_the_routine" = "Die Routine";
+
+/* Arena: Hold Strong / session challenges, routine player */
+"arena_load_error_pull" = "Die Arena konnte nicht geladen werden. Zum erneuten Versuch nach unten ziehen.";
+"arena_detail_load_error" = "Diese Challenge konnte nicht geladen werden. Tippe, um es erneut zu versuchen.";
+"arena_challenge" = "Challenge";
+"arena_standings_error" = "Die Rangliste konnte gerade nicht geladen werden.";
+"arena_community" = "Community";
+"arena_metric_sessions" = "Geschaffte Einheiten";
+"arena_sessions_done" = "Einheiten geschafft";
+"arena_session_streak" = "Einheiten Serie";
+"arena_sessions_left" = "Einheiten übrig";
+"arena_sessions_to_go" = "Einheiten vor dir";
+"arena_rest_day_last" = "Heute Ruhetag · keine Einheiten mehr übrig";
+"arena_status_last_session" = "Heute erledigt · das war die letzte Einheit";
+"arena_session_closing" = "Check-ins für die heutige Einheit sind geschlossen.";
+"arena_ranked_by_sessions" = "nach geschafften Einheiten";
+"arena_routine_loading" = "Routine wird geladen…";
+"arena_routine_load_failed" = "Diese Routine konnte nicht geladen werden. Tippe, um es erneut zu versuchen.";
+"arena_level" = "Level";
+"arena_level_easy" = "Leicht";
+"arena_level_hard" = "Schwer";
+"arena_level_standard" = "Standard";
+"arena_hold_start" = "Timer starten";
+"arena_hold_pause" = "Pause";
+"arena_hold_resume" = "Weiter";
+"arena_hold_reset" = "Zurücksetzen";
+"arena_hold_done" = "Geschafft! Weiter zur nächsten Übung.";
+"arena_hold_rest" = "Erholung";
+"arena_hold_switch" = "Seite wechseln";
+"arena_hold_left" = "Linke Seite";
+"arena_hold_right" = "Rechte Seite";
