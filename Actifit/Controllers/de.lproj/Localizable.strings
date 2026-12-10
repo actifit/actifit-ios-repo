@@ -516,7 +516,7 @@
 "arena_the_routine" = "Die Routine";
 
 /* Arena: Hold Strong / session challenges, routine player */
-"arena_load_error_pull" = "Die Arena konnte nicht geladen werden. Zum erneuten Versuch nach unten ziehen.";
+"arena_load_error_pull" = "Die Arena konnte nicht geladen werden. Zieh nach unten, um es erneut zu versuchen.";
 "arena_detail_load_error" = "Diese Challenge konnte nicht geladen werden. Tippe, um es erneut zu versuchen.";
 "arena_challenge" = "Challenge";
 "arena_standings_error" = "Die Rangliste konnte gerade nicht geladen werden.";

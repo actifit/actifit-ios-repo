@@ -568,7 +568,7 @@
 "arena_sessions_left" = "sessões restantes";
 "arena_sessions_to_go" = "sessões pela frente";
 "arena_rest_day_last" = "Hoje é dia de descanso · não restam sessões";
-"arena_status_last_session" = "Feito hoje · essa foi a última sessão";
+"arena_status_last_session" = "Feito hoje · esta foi a última sessão";
 "arena_session_closing" = "Os registos da sessão de hoje já fecharam.";
 "arena_ranked_by_sessions" = "por sessões completas";
 "arena_routine_loading" = "A carregar a rotina…";

@@ -530,7 +530,7 @@
 "arena_sessions_done" = "sessioni fatte";
 "arena_session_streak" = "sessioni di serie";
 "arena_sessions_left" = "sessioni rimaste";
-"arena_sessions_to_go" = "sessioni ancora";
+"arena_sessions_to_go" = "sessioni da fare";
 "arena_rest_day_last" = "Oggi riposo · nessuna sessione rimasta";
 "arena_status_last_session" = "Fatto oggi · era l'ultima sessione";
 "arena_session_closing" = "I check-in per la sessione di oggi sono chiusi.";

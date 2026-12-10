@@ -525,9 +525,9 @@
 "arena_sessions_done" = "सेशन पूरे";
 "arena_session_streak" = "सेशन की स्ट्रीक";
 "arena_sessions_left" = "सेशन बाकी";
-"arena_sessions_to_go" = "सेशन आगे";
+"arena_sessions_to_go" = "सेशन अभी बाकी";
 "arena_rest_day_last" = "आज आराम का दिन · कोई सेशन बाकी नहीं";
-"arena_status_last_session" = "आज पूरा · यह आख़िरी सेशन था";
+"arena_status_last_session" = "आज चेक-इन हो गया · यह आख़िरी सेशन था";
 "arena_session_closing" = "आज के सेशन के लिए चेक-इन बंद हो गया है।";
 "arena_ranked_by_sessions" = "पूरे किए सेशन के अनुसार";
 "arena_routine_loading" = "रूटीन लोड हो रहा है…";

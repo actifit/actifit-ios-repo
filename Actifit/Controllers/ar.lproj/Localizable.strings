@@ -541,8 +541,8 @@
 "arena_session_streak" = "جلسات متتالية";
 "arena_sessions_left" = "جلسات متبقية";
 "arena_sessions_to_go" = "جلسات قادمة";
-"arena_rest_day_last" = "يوم راحة اليوم · لم تتبقَّ جلسات";
-"arena_status_last_session" = "تم اليوم · كانت هذه الجلسة الأخيرة";
+"arena_rest_day_last" = "اليوم يوم راحة · لم تتبقَّ جلسات";
+"arena_status_last_session" = "سجّلت حضورك اليوم · كانت هذه الجلسة الأخيرة";
 "arena_session_closing" = "انتهى التسجيل لجلسة اليوم.";
 "arena_ranked_by_sessions" = "حسب الجلسات المُنجزة";
 "arena_routine_loading" = "جارٍ تحميل الروتين…";

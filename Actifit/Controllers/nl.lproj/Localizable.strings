@@ -542,7 +542,7 @@
 "arena_hold_start" = "Start timer";
 "arena_hold_pause" = "Pauze";
 "arena_hold_resume" = "Hervatten";
-"arena_hold_reset" = "Opnieuw";
+"arena_hold_reset" = "Resetten";
 "arena_hold_done" = "Klaar! Door naar de volgende oefening.";
 "arena_hold_rest" = "Rust";
 "arena_hold_switch" = "Wissel van kant";
