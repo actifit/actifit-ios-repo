@@ -426,6 +426,13 @@ class PostToSeemitViewModel2: ObservableObject {
         activityJson[PostKeys.timeZone] = NSCalendar.current.timeZone.abbreviation()
         activityJson[PostKeys.appType] = AppType
         activityJson[PostKeys.appVersion] = UIApplication.appVersion
+        // The post server's app check, as on Android. A build with the template values
+        // (CI) leaves it out rather than send the placeholders; release5.sh refuses to
+        // archive with them.
+        let checkKey = Secrets.reportCheckKey, checkValue = Secrets.reportCheckValue
+        if !checkKey.isEmpty && !checkValue.isEmpty && !checkKey.hasPrefix("YOUR_") && !checkValue.hasPrefix("YOUR_") {
+            activityJson[checkKey] = checkValue
+        }
         if markDownContent != "" {
             if let video = selectedVideo {
                 if markDownContent.contains(video.thumbnail!.replacingOccurrences(of: "ipfs://", with: "")) {

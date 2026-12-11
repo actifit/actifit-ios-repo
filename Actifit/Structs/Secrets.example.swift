@@ -24,4 +24,9 @@ enum Secrets {
 
     /// Google Gemini API key (AI workout plans), the same key as Android's gemini.api.key.
     static let geminiApiKey = "YOUR_GEMINI_API_KEY"
+
+    /// The report-post app check, the same pair as Android's sec_param / sec_param_val
+    /// (unofficial_strings.xml): sent as one extra field of the report request.
+    static let reportCheckKey = "YOUR_REPORT_CHECK_KEY"
+    static let reportCheckValue = "YOUR_REPORT_CHECK_VALUE"
 }
