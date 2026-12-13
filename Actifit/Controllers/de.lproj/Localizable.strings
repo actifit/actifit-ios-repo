@@ -545,3 +545,16 @@
 "arena_hold_switch" = "Seite wechseln";
 "arena_hold_left" = "Linke Seite";
 "arena_hold_right" = "Rechte Seite";
+
+/* Arena: Share your check-in (from Android arena_share_*) */
+"arena_share_button" = "Teile deinen Check-in";
+"arena_share_head" = "Tag %1$ld/%2$ld: %3$@ ✅";
+"arena_share_head_session" = "Einheit %1$ld/%2$ld: %3$@ ✅";
+"arena_share_join" = "mach mit";
+"arena_share_where" = "Posten auf";
+"arena_share_post" = "Posten";
+"arena_share_posted" = "Geteilt! Danke fürs Weitersagen.";
+"arena_share_failed" = "Teilen gerade nicht möglich. Dein Check-in ist sicher.";
+"arena_share_hint_more" = "Schreib noch etwas mehr über dein Training, in deinen eigenen Worten.";
+"arena_share_hint_generic" = "Zu allgemein: Schreib etwas über dein Training.";
+"arena_share_hint_real" = "Das sieht nicht nach echten Wörtern aus. Schreib einen richtigen Satz.";

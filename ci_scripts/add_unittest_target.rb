@@ -13,12 +13,15 @@ PROJECT_PATH = "Actifit.xcodeproj"
 TARGET_NAME  = "ActifitTests"
 TEST_FILES   = ["ActifitTests/ArenaLogicTests.swift", "ActifitTests/FriendsLogicTests.swift", "ActifitTests/HiveTxTests.swift",
                 "ActifitTests/GadgetRulesTests.swift", "ActifitTests/WorkoutLogicTests.swift", "ActifitTests/ArenaRoutineTests.swift",
-                "ActifitTests/BadgeWaveTests.swift", "ActifitTests/PhishingTests.swift"]
+                "ActifitTests/BadgeWaveTests.swift", "ActifitTests/PhishingTests.swift",
+                "ActifitTests/ArenaSpotlightQualityTests.swift"]
 APP_SOURCES  = [
   "Actifit/Controllers/Arena/ArenaLogic.swift",
   "Actifit/Controllers/Arena/ArenaRoutine.swift",
   "Actifit/Controllers/Arena/ArenaModels.swift",
   "Actifit/Controllers/Arena/ArenaText.swift",
+  "Actifit/Controllers/Arena/ArenaSpotlightQuality.swift",
+  "Actifit/Controllers/Arena/ArenaShare.swift",
   "Actifit/Controllers/Friends/FriendsLogic.swift",
   "Actifit/Hive/HiveTx.swift",
   "Actifit/Hive/GadgetRules.swift",

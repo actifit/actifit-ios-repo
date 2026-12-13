@@ -88,6 +88,8 @@ struct ArenaChallenge {
     var state = ""
     /// "official" for Actifit's own challenges; anything else was created by a user.
     var originTier = ""
+    /// The series this round belongs to; empty on older docs.
+    var parentId = ""
     var art: String?
     var recurrence = ""
     var tagline = ""
@@ -117,6 +119,7 @@ struct ArenaChallenge {
         type = str(o["type"])
         state = str(o["state"])
         originTier = str(o["origin_tier"])
+        parentId = str(o["parent_id"])
         title = str(o["title"])
         if title.isEmpty { title = id }
         let rawArt = str(o["art"])
@@ -240,8 +243,9 @@ struct ArenaRoutineDoc {
     let version: Int
     let minutes: Int
     let safety: String
-    /// Not shown in the app, but part of a translation's completeness check (same rule as web).
-    private let title: String
+    /// English. Part of a translation's completeness check (same rule as web), and the routine
+    /// detail of a check-in share.
+    let title: String
     let defaultLevel: String
     private let levels: [String: [RawMove]]
     private let loops: [String: (loop: URL?, small: URL?)]
@@ -320,7 +324,8 @@ struct ArenaRoutineDoc {
             return ArenaRoutine.Move(key: m.key, name: mt?.name ?? m.name, focus: mt?.focus ?? m.focus, dose: m.dose,
                                      cues: mt?.cues ?? m.cues, loopURL: loops[m.key]?.loop, loopSmallURL: loops[m.key]?.small)
         }
-        return ArenaRoutine(minutes: minutes, safety: t?.safety ?? safety, moves: moves, english: t == nil)
+        return ArenaRoutine(minutes: minutes, safety: t?.safety ?? safety, moves: moves, english: t == nil,
+                            title: t?.title ?? title)
     }
 
     /// Every non-empty English field shown has a translation.

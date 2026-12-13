@@ -548,3 +548,16 @@
 "arena_hold_switch" = "Wissel van kant";
 "arena_hold_left" = "Linkerkant";
 "arena_hold_right" = "Rechterkant";
+
+/* Arena: Share your check-in (from Android arena_share_*) */
+"arena_share_button" = "Deel je check-in";
+"arena_share_head" = "Dag %1$ld/%2$ld: %3$@ ✅";
+"arena_share_head_session" = "Sessie %1$ld/%2$ld: %3$@ ✅";
+"arena_share_join" = "doe mee";
+"arena_share_where" = "Plaatsen op";
+"arena_share_post" = "Plaatsen";
+"arena_share_posted" = "Gedeeld! Bedankt voor het verspreiden.";
+"arena_share_failed" = "Delen lukt nu niet. Je check-in is veilig.";
+"arena_share_hint_more" = "Vertel iets meer over je training, in je eigen woorden.";
+"arena_share_hint_generic" = "Te algemeen: vertel iets over je training.";
+"arena_share_hint_real" = "Dat lijken geen echte woorden. Schrijf een echte zin.";

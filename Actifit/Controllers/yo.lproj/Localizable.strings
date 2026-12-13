@@ -535,3 +535,16 @@
 "arena_hold_switch" = "Yí ẹ̀gbẹ́ padà";
 "arena_hold_left" = "Ẹ̀gbẹ́ òsì";
 "arena_hold_right" = "Ẹ̀gbẹ́ ọ̀tún";
+
+/* Arena: Share your check-in (from Android arena_share_*) */
+"arena_share_button" = "Pín ìforúkọsílẹ̀ rẹ";
+"arena_share_head" = "Ọjọ́ %1$ld/%2$ld ti %3$@ ✅";
+"arena_share_head_session" = "Ìpàdé %1$ld/%2$ld ti %3$@ ✅";
+"arena_share_join" = "darapọ̀ mọ́ mi";
+"arena_share_where" = "Fi ránṣẹ́ sí";
+"arena_share_post" = "Fi ránṣẹ́";
+"arena_share_posted" = "A ti pín in! O ṣé fún títan ìròyìn kálẹ̀.";
+"arena_share_failed" = "A kò lè pín in báyìí. Ìforúkọsílẹ̀ rẹ wà láìléwu.";
+"arena_share_hint_more" = "Kọ díẹ̀ sí i nípa eré ìdárayá rẹ, ní ọ̀rọ̀ ara rẹ.";
+"arena_share_hint_generic" = "Ó ti wọ́pọ̀ jù: sọ nǹkan kan nípa eré ìdárayá rẹ.";
+"arena_share_hint_real" = "Ìwọ̀nyí kò dà bí ọ̀rọ̀ gidi. Kọ gbólóhùn gidi kan.";

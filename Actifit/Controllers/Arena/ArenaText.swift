@@ -313,6 +313,29 @@ enum ArenaText {
     }
     static var rankedBySessions: String { return Copy.text("arena_ranked_by_sessions", "by sessions completed") }
 
+    // Share your check-in: an optional short post once today's check-in is recorded.
+    static var shareButton: String { return Copy.text("arena_share_button", "Share your check-in") }
+    /// "Day 3/14 of the Hold Strong ✅", or "Session 5/12 of the Hold Strong ✅" on a schedule.
+    static func shareHead(sessions: Bool, _ n: Int, of total: Int, title: String) -> String {
+        return sessions
+            ? Copy.format("arena_share_head_session", "Session %1$ld/%2$ld of the %3$@ ✅", n, total, title)
+            : Copy.format("arena_share_head", "Day %1$ld/%2$ld of the %3$@ ✅", n, total, title)
+    }
+    static var shareJoin: String { return Copy.text("arena_share_join", "join me") }
+    static var shareWhere: String { return Copy.text("arena_share_where", "Post to") }
+    static var sharePost: String { return Copy.text("arena_share_post", "Post") }
+    static var sharePosted: String { return Copy.text("arena_share_posted", "Shared! Thanks for spreading the word.") }
+    static var shareFailed: String { return Copy.text("arena_share_failed", "Couldn't share right now. Your check-in is safe.") }
+    static var shareCancel: String { return Copy.text("friends_action_cancel", "Cancel") }
+    /// What the text still needs before Post turns on. Never promises a vote.
+    static func shareHint(_ h: ArenaSpotlightQuality.Hint) -> String {
+        switch h {
+        case .more: return Copy.text("arena_share_hint_more", "Add a bit more about your training, in your own words.")
+        case .generic: return Copy.text("arena_share_hint_generic", "Too generic: say something about your training.")
+        case .real: return Copy.text("arena_share_hint_real", "That doesn't look like real words. Write a real sentence.")
+        }
+    }
+
     // Served routine content: loading, levels, doses and the hold timer.
     static var routineLoading: String { return Copy.text("arena_routine_loading", "Loading the routine…") }
     static var routineLoadFailed: String {
