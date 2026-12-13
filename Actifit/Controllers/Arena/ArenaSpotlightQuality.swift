@@ -14,7 +14,11 @@
 //
 //  JS semantics are spelled out instead of left to ICU (NSRegularExpression): JS \s is a fixed
 //  set of Unicode whitespace, JS \b and /i without the u flag are ASCII-only, JS lengths count
-//  UTF-16 units, and JS compares strings by code units (Swift by canonical equivalence).
+//  UTF-16 units, JS compares strings by code units (Swift by canonical equivalence), and JS
+//  toLowerCase writes a word-final Σ as ς. Two known gaps, both rare: prefillTail's {0,40}
+//  counts code points here but UTF-16 units in JS (only astral characters in a "— label:"
+//  differ, and then iOS strips more, so it is stricter), and letter / script classes follow
+//  iOS's Unicode version rather than Node's (only the emoji table is pinned).
 //
 
 import Foundation
@@ -54,7 +58,7 @@ enum ArenaSpotlightQuality {
         text = replace(tag, text, " ")
         text = dropPictographic(text)
         text = replace(letterRun, text, "$1$1")
-        text = text.lowercased()
+        text = jsLowercased(text)
 
         if lorem.firstMatch(in: text, range: whole(text)) != nil { return loremIpsum }
         if count(letter, replace(generic, text, " ")) < 5 { return noContent }
@@ -170,7 +174,7 @@ enum ArenaSpotlightQuality {
     }
 
     private static func titleKey(_ t: String) -> String {
-        return replace(notLetterOrDigit, t.precomposedStringWithCompatibilityMapping.lowercased(), "")
+        return replace(notLetterOrDigit, jsLowercased(t.precomposedStringWithCompatibilityMapping), "")
     }
 
     private static func addTitleKeys(_ keys: inout Set<String>, _ titles: [String]) {
@@ -347,6 +351,24 @@ enum ArenaSpotlightQuality {
     }
 
     // MARK: - Plumbing
+
+    /// JS toLowerCase: as Swift's, plus the Final_Sigma rule (Σ after a cased letter, and not
+    /// before one, case-ignorable characters skipped, becomes ς), which Swift doesn't apply.
+    static func jsLowercased(_ s: String) -> String {
+        var scalars = Array(s.unicodeScalars)
+        for i in scalars.indices where scalars[i].value == 0x3A3 {
+            var j = i - 1
+            while j >= 0 && scalars[j].properties.isCaseIgnorable { j -= 1 }
+            guard j >= 0 && scalars[j].properties.isCased else { continue }
+            var k = i + 1
+            while k < scalars.count && scalars[k].properties.isCaseIgnorable { k += 1 }
+            if k < scalars.count && scalars[k].properties.isCased { continue }
+            scalars[i] = "\u{3C2}"
+        }
+        var out = String.UnicodeScalarView()
+        out.append(contentsOf: scalars)
+        return String(out).lowercased()
+    }
 
     private static func re(_ pattern: String) -> NSRegularExpression {
         // The patterns are constants: a typo must fail the unit tests, not ship.

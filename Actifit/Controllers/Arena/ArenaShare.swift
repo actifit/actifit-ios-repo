@@ -97,4 +97,25 @@ enum ArenaShare {
     static func sharedKey(user: String, roundId: String, day: String) -> String {
         return "arena_shared_" + user + "_" + roundId + "_" + day
     }
+
+    /// A reply signed and sent but not known to be on chain. Saved before signing, so any later
+    /// try (even after the app was closed) re-sends this permlink under this parent: on chain
+    /// that can only edit the reply, never add a second one.
+    struct Attempt: Codable, Equatable {
+        let container: String
+        let permlink: String
+        let parentAuthor: String
+        let parentPermlink: String
+        let body: String
+    }
+
+    static func attempt(for sharedKey: String, in defaults: UserDefaults = .standard) -> Attempt? {
+        return defaults.data(forKey: "arena_share_attempt_" + sharedKey).flatMap { try? JSONDecoder().decode(Attempt.self, from: $0) }
+    }
+
+    static func setAttempt(_ a: Attempt?, for sharedKey: String, in defaults: UserDefaults = .standard) {
+        let key = "arena_share_attempt_" + sharedKey
+        if let data = a.flatMap({ try? JSONEncoder().encode($0) }) { defaults.set(data, forKey: key) }
+        else { defaults.removeObject(forKey: key) }
+    }
 }

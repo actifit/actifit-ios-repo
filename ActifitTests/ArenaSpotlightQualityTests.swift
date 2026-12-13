@@ -239,6 +239,28 @@ final class ArenaSpotlightQualityTests: XCTestCase {
                        "peak.snaps")
     }
 
+    /// A reply that may have landed is kept until it settles, so every later try re-sends it.
+    func testAttemptIsKeptPerUserRoundAndDay() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "ArenaShareTests"))
+        defaults.removePersistentDomain(forName: "ArenaShareTests")
+        let key = ArenaShare.sharedKey(user: "vevita", roundId: "hs@2027-01-04", day: "2027-01-06")
+        XCTAssertNil(ArenaShare.attempt(for: key, in: defaults))
+        let a = ArenaShare.Attempt(container: "peak.snaps", permlink: "snap-actifit-vevita20270106", parentAuthor: "peak.snaps",
+                                   parentPermlink: "snap-container-1", body: "Planks felt easier today ✅")
+        ArenaShare.setAttempt(a, for: key, in: defaults)
+        XCTAssertEqual(ArenaShare.attempt(for: key, in: defaults), a)
+        XCTAssertNil(ArenaShare.attempt(for: ArenaShare.sharedKey(user: "vevita", roundId: "hs@2027-01-04", day: "2027-01-08"), in: defaults))
+        ArenaShare.setAttempt(nil, for: key, in: defaults)
+        XCTAssertNil(ArenaShare.attempt(for: key, in: defaults))
+    }
+
+    /// JS toLowerCase writes a word-final Σ as ς; Swift's lowercased() doesn't.
+    func testFinalSigmaLowercasesLikeJS() {
+        XCTAssertEqual(ArenaSpotlightQuality.jsLowercased("ΟΔΟΣ ΣΑΣ Σ ΟΔΟΣ'Σ"), "οδος σας σ οδοσ'ς")
+        XCTAssertEqual(ArenaSpotlightQuality.reason("ΣΑΣ ΕΥΧΑΡΙΣΤΩ ΓΙΑ ΤΗΝ ΠΡΟΚΛΗΣΗ ΣΑΣ ΣΑΣ ΣΑΣ σας σας σας"),
+                       ArenaSpotlightQuality.repeatedWords)
+    }
+
     func testSharedKeyAndReplyURL() {
         XCTAssertEqual(ArenaShare.sharedKey(user: "vevita", roundId: "hs@2027-01-04", day: "2027-01-06"),
                        "arena_shared_vevita_hs@2027-01-04_2027-01-06")

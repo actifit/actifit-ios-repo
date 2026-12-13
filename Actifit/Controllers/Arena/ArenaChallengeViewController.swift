@@ -901,7 +901,7 @@ extension ArenaChallengeViewController {
                                       detail: detail, joinMe: ArenaText.shareJoin)
         let draft = ArenaShareViewController.Draft(
             user: me, roundId: c.id, seriesId: ArenaShare.seriesId(parentId: c.parentId, roundId: c.id), day: cell.n,
-            prefill: prefill, titles: [doc?.title ?? "", title].filter { !$0.isEmpty })
+            prefill: prefill, titles: [doc?.title ?? "", title].filter { !$0.isEmpty }, sharedKey: key)
         let composer = ArenaShareViewController(draft: draft)
         composer.onShared = { [weak self] url in
             // Saved first: a share that lands after the screen closed still counts.

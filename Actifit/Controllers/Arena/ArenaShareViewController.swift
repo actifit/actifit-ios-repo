@@ -8,10 +8,10 @@
 //  does. Signed on the device like every other Hive action, and fully separate from the
 //  check-in itself: a failure here never touches it.
 //
-//  One reply per composer and container: a retry re-sends the same permlink under the same
-//  parent (an edit on chain, never a second reply), and the container is locked once a post
-//  may have landed. The challenge screen keeps this composer for the day, so reopening it
-//  continues the same reply.
+//  One reply per day: each post is saved as an ArenaShare.Attempt before signing, and until it
+//  is known to be on chain (or known not to be) every try re-sends the same permlink under the
+//  same parent, with the text and container locked. On chain that can only edit the reply,
+//  never add a second one, even across app restarts.
 //
 
 import UIKit
@@ -27,6 +27,8 @@ final class ArenaShareViewController: UIViewController, UITextViewDelegate {
         let prefill: String
         /// The served routine's titles, which the bot strips as prefill.
         let titles: [String]
+        /// ArenaShare.sharedKey for this user, round and UTC day.
+        let sharedKey: String
     }
 
     private let draft: Draft
@@ -34,11 +36,10 @@ final class ArenaShareViewController: UIViewController, UITextViewDelegate {
     var onShared: ((String) -> Void)?
 
     private var container = ArenaShare.Container.waves
-    private var permlinks: [ArenaShare.Container: String] = [:]
     private var parents: [ArenaShare.Container: (author: String, permlink: String)] = [:]
     private var posting = false
-    /// A post may have landed (unclear broadcast): no switching to another container.
-    private var containerLocked = false
+    /// A post that may have landed: it is re-sent as is, so text and container are locked.
+    private var attempt: ArenaShare.Attempt?
     /// The hint on screen ("" for none); nil before the first refresh.
     private var shownHint: String?
 
@@ -54,6 +55,8 @@ final class ArenaShareViewController: UIViewController, UITextViewDelegate {
 
     init(draft: Draft) {
         self.draft = draft
+        attempt = ArenaShare.attempt(for: draft.sharedKey)
+        container = attempt.flatMap { ArenaShare.Container(rawValue: $0.container) } ?? .waves
         super.init(nibName: nil, bundle: nil)
         modalPresentationStyle = .pageSheet
     }
@@ -63,8 +66,15 @@ final class ArenaShareViewController: UIViewController, UITextViewDelegate {
         super.viewDidLoad()
         view.backgroundColor = .white
         buildUI()
-        textView.text = draft.prefill
+        textView.text = attempt?.body ?? draft.prefill
+        picker.selectedSegmentIndex = ArenaShare.Container.allCases.firstIndex(of: container) ?? 0
         refresh()
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        // Shown again later in the day: the last failure is old news.
+        if !posting { errorLabel.isHidden = true }
     }
 
     override func viewDidAppear(_ animated: Bool) {
@@ -93,8 +103,8 @@ final class ArenaShareViewController: UIViewController, UITextViewDelegate {
         postButton.backgroundColor = canPost ? brandRed : .lightGray
         postButton.setTitle(posting ? ArenaText.working : ArenaText.sharePost, for: .normal)
         cancelButton.isEnabled = !posting
-        textView.isEditable = !posting
-        picker.isEnabled = !posting && !containerLocked
+        textView.isEditable = !posting && attempt == nil
+        picker.isEnabled = !posting && attempt == nil
         posting ? spinner.startAnimating() : spinner.stopAnimating()
         // No swipe-to-dismiss mid-post.
         isModalInPresentation = posting
@@ -120,39 +130,70 @@ final class ArenaShareViewController: UIViewController, UITextViewDelegate {
         guard !posting, ArenaSpotlightQuality.hint(body, prefill: draft.prefill, titles: draft.titles) == nil else { return }
         let text = body
         let c = container
-        let permlink = permlinks[c] ?? ArenaShare.permlink(c, user: draft.user, now: Date())
-        permlinks[c] = permlink
         posting = true
         errorLabel.isHidden = true
         view.endEditing(true)
         refresh()
+        if let a = attempt { return send(a) }
         currentThread(c) { [weak self] parent in
             guard let self = self else { return }
-            guard let parent = parent else { return self.finish(error: nil, ambiguous: false) }
+            guard let parent = parent else { return self.finish(error: nil) }
             self.parents[c] = parent
-            let meta = ArenaShare.metadata(seriesId: self.draft.seriesId, roundId: self.draft.roundId,
-                                           day: self.draft.day, appVersion: UIApplication.appVersion)
-            let op = HiveOp.comment(parentAuthor: parent.author, parentPermlink: parent.permlink, author: self.draft.user,
-                                    permlink: permlink, title: "", body: text, jsonMetadata: meta)
-            HiveBroadcaster.broadcast([op], role: .posting) { [weak self] r in
+            let a = ArenaShare.Attempt(container: c.rawValue, permlink: ArenaShare.permlink(c, user: self.draft.user, now: Date()),
+                                       parentAuthor: parent.author, parentPermlink: parent.permlink, body: text)
+            // Saved before signing: from here on every try re-sends this reply.
+            self.attempt = a
+            ArenaShare.setAttempt(a, for: self.draft.sharedKey)
+            self.send(a)
+        }
+    }
+
+    private func send(_ a: ArenaShare.Attempt) {
+        let meta = ArenaShare.metadata(seriesId: draft.seriesId, roundId: draft.roundId, day: draft.day,
+                                       appVersion: UIApplication.appVersion)
+        let op = HiveOp.comment(parentAuthor: a.parentAuthor, parentPermlink: a.parentPermlink, author: draft.user,
+                                permlink: a.permlink, title: "", body: a.body, jsonMetadata: meta)
+        HiveBroadcaster.broadcast([op], role: .posting) { [weak self] r in
+            guard let self = self else { return }
+            if r.ok { return self.shared(a) }
+            if r.ambiguous { return self.finish(error: r.error) }
+            // Refused, or an earlier try of this reply turned out to have landed: the chain says which.
+            self.replyExists(a.permlink) { [weak self] exists in
                 guard let self = self else { return }
-                if r.ok {
-                    self.posting = false
-                    self.onShared?(ArenaShare.replyURL(c, author: self.draft.user, permlink: permlink))
-                    self.dismiss(animated: true)
-                    return
+                if exists == true { return self.shared(a) }
+                if exists == false {
+                    // Not on chain: the next try is a new reply, editable again.
+                    self.attempt = nil
+                    ArenaShare.setAttempt(nil, for: self.draft.sharedKey)
                 }
-                self.finish(error: r.error, ambiguous: r.ambiguous)
+                self.finish(error: r.error)
             }
         }
     }
 
-    private func finish(error: String?, ambiguous: Bool) {
+    private func shared(_ a: ArenaShare.Attempt) {
         posting = false
-        if ambiguous { containerLocked = true }
+        attempt = nil
+        ArenaShare.setAttempt(nil, for: draft.sharedKey)
+        let c = ArenaShare.Container(rawValue: a.container) ?? container
+        onShared?(ArenaShare.replyURL(c, author: draft.user, permlink: a.permlink))
+        dismiss(animated: true)
+    }
+
+    private func finish(error: String?) {
+        posting = false
         errorLabel.text = [ArenaText.shareFailed, error].compactMap { $0 }.joined(separator: "\n")
         errorLabel.isHidden = false
         refresh()
+    }
+
+    /// Whether the reply is on chain; nil when no node answered.
+    private func replyExists(_ permlink: String, completion: @escaping (Bool?) -> Void) {
+        let user = draft.user
+        FriendsAPI.rpc("condenser_api.get_content", params: [user, permlink], timeout: 10) { result in
+            guard let post = result as? [String: Any] else { return completion(nil) }
+            completion((post["author"] as? String) == user)
+        }
     }
 
     /// The container's current thread post (looked up once per composer, so a retry replies
