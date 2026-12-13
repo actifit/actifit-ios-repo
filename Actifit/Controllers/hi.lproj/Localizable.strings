@@ -545,3 +545,16 @@
 "arena_hold_switch" = "तरफ़ बदलें";
 "arena_hold_left" = "बायां हिस्सा";
 "arena_hold_right" = "दायां हिस्सा";
+
+/* Arena: Share your check-in (from Android arena_share_*) */
+"arena_share_button" = "अपना चेक-इन साझा करें";
+"arena_share_head" = "%3$@ का दिन %1$ld/%2$ld ✅";
+"arena_share_head_session" = "%3$@ का सत्र %1$ld/%2$ld ✅";
+"arena_share_join" = "मेरे साथ जुड़ें";
+"arena_share_where" = "यहाँ पोस्ट करें";
+"arena_share_post" = "पोस्ट करें";
+"arena_share_posted" = "साझा हो गया! बात फैलाने के लिए धन्यवाद।";
+"arena_share_failed" = "अभी साझा नहीं हो सका। आपका चेक-इन सुरक्षित है।";
+"arena_share_hint_more" = "अपनी ट्रेनिंग के बारे में अपने शब्दों में थोड़ा और लिखें।";
+"arena_share_hint_generic" = "बहुत सामान्य: अपनी ट्रेनिंग के बारे में कुछ बताएँ।";
+"arena_share_hint_real" = "यह असली शब्दों जैसा नहीं लगता। एक असली वाक्य लिखें।";

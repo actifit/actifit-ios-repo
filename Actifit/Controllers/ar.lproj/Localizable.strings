@@ -560,3 +560,16 @@
 "arena_hold_switch" = "بدّل الجانب";
 "arena_hold_left" = "الجانب الأيسر";
 "arena_hold_right" = "الجانب الأيمن";
+
+/* Arena: Share your check-in (from Android arena_share_*) */
+"arena_share_button" = "شارك تسجيلك";
+"arena_share_head" = "اليوم %1$ld/%2$ld من %3$@ ✅";
+"arena_share_head_session" = "الجلسة %1$ld/%2$ld من %3$@ ✅";
+"arena_share_join" = "انضم إليّ";
+"arena_share_where" = "النشر على";
+"arena_share_post" = "نشر";
+"arena_share_posted" = "تمت المشاركة! شكراً لنشر الكلمة.";
+"arena_share_failed" = "تعذّرت المشاركة الآن. تسجيلك محفوظ.";
+"arena_share_hint_more" = "أضف المزيد عن تمرينك بكلماتك الخاصة.";
+"arena_share_hint_generic" = "عام جدًا: قل شيئًا عن تمرينك.";
+"arena_share_hint_real" = "لا يبدو هذا كلمات حقيقية. اكتب جملة حقيقية.";

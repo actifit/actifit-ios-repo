@@ -15,6 +15,7 @@
 //  other challenge is unchanged.
 //
 
+import SafariServices
 import UIKit
 
 final class ArenaChallengeViewController: UIViewController {
@@ -55,6 +56,12 @@ final class ArenaChallengeViewController: UIViewController {
     private let progressGrid = UIStackView()
     private let statsRow = UIStackView()
     private let checkinBanner = ArenaChallengeViewController.calloutLabel()
+    /// Share your check-in: offered once today's check-in is recorded, until it is shared.
+    private let shareButton = UIButton(type: .system)
+    private let shareDone = ArenaChallengeViewController.calloutLabel()
+    /// Kept for the day, so reopening continues the same reply (never a second one).
+    private var shareComposer: ArenaShareViewController?
+    private var shareComposerKey = ""
     private let progressLeave = UIButton(type: .system)
     private let routineSection = UIStackView()
     private let routineMinutesLabel = UILabel()
@@ -492,7 +499,7 @@ final class ArenaChallengeViewController: UIViewController {
 
         buildRoutineUI()
         [spacer(4), hero, routineChip, chipsLabel, titleLabel, taglineLabel, participantsLabel, resultLabel, myStandingLabel, reportNote,
-         checkinBanner, progressCard, routineSection,
+         checkinBanner, shareButton, shareDone, progressCard, routineSection,
          factsStack, sectionHeader(ArenaText.howItWorks), howLabel, sectionHeader(ArenaText.prizes), prizeLabel, badgesLabel,
          fairPlay, sectionHeader(ArenaText.standings), updatedLabel, standingsEmpty, standingsStack]
             .forEach { content.addArrangedSubview($0) }
@@ -786,6 +793,8 @@ extension ArenaChallengeViewController {
             routineSection.isHidden = true
             progressCard.isHidden = true
             checkinBanner.isHidden = true
+            shareButton.isHidden = true
+            shareDone.isHidden = true
             return
         }
         let now = Date()
@@ -799,6 +808,8 @@ extension ArenaChallengeViewController {
         guard routineJoined(c) else {
             progressCard.isHidden = true
             checkinBanner.isHidden = true
+            shareButton.isHidden = true
+            shareDone.isHidden = true
             return
         }
         progressCard.isHidden = false
@@ -854,6 +865,62 @@ extension ArenaChallengeViewController {
         } else {
             checkinBanner.isHidden = true
         }
+        renderShare(c, cells: cells, done: done, now: now)
+    }
+
+    /// The share appears only after today's check-in is on record (never before, so it can't
+    /// hold the check-in up), and gives way to "Shared!" once posted.
+    private func renderShare(_ c: ArenaChallenge, cells: [ArenaLogic.DayCell], done: [String], now: Date) {
+        let today = ArenaLogic.utcDay(now)
+        let recorded = recordingSince == nil && done.contains(today) && cells.contains { $0.day == today }
+        let shared = UserDefaults.standard.string(forKey: ArenaShare.sharedKey(user: me, roundId: c.id, day: today)) != nil
+        shareButton.isHidden = !recorded || shared
+        shareDone.isHidden = !recorded || !shared
+    }
+
+    @objc private func shareTapped() {
+        guard let c = challenge, c.isRoutine, !me.isEmpty else { return }
+        let now = Date()
+        let today = ArenaLogic.utcDay(now)
+        let done = ArenaLogic.sessionDays(myCompletedDays, schedule: c.sessionSchedule)
+        let cells = ArenaLogic.dayCells(start: c.start, end: c.end, done: done, now: now, schedule: c.sessionSchedule)
+        guard recordingSince == nil, done.contains(today), let cell = cells.first(where: { $0.day == today }) else { return }
+        let key = ArenaShare.sharedKey(user: me, roundId: c.id, day: today)
+        if let composer = shareComposer, shareComposerKey == key {
+            present(composer, animated: true)
+            return
+        }
+        // Today's routine and level; the bot strips the served titles as prefill.
+        let routine = self.routine(for: c)
+        let doc = routineDoc?.id == c.routineId ? routineDoc : nil
+        var level: String?
+        if let doc = doc, doc.levelNames.count > 1 { level = ArenaText.level(doc.resolvedLevel(ArenaRoutineStore.level(doc.id))) }
+        let title = routine?.title ?? ""
+        let detail = ArenaShare.detail(title: title, levelLabel: level)
+        let prefill = ArenaShare.body(head: ArenaText.shareHead(sessions: c.sessionSchedule != nil, cell.n, of: cells.count, title: c.title),
+                                      detail: detail, joinMe: ArenaText.shareJoin)
+        let draft = ArenaShareViewController.Draft(
+            user: me, roundId: c.id, seriesId: ArenaShare.seriesId(parentId: c.parentId, roundId: c.id), day: cell.n,
+            prefill: prefill, titles: [doc?.title ?? "", title].filter { !$0.isEmpty })
+        let composer = ArenaShareViewController(draft: draft)
+        composer.onShared = { [weak self] url in
+            // Saved first: a share that lands after the screen closed still counts.
+            UserDefaults.standard.set(url, forKey: key)
+            guard let self = self else { return }
+            self.shareComposer = nil
+            self.renderRoutine()
+        }
+        shareComposer = composer
+        shareComposerKey = key
+        present(composer, animated: true)
+    }
+
+    /// "Shared!": opens the reply on the container's site.
+    @objc private func shareDoneTapped() {
+        guard let c = challenge,
+              let s = UserDefaults.standard.string(forKey: ArenaShare.sharedKey(user: me, roundId: c.id, day: ArenaLogic.utcDay(Date()))),
+              let url = URL(string: s), url.scheme == "https" else { return }
+        present(SFSafariViewController(url: url), animated: true)
     }
 
     /// "Day 3 of 14"; with a schedule "Session 5 of 12" on a session day, else "Next session: Wed, 6 Jan".
@@ -1189,6 +1256,26 @@ extension ArenaChallengeViewController {
         checkinBanner.font = .systemFont(ofSize: 14, weight: .semibold)
         checkinBanner.accessibilityIdentifier = "arenaCheckinBanner"
         checkinBanner.isHidden = true
+
+        shareButton.setTitle(ArenaText.shareButton, for: .normal)
+        shareButton.titleLabel?.font = .systemFont(ofSize: 16, weight: .bold)
+        shareButton.setTitleColor(brandRed, for: .normal)
+        shareButton.layer.borderColor = brandRed.cgColor
+        shareButton.layer.borderWidth = 1.5
+        shareButton.layer.cornerRadius = 12
+        shareButton.heightAnchor.constraint(equalToConstant: 46).isActive = true
+        shareButton.accessibilityIdentifier = "arenaShareButton"
+        shareButton.addTarget(self, action: #selector(shareTapped), for: .touchUpInside)
+        shareButton.isHidden = true
+        shareDone.text = "✓ " + ArenaText.sharePosted
+        shareDone.font = .systemFont(ofSize: 14, weight: .semibold)
+        shareDone.textColor = UIColor(red: 0.1, green: 0.56, blue: 0.3, alpha: 1)
+        shareDone.backgroundColor = UIColor(red: 0.91, green: 0.97, blue: 0.94, alpha: 1)
+        shareDone.isUserInteractionEnabled = true
+        shareDone.accessibilityTraits = UIAccessibilityTraitLink
+        shareDone.accessibilityIdentifier = "arenaShareDone"
+        shareDone.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(shareDoneTapped)))
+        shareDone.isHidden = true
 
         // Your progress
         progressCard.axis = .vertical

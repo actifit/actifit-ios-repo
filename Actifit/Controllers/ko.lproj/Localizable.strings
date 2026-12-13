@@ -515,3 +515,16 @@
 "arena_hold_switch" = "반대쪽으로 바꾸기";
 "arena_hold_left" = "왼쪽";
 "arena_hold_right" = "오른쪽";
+
+/* Arena: Share your check-in (from Android arena_share_*) */
+"arena_share_button" = "체크인 공유하기";
+"arena_share_head" = "%3$@ %1$ld/%2$ld일차 ✅";
+"arena_share_head_session" = "%3$@ %1$ld/%2$ld회차 ✅";
+"arena_share_join" = "함께해요";
+"arena_share_where" = "게시할 곳";
+"arena_share_post" = "게시";
+"arena_share_posted" = "공유했어요! 널리 알려줘서 고마워요.";
+"arena_share_failed" = "지금은 공유할 수 없어요. 체크인은 안전하게 기록됐어요.";
+"arena_share_hint_more" = "운동에 대해 직접 조금 더 적어 주세요.";
+"arena_share_hint_generic" = "너무 일반적이에요. 운동에 대해 이야기해 주세요.";
+"arena_share_hint_real" = "실제 단어처럼 보이지 않아요. 제대로 된 문장을 써 주세요.";
