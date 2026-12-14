@@ -30,6 +30,7 @@ final class ArenaChallengeViewController: UIViewController {
     private var standingsAt: Date?
     private var standingsFailed = false
     private var clock: Timer?
+    private var noteUpcoming = false
     private var acting = false
     private var statusOverride: String?
     /// Bumped per load(); an older response arriving late must not overwrite a newer one.
@@ -152,6 +153,8 @@ final class ArenaChallengeViewController: UIViewController {
 
     private func tick() {
         renderChips()
+        // The moment it starts, the general reminder turns into today's steps.
+        if let c = challenge, noteUpcoming, !c.isUpcoming { renderReportNote(c) }
         // A routine's day turns over at 00:00 UTC, and its window opens and closes at exact times.
         if let c = challenge, c.isRoutine, routineRenderKey(c, now: Date()) != renderedDay {
             // Yesterday's failure or "recorded" banner says nothing about the new day. Only a new
@@ -262,7 +265,7 @@ final class ArenaChallengeViewController: UIViewController {
         // The reminder only helps while there is still something to score; step reports don't
         // score a routine challenge.
         reportNote.isHidden = !ArenaLogic.isJoinable(c.state) || c.isRoutine
-        reportNote.text = ArenaPendingStore.membership(user: me, challenge: c).isIn ? todayText(c) : ArenaText.reportNote
+        renderReportNote(c)
 
         if let mine = c.participant(me), let rank = mine.resultRank, rank > 0 {
             resultLabel.text = mine.rewardAfit > 0
@@ -431,6 +434,13 @@ final class ArenaChallengeViewController: UIViewController {
         vc.popoverPresentationController?.sourceView = inviteButton
         vc.popoverPresentationController?.sourceRect = inviteButton.bounds
         present(vc, animated: true)
+    }
+
+    /// Before the start today's steps won't count, so only the general reminder.
+    private func renderReportNote(_ c: ArenaChallenge) {
+        noteUpcoming = c.isUpcoming
+        reportNote.text = ArenaPendingStore.membership(user: me, challenge: c).isIn && !noteUpcoming
+            ? todayText(c) : ArenaText.reportNote
     }
 
     /// Today's steps on this phone, so a participant sees what is waiting on a report.
