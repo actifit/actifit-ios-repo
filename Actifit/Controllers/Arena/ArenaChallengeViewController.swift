@@ -1281,23 +1281,18 @@ extension ArenaChallengeViewController {
         checkinBanner.accessibilityIdentifier = "arenaCheckinBanner"
         checkinBanner.isHidden = true
 
-        shareButton.setTitle(ArenaText.shareButton, for: .normal)
-        shareButton.titleLabel?.font = .systemFont(ofSize: 16, weight: .bold)
-        shareButton.setTitleColor(brandRed, for: .normal)
-        shareButton.layer.borderColor = brandRed.cgColor
-        shareButton.layer.borderWidth = 1.5
-        shareButton.layer.cornerRadius = 12
-        shareButton.heightAnchor.constraint(equalToConstant: 46).isActive = true
+        for (b, title) in [(shareButton, ArenaText.shareButton), (inviteButton, ArenaText.inviteButton)] {
+            b.setTitle(title, for: .normal)
+            b.titleLabel?.font = .systemFont(ofSize: 16, weight: .bold)
+            b.setTitleColor(brandRed, for: .normal)
+            b.layer.borderColor = brandRed.cgColor
+            b.layer.borderWidth = 1.5
+            b.layer.cornerRadius = 12
+            b.heightAnchor.constraint(equalToConstant: 46).isActive = true
+        }
         shareButton.accessibilityIdentifier = "arenaShareButton"
         shareButton.addTarget(self, action: #selector(shareTapped), for: .touchUpInside)
         shareButton.isHidden = true
-        inviteButton.setTitle(ArenaText.inviteButton, for: .normal)
-        inviteButton.titleLabel?.font = .systemFont(ofSize: 16, weight: .bold)
-        inviteButton.setTitleColor(brandRed, for: .normal)
-        inviteButton.layer.borderColor = brandRed.cgColor
-        inviteButton.layer.borderWidth = 1.5
-        inviteButton.layer.cornerRadius = 12
-        inviteButton.heightAnchor.constraint(equalToConstant: 46).isActive = true
         inviteButton.accessibilityIdentifier = "arenaInviteButton"
         inviteButton.addTarget(self, action: #selector(inviteTapped), for: .touchUpInside)
         inviteButton.isHidden = true
