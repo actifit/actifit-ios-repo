@@ -561,3 +561,8 @@
 "arena_share_hint_more" = "Vertel iets meer over je training, in je eigen woorden.";
 "arena_share_hint_generic" = "Te algemeen: vertel iets over je training.";
 "arena_share_hint_real" = "Dat lijken geen echte woorden. Schrijf een echte zin.";
+
+/* Arena: "Join me in this challenge" invite (website Arena_Invite_*) */
+"arena_invite_button" = "Vrienden uitnodigen";
+"arena_invite_note" = "Stuur vrienden je link naar deze uitdaging. Maken ze via die link een Actifit-account aan, dan tellen ze als jouw doorverwijzing.";
+"arena_invite_text" = "Doe met me mee aan de uitdaging \"%1$@\" op Actifit!";

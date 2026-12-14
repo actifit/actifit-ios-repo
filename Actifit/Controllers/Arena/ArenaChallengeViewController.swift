@@ -59,6 +59,8 @@ final class ArenaChallengeViewController: UIViewController {
     /// Share your check-in: offered once today's check-in is recorded, until it is shared.
     private let shareButton = UIButton(type: .system)
     private let shareDone = ArenaChallengeViewController.calloutLabel()
+    private let inviteButton = UIButton(type: .system)
+    private let inviteNote = UILabel()
     /// Kept for the day, so reopening continues the same reply (never a second one).
     private var shareComposer: ArenaShareViewController?
     private var shareComposerKey = ""
@@ -278,6 +280,7 @@ final class ArenaChallengeViewController: UIViewController {
 
     private func renderAction() {
         guard let c = challenge else { return }
+        renderInvite(c)
         if renderRoutineAction(c) { return }
         let m = ArenaPendingStore.membership(user: me, challenge: c)
         let joinable = c.acceptsMembershipChanges
@@ -409,6 +412,27 @@ final class ArenaChallengeViewController: UIViewController {
         myStandingLabel.isHidden = false
     }
 
+    /// "Join me": only an athlete in the challenge, while it can still be joined (as the website).
+    private func renderInvite(_ c: ArenaChallenge) {
+        let canInvite = ArenaPendingStore.membership(user: me, challenge: c).isIn && ArenaLogic.isJoinable(c.state)
+            && ArenaInvite.url(id: inviteId(c), sharer: me) != nil
+        inviteButton.isHidden = !canInvite
+        inviteNote.isHidden = !canInvite
+    }
+
+    private func inviteId(_ c: ArenaChallenge) -> String {
+        return ArenaInvite.id(challengeId: c.id, parentId: c.parentId, recurrence: c.recurrence)
+    }
+
+    @objc private func inviteTapped() {
+        guard let c = challenge, let link = ArenaInvite.url(id: inviteId(c), sharer: me), let url = URL(string: link) else { return }
+        let vc = UIActivityViewController(activityItems: [ArenaText.inviteText(c.title.isEmpty ? inviteId(c) : c.title), url],
+                                          applicationActivities: nil)
+        vc.popoverPresentationController?.sourceView = inviteButton
+        vc.popoverPresentationController?.sourceRect = inviteButton.bounds
+        present(vc, animated: true)
+    }
+
     /// Today's steps on this phone, so a participant sees what is waiting on a report.
     private func todayText(_ c: ArenaChallenge) -> String {
         // Steps say nothing about a distance-scored challenge.
@@ -499,7 +523,7 @@ final class ArenaChallengeViewController: UIViewController {
 
         buildRoutineUI()
         [spacer(4), hero, routineChip, chipsLabel, titleLabel, taglineLabel, participantsLabel, resultLabel, myStandingLabel, reportNote,
-         checkinBanner, shareButton, shareDone, progressCard, routineSection,
+         checkinBanner, shareButton, shareDone, inviteButton, inviteNote, progressCard, routineSection,
          factsStack, sectionHeader(ArenaText.howItWorks), howLabel, sectionHeader(ArenaText.prizes), prizeLabel, badgesLabel,
          fairPlay, sectionHeader(ArenaText.standings), updatedLabel, standingsEmpty, standingsStack]
             .forEach { content.addArrangedSubview($0) }
@@ -1257,16 +1281,26 @@ extension ArenaChallengeViewController {
         checkinBanner.accessibilityIdentifier = "arenaCheckinBanner"
         checkinBanner.isHidden = true
 
-        shareButton.setTitle(ArenaText.shareButton, for: .normal)
-        shareButton.titleLabel?.font = .systemFont(ofSize: 16, weight: .bold)
-        shareButton.setTitleColor(brandRed, for: .normal)
-        shareButton.layer.borderColor = brandRed.cgColor
-        shareButton.layer.borderWidth = 1.5
-        shareButton.layer.cornerRadius = 12
-        shareButton.heightAnchor.constraint(equalToConstant: 46).isActive = true
+        for (b, title) in [(shareButton, ArenaText.shareButton), (inviteButton, ArenaText.inviteButton)] {
+            b.setTitle(title, for: .normal)
+            b.titleLabel?.font = .systemFont(ofSize: 16, weight: .bold)
+            b.setTitleColor(brandRed, for: .normal)
+            b.layer.borderColor = brandRed.cgColor
+            b.layer.borderWidth = 1.5
+            b.layer.cornerRadius = 12
+            b.heightAnchor.constraint(equalToConstant: 46).isActive = true
+        }
         shareButton.accessibilityIdentifier = "arenaShareButton"
         shareButton.addTarget(self, action: #selector(shareTapped), for: .touchUpInside)
         shareButton.isHidden = true
+        inviteButton.accessibilityIdentifier = "arenaInviteButton"
+        inviteButton.addTarget(self, action: #selector(inviteTapped), for: .touchUpInside)
+        inviteButton.isHidden = true
+        inviteNote.text = ArenaText.inviteNote
+        inviteNote.font = .systemFont(ofSize: 12)
+        inviteNote.textColor = .gray
+        inviteNote.numberOfLines = 0
+        inviteNote.isHidden = true
         shareDone.text = "✓ " + ArenaText.sharePosted
         shareDone.font = .systemFont(ofSize: 14, weight: .semibold)
         shareDone.textColor = UIColor(red: 0.1, green: 0.56, blue: 0.3, alpha: 1)

@@ -239,3 +239,52 @@ final class ArenaLogicTests: XCTestCase {
         return r
     }
 }
+
+/// Same cases as the website's test/unit/utils/arenaInvite.spec.js, so all three build one link.
+final class ArenaInviteTests: XCTestCase {
+
+    func testChallengeIds() {
+        for ok in ["hold-strong", "hold-strong@2026-01-04", "steps_10k.v2", String(repeating: "x", count: 96)] {
+            XCTAssertTrue(ArenaInvite.isChallengeId(ok), ok)
+        }
+        for bad in ["", "/x", "../x", "a:b", "a/b", "x?y", "x#y", "a b", "@x", "x@", "x@2026-1-4", "//evil.com",
+                    "https://evil.com", String(repeating: "x", count: 97), "x\n", "hold-strong\n@2026-01-04"] {
+            XCTAssertFalse(ArenaInvite.isChallengeId(bad), bad)
+        }
+    }
+
+    func testHiveNames() {
+        for ok in ["mcfarhat", "actifit.social", "ura-soul", "abc"] { XCTAssertTrue(ArenaInvite.isHiveName(ok), ok) }
+        for bad in ["", "ab", String(repeating: "a", count: 17), "1abc", "abc-", "a..b", "ab.c", "ab.cd", "abc.de", "a--b",
+                    "x<script>", "abc&utm_source=x", "Mcfarhat", "abc\n", "émile"] {
+            XCTAssertFalse(ArenaInvite.isHiveName(bad), bad)
+        }
+    }
+
+    func testDocumentedFormat() {
+        XCTAssertEqual(ArenaInvite.url(id: "hold-strong@2026-01-04", sharer: "mcfarhat"),
+                       "https://actifit.io/arena/hold-strong%402026-01-04?referrer=mcfarhat&utm_source=ios&utm_medium=social"
+                       + "&utm_campaign=arena_invite&utm_content=hold-strong%402026-01-04")
+        // Trimmed and lowercased like the website's cleanReferrer.
+        XCTAssertEqual(ArenaInvite.url(id: "hold-strong", sharer: " Mcfarhat "),
+                       "https://actifit.io/arena/hold-strong?referrer=mcfarhat&utm_source=ios&utm_medium=social"
+                       + "&utm_campaign=arena_invite&utm_content=hold-strong")
+    }
+
+    func testNoLinkForABadIdOrSharer() {
+        XCTAssertNil(ArenaInvite.url(id: "a/b", sharer: "mcfarhat"))
+        XCTAssertNil(ArenaInvite.url(id: "hold-strong", sharer: "x&y"))
+        XCTAssertNil(ArenaInvite.url(id: "hold-strong", sharer: ""))
+    }
+
+    func testSeriesIdForARecurringChallenge() {
+        // A round of a series links to the series, so the link outlives the round.
+        XCTAssertEqual(ArenaInvite.id(challengeId: "def_daily_focus@2026-12-12", parentId: "def_daily_focus", recurrence: "daily"),
+                       "def_daily_focus")
+        XCTAssertEqual(ArenaInvite.id(challengeId: "def_daily_focus@2026-12-12", parentId: "", recurrence: "daily"), "def_daily_focus")
+        XCTAssertEqual(ArenaInvite.id(challengeId: "x@2026-12-12", parentId: "series@2026-01-01", recurrence: ""), "series")
+        // A one-off challenge links to itself.
+        XCTAssertEqual(ArenaInvite.id(challengeId: "def_hold_strong", parentId: "", recurrence: ""), "def_hold_strong")
+        XCTAssertEqual(ArenaInvite.id(challengeId: "solo@2026-12-12", parentId: "", recurrence: ""), "solo@2026-12-12")
+    }
+}

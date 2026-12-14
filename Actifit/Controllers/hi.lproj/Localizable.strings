@@ -558,3 +558,8 @@
 "arena_share_hint_more" = "अपनी ट्रेनिंग के बारे में अपने शब्दों में थोड़ा और लिखें।";
 "arena_share_hint_generic" = "बहुत सामान्य: अपनी ट्रेनिंग के बारे में कुछ बताएँ।";
 "arena_share_hint_real" = "यह असली शब्दों जैसा नहीं लगता। एक असली वाक्य लिखें।";
+
+/* Arena: "Join me in this challenge" invite (website Arena_Invite_*) */
+"arena_invite_button" = "दोस्तों को आमंत्रित करें";
+"arena_invite_note" = "दोस्तों को इस चैलेंज का अपना लिंक भेजें। अगर वे इससे Actifit खाता बनाते हैं, तो वे आपके रेफ़रल गिने जाएंगे।";
+"arena_invite_text" = "Actifit पर \"%1$@\" चैलेंज में मेरे साथ जुड़ें!";

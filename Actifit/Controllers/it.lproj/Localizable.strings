@@ -563,3 +563,8 @@
 "arena_share_hint_more" = "Racconta qualcosa in più del tuo allenamento, con parole tue.";
 "arena_share_hint_generic" = "Troppo generico: racconta qualcosa del tuo allenamento.";
 "arena_share_hint_real" = "Non sembrano parole vere. Scrivi una frase vera.";
+
+/* Arena: "Join me in this challenge" invite (website Arena_Invite_*) */
+"arena_invite_button" = "Invita gli amici";
+"arena_invite_note" = "Invia agli amici il tuo link a questa sfida. Se creano un account Actifit tramite il link, contano come tuo referral.";
+"arena_invite_text" = "Unisciti a me nella sfida \"%1$@\" su Actifit!";

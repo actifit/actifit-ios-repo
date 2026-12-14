@@ -119,3 +119,54 @@ enum ArenaShare {
         else { defaults.removeObject(forKey: key) }
     }
 }
+
+/// "Join me in this challenge": a link to the challenge that carries the sharer as the referrer,
+/// the same link the website's Invite friends panel builds (utils/arenaInvite.js), with
+/// utm_source=ios because the share sheet hides which app was picked.
+enum ArenaInvite {
+    static let base = "https://actifit.io/arena/"
+
+    /// The series for a recurring challenge, so the link outlives this round (a bare series id
+    /// opens its current round); the challenge itself otherwise.
+    static func id(challengeId: String, parentId: String, recurrence: String) -> String {
+        if parentId.isEmpty && recurrence.isEmpty { return challengeId }
+        let s = parentId.isEmpty ? challengeId : parentId
+        return String(s.split(separator: "@", omittingEmptySubsequences: false)[0])
+    }
+
+    /// The invite link, or nil when the id or the sharer is not valid (never a broken link).
+    static func url(id: String, sharer: String) -> String? {
+        let ref = sharer.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard isChallengeId(id), isHiveName(ref) else { return nil }
+        let enc = encodeURIComponent(id)
+        return base + enc + "?referrer=" + ref + "&utm_source=ios&utm_medium=social&utm_campaign=arena_invite&utm_content=" + enc
+    }
+
+    /// A slug, optionally a round: "hold-strong@2026-01-04".
+    static func isChallengeId(_ id: String) -> Bool {
+        return fullMatch(id, "^[A-Za-z0-9][A-Za-z0-9._-]{0,95}(@[0-9]{4}-[0-9]{2}-[0-9]{2})?$")
+    }
+
+    /// Hive's rules: 3-16 chars; each dot-separated part at least 3, starting with a letter,
+    /// ending with a letter or digit, no "--".
+    static func isHiveName(_ name: String) -> Bool {
+        guard (3...16).contains(name.count) else { return false }
+        return name.split(separator: ".", omittingEmptySubsequences: false).allSatisfy {
+            fullMatch(String($0), "^[a-z][a-z0-9-]+[a-z0-9]$") && !$0.contains("--")
+        }
+    }
+
+    // The whole string, so ICU's "$ before a final newline" can't let one through.
+    private static func fullMatch(_ s: String, _ pattern: String) -> Bool {
+        let ns = s as NSString
+        guard let re = try? NSRegularExpression(pattern: pattern),
+              let m = re.firstMatch(in: s, range: NSRange(location: 0, length: ns.length)) else { return false }
+        return m.range.location == 0 && m.range.length == ns.length
+    }
+
+    /// JavaScript's encodeURIComponent: everything but A-Z a-z 0-9 - _ . ! ~ * ' ( ) is escaped.
+    private static func encodeURIComponent(_ s: String) -> String {
+        let keep = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_.!~*'()")
+        return s.addingPercentEncoding(withAllowedCharacters: keep) ?? s
+    }
+}

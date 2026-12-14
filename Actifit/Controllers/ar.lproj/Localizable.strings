@@ -573,3 +573,8 @@
 "arena_share_hint_more" = "أضف المزيد عن تمرينك بكلماتك الخاصة.";
 "arena_share_hint_generic" = "عام جدًا: قل شيئًا عن تمرينك.";
 "arena_share_hint_real" = "لا يبدو هذا كلمات حقيقية. اكتب جملة حقيقية.";
+
+/* Arena: "Join me in this challenge" invite (website Arena_Invite_*) */
+"arena_invite_button" = "ادعُ أصدقاءك";
+"arena_invite_note" = "أرسل لأصدقائك رابطك إلى هذا التحدي. إذا أنشأوا حساب Actifit من خلاله، يُحتسبون ضمن إحالاتك.";
+"arena_invite_text" = "انضم إليّ في تحدي \"%1$@\" على Actifit!";
