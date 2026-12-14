@@ -327,6 +327,15 @@ enum ArenaText {
     static var sharePosted: String { return Copy.text("arena_share_posted", "Shared! Thanks for spreading the word.") }
     static var shareFailed: String { return Copy.text("arena_share_failed", "Couldn't share right now. Your check-in is safe.") }
     static var shareCancel: String { return Copy.text("friends_action_cancel", "Cancel") }
+
+    // "Join me in this challenge" invites; same text as the website's Arena_Invite_*.
+    static var inviteButton: String { return Copy.text("arena_invite_button", "Invite friends") }
+    static var inviteNote: String {
+        return Copy.text("arena_invite_note", "Send friends your link to this challenge. If they create an Actifit account through it, they count as your referral.")
+    }
+    static func inviteText(_ title: String) -> String {
+        return Copy.format("arena_invite_text", "Join me in the \"%1$@\" challenge on Actifit!", title)
+    }
     /// What the text still needs before Post turns on. Never promises a vote.
     static func shareHint(_ h: ArenaSpotlightQuality.Hint) -> String {
         switch h {

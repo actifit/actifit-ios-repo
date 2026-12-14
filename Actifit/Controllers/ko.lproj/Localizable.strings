@@ -528,3 +528,8 @@
 "arena_share_hint_more" = "운동에 대해 직접 조금 더 적어 주세요.";
 "arena_share_hint_generic" = "너무 일반적이에요. 운동에 대해 이야기해 주세요.";
 "arena_share_hint_real" = "실제 단어처럼 보이지 않아요. 제대로 된 문장을 써 주세요.";
+
+/* Arena: "Join me in this challenge" invite (website Arena_Invite_*) */
+"arena_invite_button" = "친구 초대하기";
+"arena_invite_note" = "이 챌린지로 연결되는 내 링크를 친구에게 보내세요. 친구가 이 링크로 Actifit 계정을 만들면 내 추천으로 집계돼요.";
+"arena_invite_text" = "Actifit에서 \"%1$@\" 챌린지에 함께해요!";
