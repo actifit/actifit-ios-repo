@@ -148,6 +148,16 @@ enum GadgetDisplay {
         return "At least \(count) \(item) - L\(level) Consumed"
     }
 
+    /// A product's image field: a bare file name under actifit.io/img/gadgets/, or (the
+    /// holiday 2026 icons) a full https URL, used as is.
+    static func imageURL(_ field: String?) -> URL? {
+        let s = (field ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !s.isEmpty else { return nil }
+        let lower = s.lowercased()
+        if lower.hasPrefix("https://") || lower.hasPrefix("http://") { return URL(string: s) }
+        return URL(string: "https://actifit.io/img/gadgets/" + s)
+    }
+
     /// https://actifit.io/market (the gadget_gift notice's link).
     static func isMarketLink(_ url: String?) -> Bool {
         guard let s = url?.trimmingCharacters(in: .whitespacesAndNewlines), let c = URLComponents(string: s),

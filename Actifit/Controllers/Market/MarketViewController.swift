@@ -747,7 +747,7 @@ final class MarketProductCell: UITableViewCell {
     private func loadImage(name: String) {
         iconView.image = nil
         imageTask?.cancel()
-        guard !name.isEmpty, let url = URL(string: ApiUrls.gadgetImageBase + name) else { return }
+        guard let url = GadgetDisplay.imageURL(name) else { return }
         imageTask = URLSession.shared.dataTask(with: url) { [weak self] data, _, _ in
             guard let data = data, let image = UIImage(data: data) else { return }
             DispatchQueue.main.async { self?.iconView.image = image }

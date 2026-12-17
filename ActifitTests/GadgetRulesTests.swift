@@ -177,6 +177,14 @@ final class GadgetDisplayTests: XCTestCase {
                        "At least 2 Ranker Tree - L1 Consumed")
     }
 
+    func testImageURL() {
+        XCTAssertEqual(GadgetDisplay.imageURL("tree.png")?.absoluteString, "https://actifit.io/img/gadgets/tree.png")
+        let full = "https://actifit.io/img/gadgets/holiday-2026/snow-globe.png"
+        XCTAssertEqual(GadgetDisplay.imageURL(full)?.absoluteString, full)
+        XCTAssertNil(GadgetDisplay.imageURL(""))
+        XCTAssertNil(GadgetDisplay.imageURL(nil))
+    }
+
     func testMarketLink() {
         XCTAssertTrue(GadgetDisplay.isMarketLink("https://actifit.io/market"))
         XCTAssertTrue(GadgetDisplay.isMarketLink("https://www.actifit.io/market/"))
