@@ -25,6 +25,8 @@ class ActivityTrackingVC: UIViewController, UIImagePickerControllerDelegate,UINa
 //  var appDelegate = UIApplication.shared.delegate as? AFAppDelegate
 
   var  gadgetHorizontalStackView = UIStackView()
+  /// Light snow behind the gadget tiles while the user has an active holiday gadget.
+  private let gadgetSnow = HolidaySnowView()
 
   @IBOutlet weak var redChatDot: UIView!
   @IBOutlet weak var exchangeListBtn: UIButton!
@@ -452,6 +454,15 @@ class ActivityTrackingVC: UIViewController, UIImagePickerControllerDelegate,UINa
       gadgetHorizontalStackView.trailingAnchor.constraint(equalTo: gadgetScrollView.trailingAnchor),
       gadgetHorizontalStackView.bottomAnchor.constraint(equalTo: gadgetScrollView.bottomAnchor),
     ])
+    gadgetSnow.translatesAutoresizingMaskIntoConstraints = false
+    gadgetSnow.isHidden = true
+    gatgetTopView.insertSubview(gadgetSnow, at: 0)
+    NSLayoutConstraint.activate([
+      gadgetSnow.topAnchor.constraint(equalTo: gatgetTopView.topAnchor),
+      gadgetSnow.leadingAnchor.constraint(equalTo: gatgetTopView.leadingAnchor),
+      gadgetSnow.trailingAnchor.constraint(equalTo: gatgetTopView.trailingAnchor),
+      gadgetSnow.bottomAnchor.constraint(equalTo: gatgetTopView.bottomAnchor),
+    ])
   }
 
   @objc func profileBtnAction(_ sender: UITapGestureRecognizer) {
@@ -632,6 +643,14 @@ class ActivityTrackingVC: UIViewController, UIImagePickerControllerDelegate,UINa
       } else {
         self.gatgetTopView.isHidden = false
         self.noGadgetsLabel.isHidden = true
+        if let user = User.current()?.steemit_username, !user.isEmpty {
+          HolidaySnow.hasSeasonalActive(user: user) { on in
+            DispatchQueue.main.async {
+              if on && self.gadgetSnow.isHidden { self.gadgetSnow.start() }
+              self.gadgetSnow.isHidden = !on
+            }
+          }
+        }
         for index in 0..<self.viewModel.gadgetsList.count {
           let resizedImg = self.resizedImage(image: self.viewModel.gadgetsList[index].image ?? UIImage(), targetSize: CGSize(width: 25, height: 25))
           let customItemView = self.createCustomItemView(imageName: resizedImg, digit: self.viewModel.gadgetsList[index].gadgetsLevel)

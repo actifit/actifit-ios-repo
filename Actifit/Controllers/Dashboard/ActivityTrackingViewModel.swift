@@ -614,7 +614,7 @@ class ActivityTrackingViewModel {
   private func getGatgetsURLS() {
     activeGadgetUserData.forEach { element in
       if let product =  products.filter({$0.id == element.gadget}).first {
-        gadgetsList.append(GadgetImageObject(imageURL: "https://actifit.io/img/gadgets/\(product.image ?? "")", gadgetsLevel: element.gadgetLevel ?? 0))
+        gadgetsList.append(GadgetImageObject(imageURL: GadgetDisplay.imageURL(product.image)?.absoluteString ?? "", gadgetsLevel: element.gadgetLevel ?? 0))
       }
     }
     if !gadgetsList.isEmpty {
@@ -629,8 +629,9 @@ class ActivityTrackingViewModel {
 
   func loadImage() async {
     for element in gadgetsList {
+      guard let url = URL(string: element.imageURL) else { continue }
       do {
-        let (data, _) = try await URLSession.shared.data(from: URL(string: element.imageURL)!)
+        let (data, _) = try await URLSession.shared.data(from: url)
         if let image = UIImage(data: data) {
           element.setImage(receivedImage: image)
         }

@@ -86,10 +86,14 @@ struct LimitedBadge {
     /// The badge can be claimed until this moment.
     let claimUntil: Date?
     let art: String
+    /// Comes with a Market gadget (granted: "purchase", e.g. the Yule Log): never claimed, so
+    /// it has no progress bar or Claim button.
+    let grantedOnPurchase: Bool
 
     init?(json: [String: Any]) {
         guard let id = json["id"] as? String, !id.isEmpty else { return nil }
         self.id = id
+        self.grantedOnPurchase = (json["granted"] as? String) == "purchase"
         self.badge = json["badge"] as? String ?? id
         self.name = json["name"] as? String ?? id
         self.desc = json["desc"] as? String ?? ""
@@ -394,6 +398,7 @@ enum BadgeText {
     static func unit(_ id: String, _ catalog: String) -> String { return Copy.text("badges_unit_" + id, catalog) }
     static func desc(_ id: String, _ catalog: String) -> String { return Copy.text("badges_desc_" + id, catalog) }
     static var loginAgain: String { return Copy.text("badges_login_again", "Your session has expired. Please log in again.") }
+    static var fromMarket: String { return Copy.text("badges_from_market", "Comes with a holiday gadget in the Market.") }
     static var limitedTag: String { return Copy.text("badges_limited", "Limited edition") }
     static var cosmetic: String { return Copy.text("badges_cosmetic_note", "Badges are for bragging rights: they never pay AFIT.") }
 

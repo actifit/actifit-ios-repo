@@ -364,7 +364,7 @@ final class BadgesViewController: UIViewController {
 
     private func limitedCard(_ badge: LimitedBadge, _ p: LimitedProgress?, now: Date) -> UIView {
         let claimed = p?.claimed ?? false
-        let claimable = (p?.claimable ?? false) && !claimed
+        let claimable = (p?.claimable ?? false) && !claimed && !badge.grantedOnPurchase
         let art = BadgeArtView()
         art.set(art: badge.art, tier: .gold, lit: claimable || claimed)
         art.widthAnchor.constraint(equalToConstant: 72).isActive = true
@@ -377,6 +377,11 @@ final class BadgesViewController: UIViewController {
         let target = p?.target ?? badge.target
         if claimed {
             rows.append(label("✓ " + BadgeText.claimed, size: 14, weight: .semibold, colour: brandRed))
+        } else if badge.grantedOnPurchase {
+            rows.append(label(BadgeText.fromMarket, size: 13, weight: .semibold, colour: onSurface))
+            if let d = badge.until, BadgeLogic.phase(badge, now: now) == .earning {
+                rows.append(label(BadgeText.endsOn(d), size: 13, weight: .semibold, colour: onSurface))
+            }
         } else {
             rows.append(bar(BadgeLogic.fraction(p?.value ?? 0, target)))
             rows.append(label(BadgeText.value(p?.value ?? 0, target, unit), size: 13, colour: onSurface))

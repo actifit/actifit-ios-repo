@@ -109,6 +109,11 @@ extension NotificationsViewController: UITableViewDataSource {
                 tabs.showArena(challengeId: id)
                 return
             }
+            // A gadget gift (Frosty Friend) links to the market: open the Market tab.
+            if let tabs = self?.tabBarController as? TabbarController, GadgetDisplay.isMarketLink(url) {
+                tabs.showMarket()
+                return
+            }
             // The logged-in user's own badge reminder opens Badge progress.
             if let tabs = self?.tabBarController as? TabbarController, BadgeLogic.badgesUser(fromURL: url) == arenaCurrentUser() {
                 tabs.showBadges()

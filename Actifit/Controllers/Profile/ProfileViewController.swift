@@ -35,6 +35,10 @@ final class ProfileViewController: UIViewController {
 
     // MARK: UI
     private let auraView = AuraView()
+    /// Snow while this athlete has an active holiday gadget; the glass globe too with a Snow Globe.
+    private let snowGlobe = HolidaySnowView()
+    private var hasSnowGlobe = false
+    private var hasHolidayGadget = false
     private let avatarView = UIImageView()
     private let metricsLegend = UILabel()
     private let tierLabel = UILabel()
@@ -83,6 +87,7 @@ final class ProfileViewController: UIViewController {
         loadRank()
         loadRecentActivity()
         loadAvatar()
+        loadSnowGlobe()
         loadArenaBadges()
         loadBadgeCount()
         loadHeldBadges()
@@ -162,6 +167,9 @@ final class ProfileViewController: UIViewController {
         avatarView.layer.borderWidth = 2
         avatarView.layer.borderColor = UIColor.white.cgColor
         avatarView.backgroundColor = separator
+        snowGlobe.translatesAutoresizingMaskIntoConstraints = false
+        snowGlobe.isHidden = true
+        heroContainer.addSubview(snowGlobe)
         heroContainer.addSubview(avatarView)
         NSLayoutConstraint.activate([
             auraView.topAnchor.constraint(equalTo: heroContainer.topAnchor),
@@ -169,6 +177,10 @@ final class ProfileViewController: UIViewController {
             auraView.centerXAnchor.constraint(equalTo: heroContainer.centerXAnchor),
             auraView.widthAnchor.constraint(equalToConstant: 240),
             auraView.heightAnchor.constraint(equalToConstant: 240),
+            snowGlobe.topAnchor.constraint(equalTo: auraView.topAnchor),
+            snowGlobe.bottomAnchor.constraint(equalTo: auraView.bottomAnchor),
+            snowGlobe.leadingAnchor.constraint(equalTo: auraView.leadingAnchor),
+            snowGlobe.trailingAnchor.constraint(equalTo: auraView.trailingAnchor),
             avatarView.widthAnchor.constraint(equalToConstant: 46),
             avatarView.heightAnchor.constraint(equalToConstant: 46),
             avatarView.trailingAnchor.constraint(equalTo: auraView.trailingAnchor, constant: -18),
@@ -668,6 +680,28 @@ final class ProfileViewController: UIViewController {
         }.resume()
     }
 
+    /// Snow for any active holiday gadget; the globe for a Snow Globe (GET /activeCosmetics/:user).
+    private func loadSnowGlobe() {
+        let group = DispatchGroup()
+        var globe = false
+        var seasonal = false
+        group.enter()
+        HolidaySnow.getJSON("activeCosmetics/" + HiveURL.component(username)) { json in
+            globe = GadgetDisplay.hasSnowGlobe(json, now: Date())
+            group.leave()
+        }
+        group.enter()
+        HolidaySnow.hasSeasonalActive(user: username) { seasonal = $0; group.leave() }
+        group.notify(queue: .main) { [weak self] in
+            guard let self = self else { return }
+            self.hasSnowGlobe = globe
+            self.hasHolidayGadget = seasonal || globe
+            self.snowGlobe.globe = globe
+            self.snowGlobe.isHidden = !self.hasHolidayGadget
+            if self.hasHolidayGadget { self.snowGlobe.start() }
+        }
+    }
+
     private func renderRecent() {
         recentStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
         recentEmpty.isHidden = !recent.isEmpty
@@ -742,7 +776,11 @@ final class ProfileViewController: UIViewController {
 
     @objc private func shareCard() {
         let text = "I've done \(todaySteps) steps today on Actifit! 🏃 Rank \(rankValue)."
-        let vc = UIActivityViewController(activityItems: [text], applicationActivities: nil)
+        // With a holiday gadget the card is a winter picture (with the globe for a Snow Globe).
+        let items: [Any] = hasHolidayGadget
+            ? [HolidaySnowView.card(user: username, steps: todaySteps, rank: rankValue, avatar: avatarView.image, globe: hasSnowGlobe), text]
+            : [text]
+        let vc = UIActivityViewController(activityItems: items, applicationActivities: nil)
         vc.popoverPresentationController?.sourceView = view
         present(vc, animated: true)
     }
@@ -758,5 +796,200 @@ final class ProfileViewController: UIViewController {
         sheet.addAction(UIAlertAction(title: "Cancel", style: .cancel))
         sheet.popoverPresentationController?.sourceView = auraView
         present(sheet, animated: true)
+    }
+}
+
+/// Holiday snow (2026): light snowfall over a screen while the user has a holiday gadget (or the
+/// Market while one is on sale). With `globe` (the Snow Globe cosmetic) the snow falls inside a
+/// glass globe. Still flakes under Reduce Motion. Decoration only, no reward effect.
+final class HolidaySnowView: UIView {
+    /// Draw the glass globe and keep the snow inside it.
+    var globe = false { didSet { glass.isHidden = !globe; shine.isHidden = !globe; setNeedsLayout() } }
+    /// Soft blue-grey shows on the app's light screens; white is for dark art.
+    var flakeColor = UIColor(red: 0.6, green: 0.7, blue: 0.82, alpha: 0.9)
+    /// The size the snow was set up for; a new size (first layout, rotation) sets it up again.
+    private var startedSize: CGSize?
+
+    private let glass = CAShapeLayer()
+    private let shine = CAShapeLayer()
+    private let snow = CAEmitterLayer()
+    private let snowMask = CAShapeLayer()
+    private let stillFlakes = CALayer()
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        isUserInteractionEnabled = false
+        isAccessibilityElement = false
+        glass.fillColor = UIColor(red: 0.8, green: 0.92, blue: 1, alpha: 0.16).cgColor
+        glass.strokeColor = UIColor(red: 0.55, green: 0.78, blue: 0.98, alpha: 0.95).cgColor
+        glass.lineWidth = 4
+        shine.fillColor = UIColor.clear.cgColor
+        shine.strokeColor = UIColor(white: 1, alpha: 0.75).cgColor
+        shine.lineWidth = 3
+        shine.lineCap = kCALineCapRound
+        glass.isHidden = true
+        shine.isHidden = true
+        [glass, snow, stillFlakes, shine].forEach { layer.addSublayer($0) }
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        let r = bounds.insetBy(dx: 8, dy: 8)
+        let circle = UIBezierPath(ovalIn: r).cgPath
+        glass.path = circle
+        let c = CGPoint(x: r.midX, y: r.midY)
+        shine.path = UIBezierPath(arcCenter: c, radius: r.width / 2 - 9, startAngle: .pi * 1.1, endAngle: .pi * 1.4, clockwise: true).cgPath
+        snow.frame = bounds
+        stillFlakes.frame = bounds
+        if globe {
+            snowMask.path = circle
+            snow.mask = snowMask
+            let m = CAShapeLayer(); m.path = circle
+            stillFlakes.mask = m
+            snow.emitterPosition = CGPoint(x: bounds.midX, y: r.minY)
+            snow.emitterSize = CGSize(width: r.width, height: 1)
+        } else {
+            snow.mask = nil
+            stillFlakes.mask = nil
+            snow.emitterPosition = CGPoint(x: bounds.midX, y: -6)
+            snow.emitterSize = CGSize(width: bounds.width, height: 1)
+        }
+        if let size = startedSize, size != bounds.size { start() }
+    }
+
+    /// Falling snow, or a still scatter of flakes when Reduce Motion is on.
+    func start() {
+        startedSize = bounds.size
+        let reduce = UIAccessibilityIsReduceMotionEnabled()
+        stillFlakes.sublayers?.forEach { $0.removeFromSuperlayer() }
+        snow.emitterCells = nil
+        if reduce {
+            // Fixed spots (fractions of the side), so the globe looks the same every time.
+            let spots: [(CGFloat, CGFloat, CGFloat)] = [(0.3, 0.25, 4), (0.55, 0.18, 3), (0.72, 0.35, 5), (0.22, 0.5, 3),
+                                                        (0.45, 0.42, 4), (0.8, 0.6, 3), (0.35, 0.72, 5), (0.62, 0.8, 4)]
+            for (x, y, d) in spots {
+                let f = CALayer()
+                f.backgroundColor = (globe ? UIColor.white : flakeColor).cgColor
+                f.cornerRadius = d / 2
+                f.frame = CGRect(x: x * bounds.width, y: y * bounds.height, width: d, height: d)
+                stillFlakes.addSublayer(f)
+            }
+            return
+        }
+        let cell = CAEmitterCell()
+        cell.contents = HolidaySnowView.flake.cgImage
+        cell.color = (globe ? UIColor.white : flakeColor).cgColor
+        // Light: a few flakes over a wide screen, a few more inside the small globe.
+        cell.birthRate = globe ? 7 : Float(max(3, bounds.width / 60))
+        // Slow inside the globe; across a tall screen, fast and long-lived enough to reach the bottom.
+        cell.velocity = globe ? 16 : 28
+        cell.lifetime = globe ? 14 : Float(bounds.height / 28 + 3)
+        cell.velocityRange = 8
+        cell.emissionLongitude = .pi
+        cell.emissionRange = .pi / 6
+        cell.xAcceleration = 1.5
+        cell.scale = 0.5
+        cell.scaleRange = 0.3
+        cell.alphaRange = 0.3
+        snow.emitterShape = kCAEmitterLayerLine
+        snow.emitterCells = [cell]
+    }
+
+    private static let flake: UIImage = {
+        let size = CGSize(width: 10, height: 10)
+        UIGraphicsBeginImageContextWithOptions(size, false, 0)
+        UIColor.white.setFill()
+        UIBezierPath(ovalIn: CGRect(origin: .zero, size: size)).fill()
+        let img = UIGraphicsGetImageFromCurrentImageContext() ?? UIImage()
+        UIGraphicsEndImageContext()
+        return img
+    }()
+
+    /// The shared report card in a winter frame; with `globe`, the Snow Globe's glass globe.
+    static func card(user: String, steps: Int, rank: String, avatar: UIImage?, globe: Bool) -> UIImage {
+        let size = CGSize(width: 1080, height: 1080)
+        UIGraphicsBeginImageContextWithOptions(size, true, 1)
+        defer { UIGraphicsEndImageContext() }
+        guard let ctx = UIGraphicsGetCurrentContext() else { return UIImage() }
+        let colors = [UIColor(red: 0.05, green: 0.16, blue: 0.33, alpha: 1).cgColor,
+                      UIColor(red: 0.16, green: 0.42, blue: 0.66, alpha: 1).cgColor] as CFArray
+        if let g = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: [0, 1]) {
+            ctx.drawLinearGradient(g, start: .zero, end: CGPoint(x: 0, y: size.height), options: [])
+        }
+        // Snow: a fixed pseudo-random scatter, the same on every card.
+        UIColor(white: 1, alpha: 0.85).setFill()
+        var seed: UInt32 = 7
+        for _ in 0..<140 {
+            seed = seed &* 1103515245 &+ 12345
+            let x = CGFloat(seed % 1080)
+            seed = seed &* 1103515245 &+ 12345
+            let y = CGFloat(seed % 1080)
+            let d = CGFloat(4 + seed % 9)
+            UIBezierPath(ovalIn: CGRect(x: x, y: y, width: d, height: d)).fill()
+        }
+        if globe {
+            let g = CGRect(x: 240, y: 110, width: 600, height: 600)
+            UIColor(red: 0.85, green: 0.94, blue: 1, alpha: 0.18).setFill()
+            UIBezierPath(ovalIn: g).fill()
+            UIColor(red: 0.7, green: 0.87, blue: 1, alpha: 1).setStroke()
+            let rim = UIBezierPath(ovalIn: g); rim.lineWidth = 10; rim.stroke()
+            UIColor(red: 0.55, green: 0.13, blue: 0.13, alpha: 1).setFill()
+            UIBezierPath(roundedRect: CGRect(x: 330, y: 690, width: 420, height: 70), cornerRadius: 18).fill()
+        } else {
+            // A holiday frame: red and green, inside the card's edge.
+            let frame = UIBezierPath(roundedRect: CGRect(x: 30, y: 30, width: 1020, height: 1020), cornerRadius: 40)
+            frame.lineWidth = 16
+            UIColor(red: 0.78, green: 0.12, blue: 0.16, alpha: 1).setStroke(); frame.stroke()
+            let inner = UIBezierPath(roundedRect: CGRect(x: 54, y: 54, width: 972, height: 972), cornerRadius: 30)
+            inner.lineWidth = 8
+            UIColor(red: 0.1, green: 0.55, blue: 0.3, alpha: 1).setStroke(); inner.stroke()
+            UIColor.white.setStroke()
+            let ring = UIBezierPath(ovalIn: CGRect(x: 384, y: 254, width: 312, height: 312)); ring.lineWidth = 8; ring.stroke()
+        }
+        if let avatar = avatar {
+            ctx.saveGState()
+            let a = CGRect(x: 390, y: 260, width: 300, height: 300)
+            UIBezierPath(ovalIn: a).addClip()
+            avatar.draw(in: a)
+            ctx.restoreGState()
+        } else {
+            let a = CGRect(x: 390, y: 260, width: 300, height: 300)
+            UIColor(white: 1, alpha: 0.25).setFill()
+            UIBezierPath(ovalIn: a).fill()
+        }
+        let center = NSMutableParagraphStyle(); center.alignment = .center
+        func line(_ text: String, y: CGFloat, size: CGFloat, weight: UIFont.Weight) {
+            let attrs: [NSAttributedStringKey: Any] = [.font: UIFont.systemFont(ofSize: size, weight: weight),
+                                                       .foregroundColor: UIColor.white, .paragraphStyle: center]
+            (text as NSString).draw(in: CGRect(x: 40, y: y, width: 1000, height: size * 1.4), withAttributes: attrs)
+        }
+        let n = NumberFormatter.localizedString(from: NSNumber(value: steps), number: .decimal)
+        line("@" + user, y: 780, size: 54, weight: .bold)
+        line(n + " steps today  ·  Rank " + rank, y: 860, size: 44, weight: .semibold)
+        line("❄︎ actifit.io ❄︎", y: 960, size: 36, weight: .medium)
+        return UIGraphicsGetImageFromCurrentImageContext() ?? UIImage()
+    }
+}
+
+/// Where the snow rule's data comes from (public bot API, no login).
+enum HolidaySnow {
+    static func getJSON(_ path: String, done: @escaping (Any?) -> Void) {
+        guard let url = URL(string: "https://api.actifit.io/" + path) else { return done(nil) }
+        let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
+        URLSession.shared.dataTask(with: request) { data, _, _ in
+            done(data.flatMap { try? JSONSerialization.jsonObject(with: $0) })
+        }.resume()
+    }
+
+    /// Whether `user` has an active holiday (specialevent) gadget. Calls back on any queue.
+    static func hasSeasonalActive(user: String, done: @escaping (Bool) -> Void) {
+        let group = DispatchGroup()
+        var own: Any?
+        var products: Any?
+        group.enter(); getJSON("activeGadgetsByUserApp/" + HiveURL.component(user)) { own = $0; group.leave() }
+        group.enter(); getJSON("products") { products = $0; group.leave() }
+        group.notify(queue: .global()) { done(GadgetDisplay.hasSeasonalActive(own: own, products: products)) }
     }
 }
