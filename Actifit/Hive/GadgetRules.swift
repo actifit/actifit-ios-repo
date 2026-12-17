@@ -61,6 +61,10 @@ enum GadgetReply {
     private static let gateCodes = ["KEY_ROTATION_REQUIRED", "KEY_ROTATION_HOLD", "KEY_ROTATION_RECOMMENDED", "TRY_AGAIN"]
 
     static func classify(_ reply: [String: Any]) -> Kind {
+        // A sale-window or stock refusal (holiday 2026 contract): nothing was charged.
+        if let reason = reply["reason"] as? String, refusal(reason) != nil, (reply["status"] as? String)?.lowercased() != "success" {
+            return .unavailable
+        }
         let err = reply["error"]
         let hasError = err != nil && !(err is NSNull) && !((err as? Bool) == false)
         return classify(hasError: hasError, error: err as? String ?? "", status: reply["status"] as? String ?? "",
@@ -79,6 +83,23 @@ enum GadgetReply {
             "product price is not valid"].contains(where: { e.hasPrefix($0) }) { return .unavailable }
         if success == false && !hasError && status != "error" { return .session }
         return .failed
+    }
+
+    /// Why the server won't sell or activate a gadget (/productBuyCheck and buy/activate replies),
+    /// or nil for a reason this build doesn't know.
+    static func refusal(_ reason: String) -> String? {
+        switch reason {
+        case "inactive": return Copy.text("gadget_refused_inactive", "This gadget isn't on sale.")
+        case "not_started": return Copy.text("gadget_refused_not_started", "This gadget isn't on sale yet.")
+        case "ended", "no_sale_window": return Copy.text("gadget_refused_ended", "This gadget's sale has ended.")
+        case "sold_out": return Copy.text("gadget_refused_sold_out", "This gadget is sold out.")
+        case "max_per_user": return Copy.text("gadget_refused_max_per_user", "You already have as many of this gadget as one person can.")
+        case "requirements": return Copy.text("gadget_refused_requirements", "You don't meet this gadget's requirements yet.")
+        case "requirements_unavailable":
+            return Copy.text("gadget_refused_requirements_unavailable", "This gadget's requirements can't be checked right now. Try again later.")
+        case "max_active": return Copy.text("gadget_refused_max_active", "You already have the most active gadgets allowed. Deactivate one first.")
+        default: return nil
+        }
     }
 
     /// The server has already used this transaction id and won't process it again.
@@ -108,8 +129,53 @@ enum GadgetDisplay {
         return ["+", figure, what, "rewards per report", recipient].filter { !$0.isEmpty }.joined(separator: " ")
     }
 
-    /// The Snow Globe: no reward effect, it frames the holder's profile and report card.
-    static func isSnowGlobe(_ gadgetName: String) -> Bool {
-        return gadgetName.lowercased().contains("snow globe")
+    /// https://actifit.io/market (the gadget_gift notice's link).
+    static func isMarketLink(_ url: String?) -> Bool {
+        guard let s = url?.trimmingCharacters(in: .whitespacesAndNewlines), let c = URLComponents(string: s),
+              ["http", "https"].contains(c.scheme?.lowercased() ?? ""),
+              ["actifit.io", "www.actifit.io"].contains(c.host?.lowercased() ?? "") else { return false }
+        return c.path == "/market" || c.path == "/market/"
+    }
+
+    /// sale_start / sale_end / until: an ISO time, or a bare date, both UTC.
+    static func date(_ s: String?) -> Date? {
+        if let d = ArenaLogic.parseDate(s) { return d }
+        guard let s = s, s.count == 10 else { return nil }
+        return dayFormat.date(from: s)
+    }
+
+    private static let dayFormat: DateFormatter = {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = TimeZone(identifier: "UTC")
+        f.dateFormat = "yyyy-MM-dd"
+        return f
+    }()
+
+    /// On sale at `now`: start inclusive, end exclusive. A seasonal (specialevent) gadget is only
+    /// sold inside its window; one without a window isn't sold at all (the server says
+    /// no_sale_window).
+    static func onSale(specialEvent: Bool, start: Date?, end: Date?, now: Date) -> Bool {
+        if specialEvent && (start == nil || end == nil) { return false }
+        if let s = start, now < s { return false }
+        if let e = end, now >= e { return false }
+        return true
+    }
+
+    /// The last day on sale, for "until <day>": sale_end itself is the first moment off sale.
+    static func lastSaleMoment(_ end: Date) -> Date {
+        return end.addingTimeInterval(-1)
+    }
+
+    /// The Snow Globe: no reward effect, it frames the holder's profile and report card while
+    /// /activeCosmetics lists it ([{id: "snow_globe", kind: "frame", until}]). Never by name.
+    static func hasSnowGlobe(_ cosmetics: Any?, now: Date) -> Bool {
+        guard let list = cosmetics as? [[String: Any]] else { return false }
+        return list.contains { c in
+            guard (c["id"] as? String) == "snow_globe" else { return false }
+            if c["until"] == nil || c["until"] is NSNull { return true }
+            guard let until = date(c["until"] as? String) else { return false }
+            return now < until
+        }
     }
 }

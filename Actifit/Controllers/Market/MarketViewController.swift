@@ -46,6 +46,15 @@ final class MarketProduct {
     let count: Int
     let active: Bool
     let specialEvent: Bool
+    /// The sale window (start inclusive, end exclusive); seasonal gadgets always have one.
+    let saleStart: Date?
+    let saleEnd: Date?
+    /// Frosty Friend: activating it for a friend gives them their own active copy.
+    let giftPair: Bool
+    /// A bundle delivers one copy of each of these product ids.
+    let bundleItems: [String]
+    /// Comes with a limited badge (e.g. the Yule Log).
+    let grantsBadge: Bool
     let boosts: [MarketBoost]
     var requirements: [MarketRequirement]
     let isFriendRewarding: Bool
@@ -56,6 +65,9 @@ final class MarketProduct {
     var totalBought: Int = 0
     var totalConsumed: Int = 0
     var remainingBoosts: Int = 0
+    var onSale = true
+    /// "Includes: …" for a bundle, from the other products' names.
+    var bundleNames: [String] = []
 
     init?(dict: [String: Any], afitPrice: Double) {
         guard let id = dict["_id"] as? String,
@@ -69,6 +81,11 @@ final class MarketProduct {
         self.count = (dict["count"] as? Int) ?? 0
         self.active = (dict["active"] as? Bool) ?? false
         self.specialEvent = (dict["specialevent"] as? Bool) ?? false
+        self.saleStart = GadgetDisplay.date(dict["sale_start"] as? String)
+        self.saleEnd = GadgetDisplay.date(dict["sale_end"] as? String)
+        self.giftPair = (dict["gift_pair"] as? Bool) ?? false
+        self.bundleItems = dict["bundle_items"] as? [String] ?? []
+        self.grantsBadge = !((dict["grants_badge"] as? String) ?? "").isEmpty
 
         // Price: find the AFIT entry
         var afit = 0.0
@@ -300,14 +317,21 @@ final class MarketViewController: UIViewController {
         API().getMarketProducts(completion: { [weak self] info, _ in
             guard let self = self else { return }
             var parsed: [MarketProduct] = []
+            let now = Date()
             if let s = info as? String,
                let arr = (try? JSONSerialization.jsonObject(with: s.utf8Data())) as? [[String: Any]] {
+                var names: [String: String] = [:]
+                for dict in arr { if let id = dict["_id"] as? String { names[id] = dict["name"] as? String } }
                 for dict in arr {
                     guard let product = MarketProduct(dict: dict, afitPrice: self.afitPrice) else { continue }
                     // Only active in-game gadgets, like Android
                     guard product.active, product.type == "ingame" else { continue }
-                    if product.specialEvent && !product.active { continue }
                     self.evaluate(product)
+                    product.onSale = GadgetDisplay.onSale(specialEvent: product.specialEvent, start: product.saleStart,
+                                                          end: product.saleEnd, now: now)
+                    // Out of its sale window a gadget is hidden, unless the user has one to use.
+                    guard product.onSale || product.ownershipState != 0 else { continue }
+                    product.bundleNames = product.bundleItems.compactMap { names[$0] }
                     parsed.append(product)
                 }
             }
@@ -388,9 +412,36 @@ final class MarketViewController: UIViewController {
         }
     }
 
+    /// GET /productBuyCheck/:user/:product before anything is signed, so a gadget that is sold
+    /// out or off sale is refused before payment. Any other answer (an older server) goes ahead:
+    /// the confirm still checks.
+    private func checkBuyable(_ product: MarketProduct, then go: @escaping () -> Void) {
+        guard let url = URL(string: "https://api.actifit.io/productBuyCheck/" + HiveURL.component(username) + "/"
+                                + HiveURL.component(product.id)) else { return go() }
+        showLoader(true)
+        let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
+        URLSession.shared.dataTask(with: request) { data, _, _ in
+            let json = data.flatMap { (try? JSONSerialization.jsonObject(with: $0)) as? [String: Any] }
+            DispatchQueue.main.async { [weak self] in
+                guard let self = self else { return }
+                self.showLoader(false)
+                guard let j = json, (j["ok"] as? Bool) == false else { return go() }
+                let why = GadgetReply.refusal(j["reason"] as? String ?? "")
+                    ?? (j["error"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? GadgetText.buyUnavailable
+                self.showToast(message: why)
+                self.loadEverything()
+            }
+        }.resume()
+    }
+
     private func buyWithAfit(_ product: MarketProduct) {
         let settling = GadgetService.hasUnresolvedPurchase(user: username, gadgetId: product.id)
         guard settling || product.priceAfit <= afitBalance else { showToast(message: "You don't have enough AFIT"); return }
+        if !settling { return checkBuyable(product) { [weak self] in self?.payAfit(product) } }
+        payAfit(product)
+    }
+
+    private func payAfit(_ product: MarketProduct) {
         showLoader(true)
         GadgetService.buyWithAfit(user: username, gadgetId: product.id) { [weak self] ok, message in
             self?.finish(product, ok: ok, message: message, newState: 1, success: "Gadget purchased. You can now activate it.")
@@ -408,6 +459,10 @@ final class MarketViewController: UIViewController {
             }
             return
         }
+        checkBuyable(product) { [weak self] in self?.priceAndPayHive(product, activeKey: activeKey) }
+    }
+
+    private func priceAndPayHive(_ product: MarketProduct, activeKey: String) {
         // Price it at today's rate, read now: the server checks the payment against its current
         // rate, so a figure cached when the screen opened could fall short.
         showLoader(true)
@@ -617,6 +672,7 @@ final class MarketProductCell: UITableViewCell {
     func configure(with product: MarketProduct) {
         nameLabel.text = product.name
         limitedLabel.isHidden = !product.specialEvent
+        limitedLabel.text = "🎄 Limited" + (product.saleEnd.map { " · until " + MarketProductCell.day.string(from: GadgetDisplay.lastSaleMoment($0)) } ?? "")
         starsLabel.text = String(repeating: "★", count: max(product.level, 0))
         validityLabel.text = product.validity.trimmingCharacters(in: .whitespaces).isEmpty ? nil : "Valid: \(product.validity)"
 
@@ -631,8 +687,12 @@ final class MarketProductCell: UITableViewCell {
             requirementsLabel.text = lines.joined(separator: "\n")
         }
 
-        boostsLabel.text = product.boosts.map { $0.displayText }.joined(separator: "\n")
-        boostsLabel.isHidden = product.boosts.isEmpty
+        var boostLines = product.boosts.map { $0.displayText }
+        if product.giftPair { boostLines.append("🎁 Activate it for a friend: they get their own copy with the same boost") }
+        if product.grantsBadge { boostLines.append("🏅 Also gives you a limited-edition badge") }
+        if !product.bundleNames.isEmpty { boostLines.append("Includes: " + product.bundleNames.joined(separator: ", ")) }
+        boostsLabel.text = boostLines.joined(separator: "\n")
+        boostsLabel.isHidden = boostLines.isEmpty
 
         var infoBits: [String] = []
         if product.totalBought > 0 { infoBits.append("Owned: \(product.totalBought)") }
@@ -648,11 +708,12 @@ final class MarketProductCell: UITableViewCell {
         // State-driven button visibility
         let bought = product.ownershipState == 1
         let active = product.ownershipState == 2
-        buyAfitBtn.isHidden = bought || active
-        buyHiveBtn.isHidden = bought || active || product.priceHive <= 0
+        buyAfitBtn.isHidden = bought || active || !product.onSale
+        buyHiveBtn.isHidden = bought || active || !product.onSale || product.priceHive <= 0
         activateBtn.isHidden = !bought
         deactivateBtn.isHidden = !active
-        beneficiaryField.isHidden = !(bought && product.isFriendRewarding)
+        beneficiaryField.isHidden = !(bought && (product.isFriendRewarding || product.giftPair))
+        beneficiaryField.placeholder = product.giftPair ? "Friend to gift a copy to" : "Friend username to reward"
 
         // Eligibility gates the buy buttons
         let enabled = product.allReqtsMet
@@ -660,6 +721,13 @@ final class MarketProductCell: UITableViewCell {
 
         loadImage(name: product.image)
     }
+
+    /// "5 Jan", in the phone's time zone.
+    static let day: DateFormatter = {
+        let f = DateFormatter()
+        f.setLocalizedDateFormatFromTemplate("d MMM")
+        return f
+    }()
 
     private func formatted(_ value: Double) -> String {
         return String(format: "%g", (value * 1000).rounded() / 1000)

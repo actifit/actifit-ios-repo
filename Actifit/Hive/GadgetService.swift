@@ -287,7 +287,12 @@ enum GadgetService {
         case .busy: return GadgetText.busy
         case .unavailable:
             if workout { return GadgetText.workoutUnavailable }
-            return key.hasPrefix(Action.activate.rawValue + "|") ? GadgetText.activateUnavailable : GadgetText.buyUnavailable
+            let activating = key.hasPrefix(Action.activate.rawValue + "|")
+            // Off sale, sold out, a per-person or active limit: say which.
+            if let why = GadgetReply.refusal(doc["reason"] as? String ?? "") {
+                return activating ? why : why + " " + GadgetText.notCharged
+            }
+            return activating ? GadgetText.activateUnavailable : GadgetText.buyUnavailable
         case .session: return GadgetText.sessionExpired
         default: return GadgetText.failed
         }
@@ -397,6 +402,7 @@ enum GadgetText {
     static var insufficientAfit: String { return Copy.text("gadget_buy_insufficient_afit", "You don't have enough AFIT for this. You were not charged.") }
     static var busy: String { return Copy.text("gadget_buy_busy", "Another AFIT action is in progress. Wait a moment and try again; you were not charged.") }
     static var activateUnavailable: String { return Copy.text("gadget_activate_unavailable", "This gadget can't be activated right now. Refresh the market to see its current state.") }
+    static var notCharged: String { return Copy.text("gadget_not_charged", "You were not charged.") }
     static var buyUnavailable: String { return Copy.text("gadget_buy_unavailable", "This gadget can't be bought right now. You were not charged.") }
     static var workoutUnavailable: String { return Copy.text("workout_fee_unavailable", "Workout generation is temporarily unavailable. You were not charged.") }
     static var sessionExpired: String { return Copy.text("gadget_session_expired", "Your session has expired. Log out and log in again, then retry.") }

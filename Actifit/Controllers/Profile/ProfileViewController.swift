@@ -679,11 +679,12 @@ final class ProfileViewController: UIViewController {
         }.resume()
     }
 
+    /// GET /activeCosmetics/:user ([{id: "snow_globe", kind: "frame", until}]).
     private func loadSnowGlobe() {
-        guard let url = URL(string: "https://api.actifit.io/activeGadgetsByUserApp/" + HiveURL.component(username)) else { return }
+        guard let url = URL(string: "https://api.actifit.io/activeCosmetics/" + HiveURL.component(username)) else { return }
         URLSession.shared.dataTask(with: url) { [weak self] data, _, _ in
-            guard let data = data, let reply = try? JSONDecoder().decode(ActiveGadgeByUserResponse.self, from: data) else { return }
-            let on = reply.own.contains { $0.status == "active" && GadgetDisplay.isSnowGlobe($0.gadgetName ?? "") }
+            guard let data = data else { return }
+            let on = GadgetDisplay.hasSnowGlobe(try? JSONSerialization.jsonObject(with: data), now: Date())
             DispatchQueue.main.async {
                 guard let self = self else { return }
                 self.hasSnowGlobe = on

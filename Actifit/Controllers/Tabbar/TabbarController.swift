@@ -183,6 +183,14 @@ class TabbarController: UITabBarController {
         }
     }
 
+    /// The Market tab (gadget_gift notification links, https://actifit.io/market).
+    func showMarket() {
+        presentedViewController?.dismiss(animated: false)
+        selectedIndex = 2
+        updateTabTint()
+        (selectedViewController as? UINavigationController)?.popToRootViewController(animated: false)
+    }
+
     /// Badge progress for the logged-in user (badge_claim notification links).
     func showBadges() {
         presentedViewController?.dismiss(animated: false)

@@ -97,9 +97,65 @@ final class GadgetDisplayTests: XCTestCase {
         XCTAssertEqual(GadgetDisplay.boost(amount: "<null>", type: "x", unit: "", toFriend: true), "Bonus rewards per report to a friend")
     }
 
+    private func utc(_ s: String) -> Date { return GadgetDisplay.date(s)! }
+
+    func testDates() {
+        XCTAssertEqual(GadgetDisplay.date("2026-12-20"), utc("2026-12-20T00:00:00Z"))
+        XCTAssertNotNil(GadgetDisplay.date("2027-01-05T23:59:59Z"))
+        XCTAssertNotNil(GadgetDisplay.date("2027-01-05T23:59:59.000Z"))
+        XCTAssertNil(GadgetDisplay.date("soon"))
+        XCTAssertNil(GadgetDisplay.date(nil))
+    }
+
+    /// Start inclusive, end exclusive; a seasonal gadget without a window isn't on sale.
+    func testSaleWindow() {
+        let start = utc("2026-12-20T00:00:00Z"), end = utc("2027-01-06T00:00:00Z")
+        XCTAssertFalse(GadgetDisplay.onSale(specialEvent: true, start: start, end: end, now: start.addingTimeInterval(-1)))
+        XCTAssertTrue(GadgetDisplay.onSale(specialEvent: true, start: start, end: end, now: start))
+        XCTAssertTrue(GadgetDisplay.onSale(specialEvent: true, start: start, end: end, now: end.addingTimeInterval(-1)))
+        XCTAssertFalse(GadgetDisplay.onSale(specialEvent: true, start: start, end: end, now: end))
+        XCTAssertFalse(GadgetDisplay.onSale(specialEvent: true, start: nil, end: nil, now: start))
+        XCTAssertTrue(GadgetDisplay.onSale(specialEvent: false, start: nil, end: nil, now: start))
+        XCTAssertFalse(GadgetDisplay.onSale(specialEvent: false, start: start, end: nil, now: start.addingTimeInterval(-1)))
+        XCTAssertEqual(GadgetDisplay.lastSaleMoment(end), utc("2027-01-05T23:59:59Z"))
+    }
+
+    /// By /activeCosmetics id, never by name, and only until `until`.
     func testSnowGlobe() {
-        XCTAssertTrue(GadgetDisplay.isSnowGlobe("Snow Globe"))
-        XCTAssertTrue(GadgetDisplay.isSnowGlobe("snow globe"))
-        XCTAssertFalse(GadgetDisplay.isSnowGlobe("Santa's Gift"))
+        let now = utc("2026-12-24T12:00:00Z")
+        XCTAssertTrue(GadgetDisplay.hasSnowGlobe([["id": "snow_globe", "kind": "frame", "until": "2027-01-05T00:00:00Z"]], now: now))
+        XCTAssertTrue(GadgetDisplay.hasSnowGlobe([["id": "snow_globe", "kind": "frame"]], now: now))
+        XCTAssertFalse(GadgetDisplay.hasSnowGlobe([["id": "snow_globe", "kind": "frame", "until": "2026-12-24T00:00:00Z"]], now: now))
+        XCTAssertFalse(GadgetDisplay.hasSnowGlobe([["id": "Snow Globe", "kind": "frame"]], now: now))
+        XCTAssertFalse(GadgetDisplay.hasSnowGlobe([["id": "other"]], now: now))
+        XCTAssertFalse(GadgetDisplay.hasSnowGlobe(["status": "error"], now: now))
+        XCTAssertFalse(GadgetDisplay.hasSnowGlobe(nil, now: now))
+    }
+
+    func testRefusalReasons() {
+        for r in ["inactive", "not_started", "ended", "no_sale_window", "sold_out", "max_per_user", "requirements",
+                  "requirements_unavailable", "max_active"] {
+            XCTAssertNotNil(GadgetReply.refusal(r), r)
+        }
+        XCTAssertNil(GadgetReply.refusal("something_new"))
+        XCTAssertEqual(GadgetReply.classify(["status": "error", "reason": "sold_out", "error": "Sold out"]), .unavailable)
+        XCTAssertEqual(GadgetReply.classify(["ok": false, "reason": "ended"]), .unavailable)
+        // An unknown reason falls back to the old reading.
+        XCTAssertEqual(GadgetReply.classify(["status": "error", "reason": "weird", "error": "x"]), .failed)
+    }
+
+    func testMarketLink() {
+        XCTAssertTrue(GadgetDisplay.isMarketLink("https://actifit.io/market"))
+        XCTAssertTrue(GadgetDisplay.isMarketLink("https://www.actifit.io/market/"))
+        XCTAssertFalse(GadgetDisplay.isMarketLink("https://actifit.io/marketplace"))
+        XCTAssertFalse(GadgetDisplay.isMarketLink("https://evil.io/market"))
+        XCTAssertFalse(GadgetDisplay.isMarketLink(nil))
+    }
+
+    func testPurchaseGrantedBadge() {
+        let yule = LimitedBadge(json: ["id": "yule_log_2026", "name": "Yule Log", "granted": "purchase",
+                                       "art": "/img/badges/yule_log_2026.png"])
+        XCTAssertEqual(yule?.grantedOnPurchase, true)
+        XCTAssertEqual(LimitedBadge(json: ["id": "new_year_resolution_2027", "target": 7])?.grantedOnPurchase, false)
     }
 }
