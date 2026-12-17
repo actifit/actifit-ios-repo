@@ -570,3 +570,10 @@
 "market_sort_price_low" = "Laagste prijs";
 "market_sort_price_high" = "Hoogste prijs";
 "market_sort_name" = "A–Z";
+"signup_links_title" = "Gratis aanmeldingslinks!";
+"signup_links_desc" = "Nadat je 5 beloonde Actifit-activiteitsrapporten hebt voltooid, kom je in aanmerking om 5 gratis verwijzingsaanmeldingslinks te claimen om te delen met je vrienden. Na uitputting en voltooiing van nog eens 5 beloonde activiteitsrapporten, kun je opnieuw 5 gratis aanmeldingslinks claimen.";
+"signup_links_available" = "Beschikbare gratis aanmeldingslinks";
+"signup_links_claim" = "Claim gratis aanmeldingen";
+"signup_links_copied" = "Gecopieerd!";
+"signup_links_share_desc" = "Actifit beloont je voor het bijhouden van je dagelijkse activiteit en het verdienen van meerdere crypto-activa.";
+"signup_links_share_join" = "Doe vandaag nog mee & start NU met verdienen! _URL_";

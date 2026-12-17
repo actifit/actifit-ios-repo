@@ -288,3 +288,27 @@ final class ArenaInviteTests: XCTestCase {
         XCTAssertEqual(ArenaInvite.id(challengeId: "solo@2026-12-12", parentId: "", recurrence: ""), "solo@2026-12-12")
     }
 }
+
+final class SignupLinksTests: XCTestCase {
+
+    func testLinkFormat() {
+        XCTAssertEqual(SignupLinks.url(code: "ab12CD", referrer: "VeVita "),
+                       "https://actifit.io/signup?promo=ab12CD&referrer=vevita")
+        XCTAssertEqual(SignupLinks.url(code: "a b&c", referrer: "vevita"),
+                       "https://actifit.io/signup?promo=a%20b%26c&referrer=vevita")
+        XCTAssertNil(SignupLinks.url(code: "", referrer: "vevita"))
+        XCTAssertNil(SignupLinks.url(code: "x", referrer: "no"))
+    }
+
+    func testReplies() {
+        XCTAssertEqual(SignupLinks.codes(["result": [["code": "A1"], ["code": ""], ["x": 1], ["code": "B2"]]]), ["A1", "B2"])
+        XCTAssertEqual(SignupLinks.codes(["success": false, "message": "Auth token is not provided"]), [])
+        XCTAssertTrue(SignupLinks.canClaim(["status": true]))
+        XCTAssertFalse(SignupLinks.canClaim(["status": "true"]))
+        XCTAssertFalse(SignupLinks.canClaim(nil))
+        XCTAssertTrue(SignupLinks.claimed(["status": "success"]))
+        XCTAssertFalse(SignupLinks.claimed(["status": true]))
+        XCTAssertEqual(SignupLinks.refusal(["success": false, "message": "Auth token is not provided"]), "Auth token is not provided")
+        XCTAssertNil(SignupLinks.refusal(["status": "error"]))
+    }
+}

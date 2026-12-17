@@ -28,6 +28,7 @@ class ReferralsPopupViewController: UIViewController {
         updateMarkDownView()
         setUI()
         getReferrals()
+        addSignupLinksButton()
         
         // Do any additional setup after loading the view.
     }
@@ -152,6 +153,192 @@ class ReferralsPopupViewController: UIViewController {
     }
     
     
+}
+
+extension ReferralsPopupViewController {
+    /// "Free signup links", placed above Close in the popup's column.
+    func addSignupLinksButton() {
+        let b = UIButton(type: .system)
+        b.setTitle(SignupLinksText.button, for: .normal)
+        b.titleLabel?.font = .systemFont(ofSize: 16, weight: .semibold)
+        b.setTitleColor(.primaryRedColor(), for: .normal)
+        b.accessibilityIdentifier = "freeSignupLinks"
+        b.addTarget(self, action: #selector(openSignupLinks), for: .touchUpInside)
+        b.heightAnchor.constraint(equalToConstant: 40).isActive = true
+        if let column = referralView?.superview as? UIStackView {
+            column.insertArrangedSubview(b, at: max(column.arrangedSubviews.count - 1, 0))
+        } else {
+            b.translatesAutoresizingMaskIntoConstraints = false
+            view.addSubview(b)
+            NSLayoutConstraint.activate([
+                b.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+                b.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -12)
+            ])
+        }
+    }
+
+    @objc func openSignupLinks() {
+        present(FreeSignupLinksViewController(), animated: true)
+    }
+}
+
+/// The user's free signup links: claim a new batch when one is open, copy or share each link.
+final class FreeSignupLinksViewController: UIViewController {
+    private let stack = UIStackView()
+    private let claimButton = UIButton(type: .system)
+    private let linksStack = UIStackView()
+    private let spinner = UIActivityIndicatorView(activityIndicatorStyle: .gray)
+    private var user: String { return (User.current()?.steemit_username ?? "").lowercased() }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .white
+        let scroll = UIScrollView()
+        scroll.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(scroll)
+        stack.axis = .vertical
+        stack.spacing = 14
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        scroll.addSubview(stack)
+        NSLayoutConstraint.activate([
+            scroll.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+            scroll.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            scroll.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            scroll.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            stack.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor, constant: 20),
+            stack.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor, constant: -24),
+            stack.leadingAnchor.constraint(equalTo: scroll.frameLayoutGuide.leadingAnchor, constant: 20),
+            stack.trailingAnchor.constraint(equalTo: scroll.frameLayoutGuide.trailingAnchor, constant: -20)
+        ])
+
+        let header = UIStackView()
+        header.axis = .horizontal
+        let title = UILabel()
+        title.text = SignupLinksText.title
+        title.font = .systemFont(ofSize: 20, weight: .bold)
+        title.accessibilityTraits = UIAccessibilityTraitHeader
+        let close = UIButton(type: .system)
+        close.setTitle("Done", for: .normal)
+        close.titleLabel?.font = .systemFont(ofSize: 16, weight: .semibold)
+        close.addTarget(self, action: #selector(closeTapped), for: .touchUpInside)
+        close.setContentHuggingPriority(.required, for: .horizontal)
+        header.addArrangedSubview(title)
+        header.addArrangedSubview(close)
+        stack.addArrangedSubview(header)
+
+        let desc = UILabel()
+        desc.text = SignupLinksText.desc
+        desc.numberOfLines = 0
+        desc.font = .systemFont(ofSize: 15)
+        desc.textColor = .darkGray
+        stack.addArrangedSubview(desc)
+
+        claimButton.setTitle(SignupLinksText.claim, for: .normal)
+        claimButton.titleLabel?.font = .systemFont(ofSize: 16, weight: .bold)
+        claimButton.setTitleColor(.white, for: .normal)
+        claimButton.backgroundColor = .primaryRedColor()
+        claimButton.layer.cornerRadius = 10
+        claimButton.heightAnchor.constraint(equalToConstant: 46).isActive = true
+        claimButton.addTarget(self, action: #selector(claimTapped), for: .touchUpInside)
+        claimButton.isHidden = true
+        stack.addArrangedSubview(claimButton)
+
+        let available = UILabel()
+        available.text = SignupLinksText.available
+        available.font = .systemFont(ofSize: 16, weight: .semibold)
+        stack.addArrangedSubview(available)
+        linksStack.axis = .vertical
+        linksStack.spacing = 10
+        stack.addArrangedSubview(linksStack)
+        stack.addArrangedSubview(spinner)
+        load()
+    }
+
+    @objc private func closeTapped() { dismiss(animated: true) }
+
+    private func get(_ path: String, done: @escaping (Any?) -> Void) {
+        guard let url = URL(string: "https://api.actifit.io/" + path) else { return done(nil) }
+        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)
+        request.addBroadCastHeaderWhenAfitSent()   // x-acti-token: Bearer <session>
+        URLSession.shared.dataTask(with: request) { data, _, _ in
+            let json = data.flatMap { try? JSONSerialization.jsonObject(with: $0) }
+            DispatchQueue.main.async { done(json) }
+        }.resume()
+    }
+
+    private func load() {
+        let u = HiveURL.component(user)
+        spinner.startAnimating()
+        get("claimableFreeAccounts/" + u) { [weak self] in self?.claimButton.isHidden = !SignupLinks.canClaim($0) }
+        get("myFreeSignupLinks/?user=" + u) { [weak self] json in
+            self?.spinner.stopAnimating()
+            self?.show(SignupLinks.codes(json))
+        }
+    }
+
+    private func show(_ codes: [String]) {
+        linksStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        let links = codes.compactMap { SignupLinks.url(code: $0, referrer: user) }
+        guard !links.isEmpty else {
+            let none = UILabel()
+            none.text = SignupLinksText.none
+            none.textColor = .gray
+            none.numberOfLines = 0
+            linksStack.addArrangedSubview(none)
+            return
+        }
+        for link in links { linksStack.addArrangedSubview(row(link)) }
+    }
+
+    private func row(_ link: String) -> UIView {
+        let label = UILabel()
+        label.text = link
+        label.font = .systemFont(ofSize: 13)
+        label.numberOfLines = 0
+        label.lineBreakMode = .byCharWrapping
+        let copy = UIButton(type: .system)
+        copy.setImage(UIImage(systemName: "doc.on.doc"), for: .normal)
+        copy.accessibilityLabel = "Copy"
+        copy.addAction(UIAction { [weak self] _ in
+            UIPasteboard.general.string = link
+            self?.showToast(message: SignupLinksText.copied)
+        }, for: .touchUpInside)
+        let share = UIButton(type: .system)
+        share.setImage(UIImage(systemName: "square.and.arrow.up"), for: .normal)
+        share.accessibilityLabel = "Share"
+        share.addAction(UIAction { [weak self, weak share] _ in
+            let sheet = UIActivityViewController(activityItems: [SignupLinksText.shareText(link)], applicationActivities: nil)
+            sheet.popoverPresentationController?.sourceView = share
+            self?.present(sheet, animated: true)
+        }, for: .touchUpInside)
+        [copy, share].forEach {
+            $0.setContentHuggingPriority(.required, for: .horizontal)
+            $0.widthAnchor.constraint(equalToConstant: 36).isActive = true
+        }
+        let row = UIStackView(arrangedSubviews: [label, copy, share])
+        row.axis = .horizontal
+        row.spacing = 8
+        row.alignment = .center
+        row.layoutMargins = UIEdgeInsets(top: 8, left: 10, bottom: 8, right: 6)
+        row.isLayoutMarginsRelativeArrangement = true
+        row.backgroundColor = UIColor(white: 0.96, alpha: 1)
+        row.layer.cornerRadius = 8
+        return row
+    }
+
+    @objc private func claimTapped() {
+        claimButton.isEnabled = false
+        get("claimFreeSignupAccounts/" + HiveURL.component(user)) { [weak self] json in
+            guard let self = self else { return }
+            self.claimButton.isEnabled = true
+            if SignupLinks.claimed(json) {
+                self.claimButton.isHidden = true
+                self.load()
+            } else {
+                self.showAlertWith(title: nil, message: SignupLinks.refusal(json) ?? SignupLinksText.claimFailed)
+            }
+        }
+    }
 }
 
 extension ReferralsPopupViewController: WKNavigationDelegate {

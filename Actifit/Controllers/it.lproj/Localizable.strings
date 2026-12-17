@@ -572,3 +572,10 @@
 "market_sort_price_low" = "Prezzo più basso";
 "market_sort_price_high" = "Prezzo più alto";
 "market_sort_name" = "A–Z";
+"signup_links_title" = "Link di Iscrizione Gratuita!";
+"signup_links_desc" = "Una volta completati 5 report di attività actifit premiati, diventi idoneo a richiedere 5 link di iscrizione gratuiti da condividere con i tuoi amici. Dopo l'esaurimento e il completamento di altri 5 report di attività premiati, puoi richiedere nuovamente altri 5 link di iscrizione gratuiti.";
+"signup_links_available" = "Link di Iscrizione Gratuita Disponibili";
+"signup_links_claim" = "Richiedi Iscrizioni Gratuite";
+"signup_links_copied" = "Copiato con Successo!";
+"signup_links_share_desc" = "Actifit ti premia per tracciare la tua attività quotidiana, guadagnando diverse cripto risorse.";
+"signup_links_share_join" = "Unisciti oggi & inizia a guadagnare ORA! _URL_";

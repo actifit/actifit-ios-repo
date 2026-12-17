@@ -608,3 +608,10 @@
 "market_sort_price_low" = "Menor preço";
 "market_sort_price_high" = "Maior preço";
 "market_sort_name" = "A–Z";
+"signup_links_title" = "Links de Inscrição Grátis!";
+"signup_links_desc" = "Uma vez que você tenha concluído 5 relatórios de atividade recompensados do actifit, você se torna elegível para reclamar 5 links de inscrição gratuitos para compartilhar com seus amigos. Após o esgotamento e conclusão de outros 5 relatórios de atividade recompensados, você pode reclamar novamente outros 5 links de inscrição gratuitos.";
+"signup_links_available" = "Links de Inscrição Grátis Disponíveis";
+"signup_links_claim" = "Reclamar Inscrições Grátis";
+"signup_links_copied" = "Copiado com Sucesso!";
+"signup_links_share_desc" = "O Actifit recompensa você por rastrear sua atividade diária, ganhando múltiplos ativos de criptomoedas.";
+"signup_links_share_join" = "Junte-se hoje & comece a ganhar AGORA! _URL_";

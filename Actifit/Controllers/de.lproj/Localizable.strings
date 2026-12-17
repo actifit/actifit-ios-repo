@@ -567,3 +567,10 @@
 "market_sort_price_low" = "Niedrigster Preis";
 "market_sort_price_high" = "Höchster Preis";
 "market_sort_name" = "A–Z";
+"signup_links_title" = "Kostenlose Anmelde-Links!";
+"signup_links_desc" = "Nachdem Sie 5 belohnte Actifit-Aktivitätsberichte abgeschlossen haben, können Sie 5 kostenlose Empfehlungs-Anmelde-Links beanspruchen, um sie mit Ihren Freunden zu teilen. Nach Erschöpfung und Abschluss weiterer 5 belohnte Aktivitätsberichte können Sie weitere 5 kostenlose Anmelde-Links beanspruchen.";
+"signup_links_available" = "Verfügbare kostenlose Anmelde-Links";
+"signup_links_claim" = "Kostenlose Anmeldungen beanspruchen";
+"signup_links_copied" = "Erfolgreich kopiert!";
+"signup_links_share_desc" = "Actifit belohnt dich dafür, dass du deine tägliche Aktivität verfolgst und mehrere Krypto-Assets verdienst.";
+"signup_links_share_join" = "Jetzt beitreten & jetzt verdienen! _URL_";

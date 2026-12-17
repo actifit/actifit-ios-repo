@@ -537,3 +537,10 @@
 "market_sort_price_low" = "낮은 가격순";
 "market_sort_price_high" = "높은 가격순";
 "market_sort_name" = "이름순";
+"signup_links_title" = "무료 가입 링크!";
+"signup_links_desc" = "보상된 5개의 Actifit 활동 보고서를 완료하면 친구와 공유할 수 있는 5개의 무료 추천 가입 링크를 청구할 자격이 부여됩니다. 5개의 보상된 활동 보고서를 완료하고 소진한 후 다시 5개의 무료 가입 링크를 청구할 수 있습니다.";
+"signup_links_available" = "사용 가능한 무료 가입 링크";
+"signup_links_claim" = "무료 가입 청구";
+"signup_links_copied" = "성공적으로 복사되었습니다!";
+"signup_links_share_desc" = "Actifit은 일일 활동을 추적하여 여러 암호화 자산을 적립합니다.";
+"signup_links_share_join" = "오늘 가입하고 지금 바로 적립 시작! _URL_";
