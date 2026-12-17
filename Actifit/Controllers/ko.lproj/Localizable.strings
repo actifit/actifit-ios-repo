@@ -533,3 +533,7 @@
 "arena_invite_button" = "친구 초대하기";
 "arena_invite_note" = "이 챌린지로 연결되는 내 링크를 친구에게 보내세요. 친구가 이 링크로 Actifit 계정을 만들면 내 추천으로 집계돼요.";
 "arena_invite_text" = "Actifit에서 \"%1$@\" 챌린지에 함께해요!";
+"market_sort_seasonal" = "시즌 한정 먼저";
+"market_sort_price_low" = "낮은 가격순";
+"market_sort_price_high" = "높은 가격순";
+"market_sort_name" = "이름순";

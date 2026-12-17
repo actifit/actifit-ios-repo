@@ -568,3 +568,7 @@
 "arena_invite_button" = "Invita gli amici";
 "arena_invite_note" = "Invia agli amici il tuo link a questa sfida. Se creano un account Actifit tramite il link, contano come tuo referral.";
 "arena_invite_text" = "Unisciti a me nella sfida \"%1$@\" su Actifit!";
+"market_sort_seasonal" = "Stagionali prima";
+"market_sort_price_low" = "Prezzo più basso";
+"market_sort_price_high" = "Prezzo più alto";
+"market_sort_name" = "A–Z";

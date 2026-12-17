@@ -553,3 +553,7 @@
 "arena_invite_button" = "Pe àwọn ọ̀rẹ́";
 "arena_invite_note" = "Fi ìjápọ̀ rẹ sí ìpèníjà yìí ránṣẹ́ sí àwọn ọ̀rẹ́ rẹ. Bí wọ́n bá ṣẹ̀dá àkọọ́lẹ̀ Actifit nípasẹ̀ rẹ̀, wọ́n á kà wọ́n sí àwọn tí o pè wá.";
 "arena_invite_text" = "Darapọ̀ mọ́ mi nínú ìpèníjà \"%1$@\" lórí Actifit!";
+"market_sort_seasonal" = "Ti àsìkò kọ́kọ́";
+"market_sort_price_low" = "Iye tó kéré jù";
+"market_sort_price_high" = "Iye tó ga jù";
+"market_sort_name" = "A–Z";

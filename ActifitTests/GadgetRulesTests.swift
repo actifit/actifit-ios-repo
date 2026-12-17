@@ -218,6 +218,49 @@ final class GadgetDisplayTests: XCTestCase {
         XCTAssertFalse(GadgetReply.isSelfGift(user: "vevita", friend: ""))
     }
 
+    private func key(_ name: String, seasonal: Bool = false, level: Int = 1, price: Double = 10) -> GadgetDisplay.SortKey {
+        return GadgetDisplay.SortKey(seasonalOnSale: seasonal, level: level, price: price, name: name)
+    }
+
+    func testMarketSort() {
+        let items = [key("ranker", level: 2, price: 50), key("Skis", seasonal: true, level: 3, price: 30),
+                     key("boot", level: 1, price: 50), key("Globe", seasonal: true, level: 1, price: 80)]
+        func names(_ s: GadgetDisplay.MarketSort) -> [String] {
+            return GadgetDisplay.sorted(items, by: s) { $0 }.map { $0.name }
+        }
+        XCTAssertEqual(names(.seasonal), ["Globe", "Skis", "boot", "ranker"])
+        XCTAssertEqual(names(.priceLow), ["Skis", "boot", "ranker", "Globe"])
+        XCTAssertEqual(names(.priceHigh), ["Globe", "boot", "ranker", "Skis"])
+        XCTAssertEqual(names(.name), ["boot", "Globe", "ranker", "Skis"])
+        XCTAssertEqual(GadgetDisplay.MarketSort(rawValue: "priceHigh"), .priceHigh)
+        XCTAssertEqual(GadgetDisplay.MarketSort.all.count, 4)
+    }
+
+    func testSnowCrystal() {
+        let r: CGFloat = 8
+        let s = GadgetDisplay.crystalSegments(r: r)
+        XCTAssertEqual(s.count, 18)   // 6 arms + 12 branch strokes
+        let arms = s.filter { $0.0 == .zero }
+        XCTAssertEqual(arms.count, 6)
+        for arm in arms { XCTAssertEqual(hypot(arm.1.x, arm.1.y), r, accuracy: 0.001) }
+        for b in s where b.0 != .zero {
+            XCTAssertEqual(hypot(b.0.x, b.0.y), 0.6 * r, accuracy: 0.001)
+            XCTAssertEqual(hypot(b.1.x - b.0.x, b.1.y - b.0.y), 0.35 * r, accuracy: 0.001)
+        }
+        XCTAssertEqual(GadgetDisplay.crystalStroke(r: 3.5), 1)
+        XCTAssertEqual(GadgetDisplay.crystalStroke(r: 8), 1.28, accuracy: 0.001)
+    }
+
+    func testSnowSpreadsAcrossTheWidth() {
+        let n = 28, w: CGFloat = 390
+        for i in 0..<n {
+            let x0 = GadgetDisplay.columnX(i, of: n, jitter: 0, width: w)
+            let x1 = GadgetDisplay.columnX(i, of: n, jitter: 1, width: w)
+            XCTAssertEqual(x0, CGFloat(i) * w / CGFloat(n), accuracy: 0.001)
+            XCTAssertLessThan(x1, CGFloat(i + 1) * w / CGFloat(n))
+        }
+    }
+
     func testMarketLink() {
         XCTAssertTrue(GadgetDisplay.isMarketLink("https://actifit.io/market"))
         XCTAssertTrue(GadgetDisplay.isMarketLink("https://www.actifit.io/market/"))

@@ -9,6 +9,7 @@
 //
 
 import Foundation
+import CoreGraphics
 
 enum GadgetOps {
 
@@ -184,6 +185,84 @@ enum GadgetDisplay {
     /// a received gift copy (source "gift") activates alone and can never be given on.
     static func needsFriend(friendRewarding: Bool, giftPair: Bool, hasOwnIdleCopy: Bool) -> Bool {
         return hasOwnIdleCopy && (friendRewarding || giftPair)
+    }
+
+    // MARK: Market sort (Mohammad, 2026-12-18, same as Android #196)
+
+    enum MarketSort: String {
+        case seasonal, priceLow, priceHigh, name
+        static let all: [MarketSort] = [.seasonal, .priceLow, .priceHigh, .name]
+    }
+
+    static func sortLabel(_ sort: MarketSort) -> String {
+        switch sort {
+        case .seasonal: return Copy.text("market_sort_seasonal", "Seasonal first")
+        case .priceLow: return Copy.text("market_sort_price_low", "Lowest price")
+        case .priceHigh: return Copy.text("market_sort_price_high", "Highest price")
+        case .name: return Copy.text("market_sort_name", "A–Z")
+        }
+    }
+
+    /// What the Market sorts on. seasonalOnSale: a specialevent gadget inside its sale window
+    /// (an owned seasonal copy kept after the sale ended is not promoted).
+    struct SortKey {
+        let seasonalOnSale: Bool
+        let level: Int
+        let price: Double
+        let name: String
+    }
+
+    /// Seasonal first: on-sale seasonal gadgets, then by level, then name. Prices: by AFIT
+    /// price, ties by level. A–Z: by name ignoring case, ties by level. Stable.
+    static func sorted<T>(_ items: [T], by sort: MarketSort, key: (T) -> SortKey) -> [T] {
+        let keyed = items.enumerated().map { (index: $0.offset, item: $0.element, key: key($0.element)) }
+        func byName(_ a: SortKey, _ b: SortKey) -> ComparisonResult {
+            return a.name.lowercased() == b.name.lowercased() ? .orderedSame
+                : (a.name.lowercased() < b.name.lowercased() ? .orderedAscending : .orderedDescending)
+        }
+        return keyed.sorted { x, y in
+            let a = x.key, b = y.key
+            switch sort {
+            case .seasonal:
+                if a.seasonalOnSale != b.seasonalOnSale { return a.seasonalOnSale }
+                if a.level != b.level { return a.level < b.level }
+                let n = byName(a, b)
+                if n != .orderedSame { return n == .orderedAscending }
+            case .priceLow, .priceHigh:
+                if a.price != b.price { return sort == .priceLow ? a.price < b.price : a.price > b.price }
+                if a.level != b.level { return a.level < b.level }
+            case .name:
+                let n = byName(a, b)
+                if n != .orderedSame { return n == .orderedAscending }
+                if a.level != b.level { return a.level < b.level }
+            }
+            return x.index < y.index
+        }.map { $0.item }
+    }
+
+    // MARK: Snow crystals (Mohammad: no dots or circles, spread across the full width)
+
+    /// One snowflake around (0, 0): six arms of length r, each with a V branch 60% of the
+    /// way out (branch length 0.35r, at ±45°).
+    static func crystalSegments(r: CGFloat) -> [(CGPoint, CGPoint)] {
+        var segments: [(CGPoint, CGPoint)] = []
+        for k in 0..<6 {
+            let a = CGFloat(k) * .pi / 3
+            segments.append((.zero, CGPoint(x: r * cos(a), y: r * sin(a))))
+            let base = CGPoint(x: 0.6 * r * cos(a), y: 0.6 * r * sin(a))
+            for side: CGFloat in [-1, 1] {
+                let b = a + side * .pi / 4
+                segments.append((base, CGPoint(x: base.x + 0.35 * r * cos(b), y: base.y + 0.35 * r * sin(b))))
+            }
+        }
+        return segments
+    }
+
+    static func crystalStroke(r: CGFloat) -> CGFloat { return max(1, 0.16 * r) }
+
+    /// Flake i of n: one per column slice (jitter 0..<1 inside it), so neither side is bare.
+    static func columnX(_ i: Int, of n: Int, jitter: CGFloat, width: CGFloat) -> CGFloat {
+        return (CGFloat(i) + min(max(jitter, 0), 0.999)) / CGFloat(max(n, 1)) * width
     }
 
     /// https://actifit.io/market (the gadget_gift notice's link).

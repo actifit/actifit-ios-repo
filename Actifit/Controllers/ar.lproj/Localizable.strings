@@ -578,3 +578,7 @@
 "arena_invite_button" = "ادعُ أصدقاءك";
 "arena_invite_note" = "أرسل لأصدقائك رابطك إلى هذا التحدي. إذا أنشأوا حساب Actifit من خلاله، يُحتسبون ضمن إحالاتك.";
 "arena_invite_text" = "انضم إليّ في تحدي \"%1$@\" على Actifit!";
+"market_sort_seasonal" = "الموسمية أولاً";
+"market_sort_price_low" = "الأقل سعراً";
+"market_sort_price_high" = "الأعلى سعراً";
+"market_sort_name" = "أ–ي";
