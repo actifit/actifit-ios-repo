@@ -203,6 +203,14 @@ final class GadgetDisplayTests: XCTestCase {
         XCTAssertFalse(GadgetReply.refundPending(["refund_pending": "true"]))
     }
 
+    func testFriendOnlyForBoughtCopies() {
+        XCTAssertTrue(GadgetDisplay.needsFriend(friendRewarding: false, giftPair: true, hasOwnIdleCopy: true))
+        XCTAssertTrue(GadgetDisplay.needsFriend(friendRewarding: true, giftPair: false, hasOwnIdleCopy: true))
+        // Only gift copies left: they activate alone, whatever the gadget.
+        XCTAssertFalse(GadgetDisplay.needsFriend(friendRewarding: true, giftPair: true, hasOwnIdleCopy: false))
+        XCTAssertFalse(GadgetDisplay.needsFriend(friendRewarding: false, giftPair: false, hasOwnIdleCopy: true))
+    }
+
     func testSelfGift() {
         XCTAssertTrue(GadgetReply.isSelfGift(user: "vevita", friend: "@VeVita "))
         XCTAssertTrue(GadgetReply.isSelfGift(user: "vevita", friend: " ve vita"))

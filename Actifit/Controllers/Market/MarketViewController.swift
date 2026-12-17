@@ -65,8 +65,9 @@ final class MarketProduct {
     /// An owned copy that isn't active and wasn't received as a gift (source "gift" can't be
     /// given on): only that one can be activated for a friend.
     var hasOwnIdleCopy = false
-    /// Activating it needs a friend's name (friend-rewarding, or a gift_pair copy of your own).
-    var needsFriend: Bool { return isFriendRewarding || (giftPair && hasOwnIdleCopy) }
+    var needsFriend: Bool {
+        return GadgetDisplay.needsFriend(friendRewarding: isFriendRewarding, giftPair: giftPair, hasOwnIdleCopy: hasOwnIdleCopy)
+    }
     var totalBought: Int = 0
     var totalConsumed: Int = 0
     var remainingBoosts: Int = 0

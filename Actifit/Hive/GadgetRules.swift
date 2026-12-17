@@ -180,6 +180,12 @@ enum GadgetDisplay {
         return URL(string: "https://actifit.io/img/gadgets/" + s)
     }
 
+    /// Activating needs a friend's name only for a copy the user bought (Mohammad, 2026-12-18):
+    /// a received gift copy (source "gift") activates alone and can never be given on.
+    static func needsFriend(friendRewarding: Bool, giftPair: Bool, hasOwnIdleCopy: Bool) -> Bool {
+        return hasOwnIdleCopy && (friendRewarding || giftPair)
+    }
+
     /// https://actifit.io/market (the gadget_gift notice's link).
     static func isMarketLink(_ url: String?) -> Bool {
         guard let s = url?.trimmingCharacters(in: .whitespacesAndNewlines), let c = URLComponents(string: s),
