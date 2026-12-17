@@ -175,7 +175,7 @@ enum ArenaInvite {
 /// After 5 rewarded reports a user can claim 5 free signup links to share. All three calls
 /// need the session (x-acti-token):
 ///  - GET claimableFreeAccounts/:user  → {"status": true} when a claim is open
-///  - GET claimFreeSignupAccounts/:user → {"status": "success"}
+///  - POST claimFreeSignupAccounts/:user (body {}) → {"status": "success"}
 ///  - GET myFreeSignupLinks/?user=      → {"result": [{"code": "…"}, …]}
 enum SignupLinks {
     /// https://actifit.io/signup?promo=CODE&referrer=USER, or nil (never a broken link).

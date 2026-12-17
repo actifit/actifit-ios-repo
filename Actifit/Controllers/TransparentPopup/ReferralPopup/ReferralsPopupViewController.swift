@@ -256,23 +256,43 @@ final class FreeSignupLinksViewController: UIViewController {
 
     @objc private func closeTapped() { dismiss(animated: true) }
 
-    private func get(_ path: String, done: @escaping (Any?) -> Void) {
+    /// A session call (x-acti-token). A missing or expired session logs in again quietly and
+    /// retries once, as the badge claim does; that reply means nothing was processed.
+    private func call(_ path: String, post: Bool = false, mayRefresh: Bool = true, done: @escaping (Any?) -> Void) {
+        let retry = { [weak self] in
+            TokenManager.shared.refreshToken { ok in
+                DispatchQueue.main.async {
+                    if ok { self?.call(path, post: post, mayRefresh: false, done: done) } else { done(nil) }
+                }
+            }
+        }
+        if mayRefresh && UserDefaults.standard.authToken.isEmpty { return retry() }
         guard let url = URL(string: "https://api.actifit.io/" + path) else { return done(nil) }
         var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)
-        request.addBroadCastHeaderWhenAfitSent()   // x-acti-token: Bearer <session>
+        request.addBroadCastHeaderWhenAfitSent()   // Content-Type and x-acti-token: Bearer <session>
+        if post {
+            request.httpMethod = "POST"
+            request.httpBody = Data("{}".utf8)
+        }
         URLSession.shared.dataTask(with: request) { data, _, _ in
             let json = data.flatMap { try? JSONSerialization.jsonObject(with: $0) }
-            DispatchQueue.main.async { done(json) }
+            DispatchQueue.main.async {
+                if mayRefresh, let doc = json as? [String: Any], SessionReply.isExpired(doc) { return retry() }
+                done(json)
+            }
         }.resume()
     }
 
     private func load() {
         let u = HiveURL.component(user)
         spinner.startAnimating()
-        get("claimableFreeAccounts/" + u) { [weak self] in self?.claimButton.isHidden = !SignupLinks.canClaim($0) }
-        get("myFreeSignupLinks/?user=" + u) { [weak self] json in
-            self?.spinner.stopAnimating()
-            self?.show(SignupLinks.codes(json))
+        // One after the other, so a stale session is renewed once, not twice at the same time.
+        call("claimableFreeAccounts/" + u) { [weak self] claimable in
+            self?.claimButton.isHidden = !SignupLinks.canClaim(claimable)
+            self?.call("myFreeSignupLinks/?user=" + u) { json in
+                self?.spinner.stopAnimating()
+                self?.show(SignupLinks.codes(json))
+            }
         }
     }
 
@@ -328,7 +348,8 @@ final class FreeSignupLinksViewController: UIViewController {
 
     @objc private func claimTapped() {
         claimButton.isEnabled = false
-        get("claimFreeSignupAccounts/" + HiveURL.component(user)) { [weak self] json in
+        // POST with the session (bot 0.3.30; the old GET claim answers 404).
+        call("claimFreeSignupAccounts/" + HiveURL.component(user), post: true) { [weak self] json in
             guard let self = self else { return }
             self.claimButton.isEnabled = true
             if SignupLinks.claimed(json) {
