@@ -87,3 +87,29 @@ enum GadgetReply {
         return e.contains("trx already exists") || e.contains("transaction already verified")
     }
 }
+
+/// How a gadget reads in the Market, and the holiday 2026 gadgets the app draws (Mobile 1 #78).
+enum GadgetDisplay {
+
+    /// One boost line, e.g. "+ 10 % AFIT rewards per report to you". A boost type this app
+    /// doesn't know (a new seasonal one) shows without its type, never as raw text.
+    static func boost(amount: String, type: String, unit: String, toFriend: Bool) -> String {
+        let recipient = toFriend ? "to a friend" : "to you"
+        let value = amount.trimmingCharacters(in: .whitespaces)
+        let what = unit.trimmingCharacters(in: .whitespaces)
+        guard !value.isEmpty, value != "<null>" else {
+            return (what.isEmpty ? "Bonus" : what + " bonus") + " rewards per report " + recipient
+        }
+        let figure: String
+        switch type {
+        case "percent_reward", "percent": figure = value + " %"
+        default: figure = value
+        }
+        return ["+", figure, what, "rewards per report", recipient].filter { !$0.isEmpty }.joined(separator: " ")
+    }
+
+    /// The Snow Globe: no reward effect, it frames the holder's profile and report card.
+    static func isSnowGlobe(_ gadgetName: String) -> Bool {
+        return gadgetName.lowercased().contains("snow globe")
+    }
+}

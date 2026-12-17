@@ -28,14 +28,7 @@ struct MarketBoost {
     let toFriend: Bool
 
     var displayText: String {
-        let typeText: String
-        switch type {
-        case "percent_reward", "percent": typeText = "%"
-        case "unit": typeText = " "
-        default: typeText = type
-        }
-        let recipient = toFriend ? "to a friend" : "to you"
-        return "+ \(amount) \(typeText) \(unit) rewards per report \(recipient)"
+        return GadgetDisplay.boost(amount: amount, type: type, unit: unit, toFriend: toFriend)
     }
 }
 
@@ -503,6 +496,8 @@ final class MarketProductCell: UITableViewCell {
     private let iconView = UIImageView()
     private let nameLabel = UILabel()
     private let starsLabel = UILabel()
+    /// Seasonal (specialevent) gadgets: "🎄 Limited", so they don't read like the permanent ones.
+    private let limitedLabel = ArenaPaddedLabel()
     private let validityLabel = UILabel()
     private let requirementsLabel = UILabel()
     private let boostsLabel = UILabel()
@@ -544,10 +539,19 @@ final class MarketProductCell: UITableViewCell {
         starsLabel.font = .systemFont(ofSize: 14)
         starsLabel.textColor = .systemOrange
         validityLabel.font = .systemFont(ofSize: 13)
+        limitedLabel.text = "🎄 Limited"
+        limitedLabel.insets = UIEdgeInsets(top: 2, left: 8, bottom: 2, right: 8)
+        limitedLabel.font = .systemFont(ofSize: 12, weight: .bold)
+        limitedLabel.textColor = .white
+        limitedLabel.backgroundColor = UIColor(red: 0.08, green: 0.5, blue: 0.29, alpha: 1)
+        limitedLabel.layer.cornerRadius = 9
+        limitedLabel.clipsToBounds = true
+        limitedLabel.isHidden = true
         validityLabel.textColor = .darkGray
 
         let header = UIStackView(arrangedSubviews: [iconView, {
-            let v = UIStackView(arrangedSubviews: [nameLabel, starsLabel, validityLabel])
+            let v = UIStackView(arrangedSubviews: [limitedLabel, nameLabel, starsLabel, validityLabel])
+            v.alignment = .leading
             v.axis = .vertical; v.spacing = 2
             return v
         }()])
@@ -612,6 +616,7 @@ final class MarketProductCell: UITableViewCell {
 
     func configure(with product: MarketProduct) {
         nameLabel.text = product.name
+        limitedLabel.isHidden = !product.specialEvent
         starsLabel.text = String(repeating: "★", count: max(product.level, 0))
         validityLabel.text = product.validity.trimmingCharacters(in: .whitespaces).isEmpty ? nil : "Valid: \(product.validity)"
 

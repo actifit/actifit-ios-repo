@@ -1580,9 +1580,9 @@ extension ArenaChallengeViewController: UIScrollViewDelegate {
     }
 }
 
-/// A label with inner padding, for the callout boxes on the challenge screen.
+/// A label with inner padding, for the callout boxes on the challenge screen (and the Market's pills).
 final class ArenaPaddedLabel: UILabel {
-    private let insets = UIEdgeInsets(top: 10, left: 12, bottom: 10, right: 12)
+    var insets = UIEdgeInsets(top: 10, left: 12, bottom: 10, right: 12)
 
     override func drawText(in rect: CGRect) {
         super.drawText(in: UIEdgeInsetsInsetRect(rect, insets))

@@ -75,3 +75,31 @@ final class GadgetRulesTests: XCTestCase {
         XCTAssertFalse(GadgetReply.alreadyProcessed("Product not found"))
     }
 }
+
+final class GadgetDisplayTests: XCTestCase {
+
+    func testKnownBoostTypes() {
+        XCTAssertEqual(GadgetDisplay.boost(amount: "10", type: "percent_reward", unit: "AFIT", toFriend: false),
+                       "+ 10 % AFIT rewards per report to you")
+        XCTAssertEqual(GadgetDisplay.boost(amount: "5", type: "unit", unit: "AFIT", toFriend: true),
+                       "+ 5 AFIT rewards per report to a friend")
+    }
+
+    /// A seasonal boost type this build doesn't know never shows its raw name.
+    func testUnknownBoostTypeHasNoRawText() {
+        let line = GadgetDisplay.boost(amount: "3", type: "streak_percent_ladder", unit: "AFIT", toFriend: false)
+        XCTAssertEqual(line, "+ 3 AFIT rewards per report to you")
+        XCTAssertFalse(line.contains("streak_percent_ladder"))
+    }
+
+    func testMissingAmount() {
+        XCTAssertEqual(GadgetDisplay.boost(amount: "", type: "x", unit: "AFIT", toFriend: false), "AFIT bonus rewards per report to you")
+        XCTAssertEqual(GadgetDisplay.boost(amount: "<null>", type: "x", unit: "", toFriend: true), "Bonus rewards per report to a friend")
+    }
+
+    func testSnowGlobe() {
+        XCTAssertTrue(GadgetDisplay.isSnowGlobe("Snow Globe"))
+        XCTAssertTrue(GadgetDisplay.isSnowGlobe("snow globe"))
+        XCTAssertFalse(GadgetDisplay.isSnowGlobe("Santa's Gift"))
+    }
+}
