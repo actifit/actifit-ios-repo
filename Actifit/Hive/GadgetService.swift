@@ -92,6 +92,7 @@ enum GadgetService {
         guard b.isEmpty || FriendsLogic.isValidUsername(b) else {
             return done(false, Copy.text("gadget_bad_benefic", "Enter a valid Hive username for the friend to reward."))
         }
+        if GadgetReply.isSelfGift(user: user, friend: b) { return done(false, GadgetText.selfGift) }
         start(.activate, user: user, gadgetId: gadgetId, op: GadgetOps.activate(user: user, gadgetId: gadgetId, benefic: b),
               url: base + "activateGadgetKeychain/" + enc(user) + "/" + enc(gadgetId) + "/{tx}/HIVE/" + enc(b), key: nil, done: done)
     }
@@ -263,6 +264,15 @@ enum GadgetService {
             // bought with this payment" from "failed after taking it", so keep the payment on
             // record (until the server's window closes) and never let the user pay again.
             if kind == .gate { return gateMessage(doc) }
+            if GadgetReply.refundPending(doc) {
+                // Refused after the payment was verified: the server refunds it, so there is
+                // nothing left to confirm and the user may buy again.
+                forget(key)
+                return GadgetReply.serverText(doc) ?? GadgetText.hiveRefundPending(p.signed.txId)
+            }
+            // A refusal before the payment was verified (e.g. requirements_unavailable): the
+            // record is kept, so tapping Buy again confirms this same payment, never a new one.
+            if kind == .unavailable, let text = GadgetReply.serverText(doc) { return text }
             return resumed || retried ? GadgetText.hiveNeedsSupport(p.signed.txId) : GadgetText.hiveUnconfirmed(p.signed.txId)
         }
         if GadgetReply.alreadyProcessed(errText) || ((resumed || retried) && kind == .failed) {
@@ -287,6 +297,7 @@ enum GadgetService {
         case .busy: return GadgetText.busy
         case .unavailable:
             if workout { return GadgetText.workoutUnavailable }
+            if let text = GadgetReply.serverText(doc) { return text }
             let activating = key.hasPrefix(Action.activate.rawValue + "|")
             // Off sale, sold out, a per-person or active limit: say which.
             if let why = GadgetReply.refusal(doc["reason"] as? String ?? "") {
@@ -294,7 +305,7 @@ enum GadgetService {
             }
             return activating ? GadgetText.activateUnavailable : GadgetText.buyUnavailable
         case .session: return GadgetText.sessionExpired
-        default: return GadgetText.failed
+        default: return GadgetReply.serverText(doc) ?? GadgetText.failed
         }
     }
 
@@ -402,6 +413,12 @@ enum GadgetText {
     static var insufficientAfit: String { return Copy.text("gadget_buy_insufficient_afit", "You don't have enough AFIT for this. You were not charged.") }
     static var busy: String { return Copy.text("gadget_buy_busy", "Another AFIT action is in progress. Wait a moment and try again; you were not charged.") }
     static var activateUnavailable: String { return Copy.text("gadget_activate_unavailable", "This gadget can't be activated right now. Refresh the market to see its current state.") }
+    static var selfGift: String { return Copy.text("gadget_self_gift", "You can't gift a gadget to yourself. Enter a friend's Hive username.") }
+    static var needsFriend: String { return Copy.text("gadget_needs_friend", "Enter the Hive username of the friend to gift a copy to.") }
+    static func hiveRefundPending(_ tx: String) -> String {
+        return Copy.format("gadget_hive_refund_pending", "The purchase was refused after your HIVE payment (%1$@) arrived. It will be refunded: contact Actifit support if it hasn't arrived.", tx)
+    }
+    static var buyAnother: String { return Copy.text("gadget_buy_another", "You already own this gadget. Buy another copy?") }
     static var notCharged: String { return Copy.text("gadget_not_charged", "You were not charged.") }
     static var buyUnavailable: String { return Copy.text("gadget_buy_unavailable", "This gadget can't be bought right now. You were not charged.") }
     static var workoutUnavailable: String { return Copy.text("workout_fee_unavailable", "Workout generation is temporarily unavailable. You were not charged.") }
