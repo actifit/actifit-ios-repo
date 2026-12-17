@@ -35,9 +35,10 @@ final class ProfileViewController: UIViewController {
 
     // MARK: UI
     private let auraView = AuraView()
-    /// Shown while this athlete has an active Snow Globe gadget.
-    private let snowGlobe = SnowGlobeView()
+    /// Snow while this athlete has an active holiday gadget; the glass globe too with a Snow Globe.
+    private let snowGlobe = HolidaySnowView()
     private var hasSnowGlobe = false
+    private var hasHolidayGadget = false
     private let avatarView = UIImageView()
     private let metricsLegend = UILabel()
     private let tierLabel = UILabel()
@@ -679,19 +680,26 @@ final class ProfileViewController: UIViewController {
         }.resume()
     }
 
-    /// GET /activeCosmetics/:user ([{id: "snow_globe", kind: "frame", until}]).
+    /// Snow for any active holiday gadget; the globe for a Snow Globe (GET /activeCosmetics/:user).
     private func loadSnowGlobe() {
-        guard let url = URL(string: "https://api.actifit.io/activeCosmetics/" + HiveURL.component(username)) else { return }
-        URLSession.shared.dataTask(with: url) { [weak self] data, _, _ in
-            guard let data = data else { return }
-            let on = GadgetDisplay.hasSnowGlobe(try? JSONSerialization.jsonObject(with: data), now: Date())
-            DispatchQueue.main.async {
-                guard let self = self else { return }
-                self.hasSnowGlobe = on
-                self.snowGlobe.isHidden = !on
-                if on { self.snowGlobe.start() }
-            }
-        }.resume()
+        let group = DispatchGroup()
+        var globe = false
+        var seasonal = false
+        group.enter()
+        HolidaySnow.getJSON("activeCosmetics/" + HiveURL.component(username)) { json in
+            globe = GadgetDisplay.hasSnowGlobe(json, now: Date())
+            group.leave()
+        }
+        group.enter()
+        HolidaySnow.hasSeasonalActive(user: username) { seasonal = $0; group.leave() }
+        group.notify(queue: .main) { [weak self] in
+            guard let self = self else { return }
+            self.hasSnowGlobe = globe
+            self.hasHolidayGadget = seasonal || globe
+            self.snowGlobe.globe = globe
+            self.snowGlobe.isHidden = !self.hasHolidayGadget
+            if self.hasHolidayGadget { self.snowGlobe.start() }
+        }
     }
 
     private func renderRecent() {
@@ -768,9 +776,9 @@ final class ProfileViewController: UIViewController {
 
     @objc private func shareCard() {
         let text = "I've done \(todaySteps) steps today on Actifit! 🏃 Rank \(rankValue)."
-        // A Snow Globe holder shares a picture card in its winter frame.
-        let items: [Any] = hasSnowGlobe
-            ? [SnowGlobeView.card(user: username, steps: todaySteps, rank: rankValue, avatar: avatarView.image), text]
+        // With a holiday gadget the card is a winter picture (with the globe for a Snow Globe).
+        let items: [Any] = hasHolidayGadget
+            ? [HolidaySnowView.card(user: username, steps: todaySteps, rank: rankValue, avatar: avatarView.image, globe: hasSnowGlobe), text]
             : [text]
         let vc = UIActivityViewController(activityItems: items, applicationActivities: nil)
         vc.popoverPresentationController?.sourceView = view
@@ -791,9 +799,17 @@ final class ProfileViewController: UIViewController {
     }
 }
 
-/// The Snow Globe gadget (holiday 2026): a glass globe over the profile hero with snow falling
-/// inside it, and the winter frame of the shared card. No reward effect.
-final class SnowGlobeView: UIView {
+/// Holiday snow (2026): light snowfall over a screen while the user has a holiday gadget (or the
+/// Market while one is on sale). With `globe` (the Snow Globe cosmetic) the snow falls inside a
+/// glass globe. Still flakes under Reduce Motion. Decoration only, no reward effect.
+final class HolidaySnowView: UIView {
+    /// Draw the glass globe and keep the snow inside it.
+    var globe = false { didSet { glass.isHidden = !globe; shine.isHidden = !globe; setNeedsLayout() } }
+    /// Soft blue-grey shows on the app's light screens; white is for dark art.
+    var flakeColor = UIColor(red: 0.6, green: 0.7, blue: 0.82, alpha: 0.9)
+    /// The size the snow was set up for; a new size (first layout, rotation) sets it up again.
+    private var startedSize: CGSize?
+
     private let glass = CAShapeLayer()
     private let shine = CAShapeLayer()
     private let snow = CAEmitterLayer()
@@ -811,8 +827,8 @@ final class SnowGlobeView: UIView {
         shine.strokeColor = UIColor(white: 1, alpha: 0.75).cgColor
         shine.lineWidth = 3
         shine.lineCap = kCALineCapRound
-        snow.mask = snowMask
-        stillFlakes.mask = CAShapeLayer()
+        glass.isHidden = true
+        shine.isHidden = true
         [glass, snow, stillFlakes, shine].forEach { layer.addSublayer($0) }
     }
 
@@ -826,15 +842,26 @@ final class SnowGlobeView: UIView {
         let c = CGPoint(x: r.midX, y: r.midY)
         shine.path = UIBezierPath(arcCenter: c, radius: r.width / 2 - 9, startAngle: .pi * 1.1, endAngle: .pi * 1.4, clockwise: true).cgPath
         snow.frame = bounds
-        snowMask.path = circle
-        snow.emitterPosition = CGPoint(x: bounds.midX, y: r.minY)
-        snow.emitterSize = CGSize(width: r.width, height: 1)
         stillFlakes.frame = bounds
-        (stillFlakes.mask as? CAShapeLayer)?.path = circle
+        if globe {
+            snowMask.path = circle
+            snow.mask = snowMask
+            let m = CAShapeLayer(); m.path = circle
+            stillFlakes.mask = m
+            snow.emitterPosition = CGPoint(x: bounds.midX, y: r.minY)
+            snow.emitterSize = CGSize(width: r.width, height: 1)
+        } else {
+            snow.mask = nil
+            stillFlakes.mask = nil
+            snow.emitterPosition = CGPoint(x: bounds.midX, y: -6)
+            snow.emitterSize = CGSize(width: bounds.width, height: 1)
+        }
+        if let size = startedSize, size != bounds.size { start() }
     }
 
     /// Falling snow, or a still scatter of flakes when Reduce Motion is on.
     func start() {
+        startedSize = bounds.size
         let reduce = UIAccessibilityIsReduceMotionEnabled()
         stillFlakes.sublayers?.forEach { $0.removeFromSuperlayer() }
         snow.emitterCells = nil
@@ -844,7 +871,7 @@ final class SnowGlobeView: UIView {
                                                         (0.45, 0.42, 4), (0.8, 0.6, 3), (0.35, 0.72, 5), (0.62, 0.8, 4)]
             for (x, y, d) in spots {
                 let f = CALayer()
-                f.backgroundColor = UIColor.white.cgColor
+                f.backgroundColor = (globe ? UIColor.white : flakeColor).cgColor
                 f.cornerRadius = d / 2
                 f.frame = CGRect(x: x * bounds.width, y: y * bounds.height, width: d, height: d)
                 stillFlakes.addSublayer(f)
@@ -852,10 +879,13 @@ final class SnowGlobeView: UIView {
             return
         }
         let cell = CAEmitterCell()
-        cell.contents = SnowGlobeView.flake.cgImage
-        cell.birthRate = 7
-        cell.lifetime = 14
-        cell.velocity = 16
+        cell.contents = HolidaySnowView.flake.cgImage
+        cell.color = (globe ? UIColor.white : flakeColor).cgColor
+        // Light: a few flakes over a wide screen, a few more inside the small globe.
+        cell.birthRate = globe ? 7 : Float(max(3, bounds.width / 60))
+        // Slow inside the globe; across a tall screen, fast and long-lived enough to reach the bottom.
+        cell.velocity = globe ? 16 : 28
+        cell.lifetime = globe ? 14 : Float(bounds.height / 28 + 3)
         cell.velocityRange = 8
         cell.emissionLongitude = .pi
         cell.emissionRange = .pi / 6
@@ -877,8 +907,8 @@ final class SnowGlobeView: UIView {
         return img
     }()
 
-    /// The shared report card in the Snow Globe's winter frame.
-    static func card(user: String, steps: Int, rank: String, avatar: UIImage?) -> UIImage {
+    /// The shared report card in a winter frame; with `globe`, the Snow Globe's glass globe.
+    static func card(user: String, steps: Int, rank: String, avatar: UIImage?, globe: Bool) -> UIImage {
         let size = CGSize(width: 1080, height: 1080)
         UIGraphicsBeginImageContextWithOptions(size, true, 1)
         defer { UIGraphicsEndImageContext() }
@@ -899,14 +929,25 @@ final class SnowGlobeView: UIView {
             let d = CGFloat(4 + seed % 9)
             UIBezierPath(ovalIn: CGRect(x: x, y: y, width: d, height: d)).fill()
         }
-        // The globe
-        let globe = CGRect(x: 240, y: 110, width: 600, height: 600)
-        UIColor(red: 0.85, green: 0.94, blue: 1, alpha: 0.18).setFill()
-        UIBezierPath(ovalIn: globe).fill()
-        UIColor(red: 0.7, green: 0.87, blue: 1, alpha: 1).setStroke()
-        let rim = UIBezierPath(ovalIn: globe); rim.lineWidth = 10; rim.stroke()
-        UIColor(red: 0.55, green: 0.13, blue: 0.13, alpha: 1).setFill()
-        UIBezierPath(roundedRect: CGRect(x: 330, y: 690, width: 420, height: 70), cornerRadius: 18).fill()
+        if globe {
+            let g = CGRect(x: 240, y: 110, width: 600, height: 600)
+            UIColor(red: 0.85, green: 0.94, blue: 1, alpha: 0.18).setFill()
+            UIBezierPath(ovalIn: g).fill()
+            UIColor(red: 0.7, green: 0.87, blue: 1, alpha: 1).setStroke()
+            let rim = UIBezierPath(ovalIn: g); rim.lineWidth = 10; rim.stroke()
+            UIColor(red: 0.55, green: 0.13, blue: 0.13, alpha: 1).setFill()
+            UIBezierPath(roundedRect: CGRect(x: 330, y: 690, width: 420, height: 70), cornerRadius: 18).fill()
+        } else {
+            // A holiday frame: red and green, inside the card's edge.
+            let frame = UIBezierPath(roundedRect: CGRect(x: 30, y: 30, width: 1020, height: 1020), cornerRadius: 40)
+            frame.lineWidth = 16
+            UIColor(red: 0.78, green: 0.12, blue: 0.16, alpha: 1).setStroke(); frame.stroke()
+            let inner = UIBezierPath(roundedRect: CGRect(x: 54, y: 54, width: 972, height: 972), cornerRadius: 30)
+            inner.lineWidth = 8
+            UIColor(red: 0.1, green: 0.55, blue: 0.3, alpha: 1).setStroke(); inner.stroke()
+            UIColor.white.setStroke()
+            let ring = UIBezierPath(ovalIn: CGRect(x: 384, y: 254, width: 312, height: 312)); ring.lineWidth = 8; ring.stroke()
+        }
         if let avatar = avatar {
             ctx.saveGState()
             let a = CGRect(x: 390, y: 260, width: 300, height: 300)
@@ -929,5 +970,26 @@ final class SnowGlobeView: UIView {
         line(n + " steps today  ·  Rank " + rank, y: 860, size: 44, weight: .semibold)
         line("❄︎ actifit.io ❄︎", y: 960, size: 36, weight: .medium)
         return UIGraphicsGetImageFromCurrentImageContext() ?? UIImage()
+    }
+}
+
+/// Where the snow rule's data comes from (public bot API, no login).
+enum HolidaySnow {
+    static func getJSON(_ path: String, done: @escaping (Any?) -> Void) {
+        guard let url = URL(string: "https://api.actifit.io/" + path) else { return done(nil) }
+        let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
+        URLSession.shared.dataTask(with: request) { data, _, _ in
+            done(data.flatMap { try? JSONSerialization.jsonObject(with: $0) })
+        }.resume()
+    }
+
+    /// Whether `user` has an active holiday (specialevent) gadget. Calls back on any queue.
+    static func hasSeasonalActive(user: String, done: @escaping (Bool) -> Void) {
+        let group = DispatchGroup()
+        var own: Any?
+        var products: Any?
+        group.enter(); getJSON("activeGadgetsByUserApp/" + HiveURL.component(user)) { own = $0; group.leave() }
+        group.enter(); getJSON("products") { products = $0; group.leave() }
+        group.notify(queue: .global()) { done(GadgetDisplay.hasSeasonalActive(own: own, products: products)) }
     }
 }

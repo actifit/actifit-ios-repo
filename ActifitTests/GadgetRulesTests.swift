@@ -144,6 +144,26 @@ final class GadgetDisplayTests: XCTestCase {
         XCTAssertEqual(GadgetReply.classify(["status": "error", "reason": "weird", "error": "x"]), .failed)
     }
 
+    func testSeasonalSnowRule() {
+        let products: [[String: Any]] = [["_id": "xmas1", "specialevent": true], ["_id": "plain", "specialevent": false], ["_id": "old"]]
+        XCTAssertTrue(GadgetDisplay.hasSeasonalActive(own: ["own": [["gadget": "xmas1", "status": "active"]]], products: products))
+        XCTAssertTrue(GadgetDisplay.hasSeasonalActive(own: [["gadget": "xmas1"]], products: products))
+        XCTAssertFalse(GadgetDisplay.hasSeasonalActive(own: ["own": [["gadget": "xmas1", "status": "bought"]]], products: products))
+        XCTAssertFalse(GadgetDisplay.hasSeasonalActive(own: ["own": [["gadget": "plain"], ["gadget": "old"]]], products: products))
+        XCTAssertFalse(GadgetDisplay.hasSeasonalActive(own: nil, products: products))
+        XCTAssertFalse(GadgetDisplay.hasSeasonalActive(own: ["own": [["gadget": "xmas1"]]], products: nil))
+    }
+
+    func testHolidaySaleSnow() {
+        let now = utc("2026-12-24T00:00:00Z")
+        let open = (specialEvent: true, start: Optional(utc("2026-12-20")), end: Optional(utc("2027-01-06")))
+        let over = (specialEvent: true, start: Optional(utc("2025-12-20")), end: Optional(utc("2026-01-06")))
+        let plain = (specialEvent: false, start: Optional<Date>.none, end: Optional<Date>.none)
+        XCTAssertTrue(GadgetDisplay.holidaySaleOn([plain, open], now: now))
+        XCTAssertFalse(GadgetDisplay.holidaySaleOn([plain, over], now: now))
+        XCTAssertFalse(GadgetDisplay.holidaySaleOn([], now: now))
+    }
+
     func testMarketLink() {
         XCTAssertTrue(GadgetDisplay.isMarketLink("https://actifit.io/market"))
         XCTAssertTrue(GadgetDisplay.isMarketLink("https://www.actifit.io/market/"))

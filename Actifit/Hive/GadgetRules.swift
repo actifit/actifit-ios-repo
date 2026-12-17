@@ -167,6 +167,25 @@ enum GadgetDisplay {
         return end.addingTimeInterval(-1)
     }
 
+    /// The holiday snow rule, the same on every platform (Mohammad, 2026-12-17): snow shows while
+    /// the user has any active holiday gadget, i.e. a product with specialevent: true.
+    /// `own`: /activeGadgetsByUserApp's own[] (or the whole reply); `products`: /products.
+    static func hasSeasonalActive(own: Any?, products: Any?) -> Bool {
+        let list = ((own as? [String: Any])?["own"] ?? own) as? [[String: Any]] ?? []
+        let seasonal = Set((products as? [[String: Any]] ?? []).compactMap { p -> String? in
+            (p["specialevent"] as? Bool) == true ? p["_id"] as? String : nil
+        })
+        return list.contains { g in
+            let status = g["status"] as? String
+            return (status == nil || status == "active") && seasonal.contains(g["gadget"] as? String ?? "")
+        }
+    }
+
+    /// Light snow on the Market while any holiday gadget is on sale.
+    static func holidaySaleOn(_ products: [(specialEvent: Bool, start: Date?, end: Date?)], now: Date) -> Bool {
+        return products.contains { $0.specialEvent && onSale(specialEvent: true, start: $0.start, end: $0.end, now: now) }
+    }
+
     /// The Snow Globe: no reward effect, it frames the holder's profile and report card while
     /// /activeCosmetics lists it ([{id: "snow_globe", kind: "frame", until}]). Never by name.
     static func hasSnowGlobe(_ cosmetics: Any?, now: Date) -> Bool {

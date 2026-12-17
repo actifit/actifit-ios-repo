@@ -152,6 +152,7 @@ final class MarketProduct {
 final class MarketViewController: UIViewController {
 
     private let tableView = UITableView(frame: .zero, style: .plain)
+    private let holidaySnow = HolidaySnowView()
     private var products: [MarketProduct] = []
 
     private var afitPrice: Double = 0
@@ -247,6 +248,16 @@ final class MarketViewController: UIViewController {
             tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         ])
+        // Light snow over the list while a holiday gadget is on sale (touches pass through).
+        holidaySnow.translatesAutoresizingMaskIntoConstraints = false
+        holidaySnow.isHidden = true
+        view.addSubview(holidaySnow)
+        NSLayoutConstraint.activate([
+            holidaySnow.topAnchor.constraint(equalTo: tableView.topAnchor),
+            holidaySnow.leadingAnchor.constraint(equalTo: tableView.leadingAnchor),
+            holidaySnow.trailingAnchor.constraint(equalTo: tableView.trailingAnchor),
+            holidaySnow.bottomAnchor.constraint(equalTo: tableView.bottomAnchor)
+        ])
     }
 
     private func showLoader(_ show: Bool) {
@@ -339,6 +350,9 @@ final class MarketViewController: UIViewController {
             DispatchQueue.main.async {
                 self.showLoader(false)
                 self.products = parsed
+                let saleOn = GadgetDisplay.holidaySaleOn(parsed.map { ($0.specialEvent, $0.saleStart, $0.saleEnd) }, now: now)
+                if saleOn && self.holidaySnow.isHidden { self.holidaySnow.start() }
+                self.holidaySnow.isHidden = !saleOn
                 // A gadget shown as owned has no purchase left to confirm.
                 for product in parsed where product.ownershipState >= 1 {
                     GadgetService.clearSettledPurchase(user: self.username, gadgetId: product.id)
