@@ -164,6 +164,19 @@ final class GadgetDisplayTests: XCTestCase {
         XCTAssertFalse(GadgetDisplay.holidaySaleOn([], now: now))
     }
 
+    func testArenaChallengeRequirement() {
+        XCTAssertEqual(GadgetDisplay.requirement(item: "Arena Challenge", level: "", count: "1", isAfit: false),
+                       "Finish 1 Arena challenge")
+        XCTAssertEqual(GadgetDisplay.requirement(item: "Arena Challenge", level: "", count: "3", isAfit: false),
+                       "Finish 3 Arena challenges")
+        XCTAssertTrue(GadgetDisplay.checkedByServer(item: "Arena Challenge"))
+        XCTAssertFalse(GadgetDisplay.checkedByServer(item: "User Rank"))
+        XCTAssertEqual(GadgetDisplay.requirement(item: "User Rank", level: "30", count: "", isAfit: false),
+                       "User Rank > 30")
+        XCTAssertEqual(GadgetDisplay.requirement(item: "Ranker Tree", level: "1", count: "2", isAfit: false),
+                       "At least 2 Ranker Tree - L1 Consumed")
+    }
+
     func testMarketLink() {
         XCTAssertTrue(GadgetDisplay.isMarketLink("https://actifit.io/market"))
         XCTAssertTrue(GadgetDisplay.isMarketLink("https://www.actifit.io/market/"))

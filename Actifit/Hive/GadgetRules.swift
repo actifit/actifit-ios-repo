@@ -129,6 +129,25 @@ enum GadgetDisplay {
         return ["+", figure, what, "rewards per report", recipient].filter { !$0.isEmpty }.joined(separator: " ")
     }
 
+    /// Requirements the app can't evaluate itself (only the server knows), e.g. the Hold Strong
+    /// Belt's {item: "Arena Challenge", count: 1}. They don't grey out the buy buttons:
+    /// productBuyCheck refuses before payment if one isn't met.
+    static func checkedByServer(item: String) -> Bool {
+        return item == "Arena Challenge"
+    }
+
+    /// One requirement line, never a raw item name for the server-checked kinds.
+    static func requirement(item: String, level: String, count: String, isAfit: Bool) -> String {
+        if item == "User Rank" { return "User Rank > \(level)" }
+        if isAfit { return "AFIT balance >= \(count) AFIT" }
+        if item == "Arena Challenge" {
+            let n = max(Int(count) ?? 1, 1)
+            return n == 1 ? Copy.text("gadget_req_arena_one", "Finish 1 Arena challenge")
+                          : Copy.format("gadget_req_arena_many", "Finish %1$ld Arena challenges", n)
+        }
+        return "At least \(count) \(item) - L\(level) Consumed"
+    }
+
     /// https://actifit.io/market (the gadget_gift notice's link).
     static func isMarketLink(_ url: String?) -> Bool {
         guard let s = url?.trimmingCharacters(in: .whitespacesAndNewlines), let c = URLComponents(string: s),

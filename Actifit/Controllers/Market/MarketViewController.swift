@@ -132,14 +132,7 @@ final class MarketProduct {
                 let level = "\(r["level"] ?? "")"
                 let count = "\(r["count"] ?? "")"
                 let isAfit = r["AFIT"] != nil
-                let text: String
-                if item == "User Rank" {
-                    text = "User Rank > \(level)"
-                } else if isAfit {
-                    text = "AFIT balance >= \(count) AFIT"
-                } else {
-                    text = "At least \(count) \(item) - L\(level) Consumed"
-                }
+                let text = GadgetDisplay.requirement(item: item, level: level, count: count, isAfit: isAfit)
                 reqs.append(MarketRequirement(item: item, level: level, count: count, isAfit: isAfit, met: false, displayText: text))
             }
         }
@@ -386,7 +379,9 @@ final class MarketViewController: UIViewController {
         for i in product.requirements.indices {
             let req = product.requirements[i]
             var met = false
-            if req.item == "User Rank" {
+            if GadgetDisplay.checkedByServer(item: req.item) {
+                continue
+            } else if req.item == "User Rank" {
                 met = userRank >= (Double(req.level) ?? Double(Int(req.level) ?? 0))
             } else if req.isAfit {
                 met = afitBalance >= Double(Int(req.count) ?? 0)
@@ -565,7 +560,7 @@ final class MarketProductCell: UITableViewCell {
     private let iconView = UIImageView()
     private let nameLabel = UILabel()
     private let starsLabel = UILabel()
-    /// Seasonal (specialevent) gadgets: "🎄 Limited", so they don't read like the permanent ones.
+    /// Seasonal (specialevent) gadgets: "❄️ Limited", so they don't read like the permanent ones.
     private let limitedLabel = ArenaPaddedLabel()
     private let validityLabel = UILabel()
     private let requirementsLabel = UILabel()
@@ -608,7 +603,7 @@ final class MarketProductCell: UITableViewCell {
         starsLabel.font = .systemFont(ofSize: 14)
         starsLabel.textColor = .systemOrange
         validityLabel.font = .systemFont(ofSize: 13)
-        limitedLabel.text = "🎄 Limited"
+        limitedLabel.text = "❄️ Limited"
         limitedLabel.insets = UIEdgeInsets(top: 2, left: 8, bottom: 2, right: 8)
         limitedLabel.font = .systemFont(ofSize: 12, weight: .bold)
         limitedLabel.textColor = .white
@@ -686,7 +681,7 @@ final class MarketProductCell: UITableViewCell {
     func configure(with product: MarketProduct) {
         nameLabel.text = product.name
         limitedLabel.isHidden = !product.specialEvent
-        limitedLabel.text = "🎄 Limited" + (product.saleEnd.map { " · until " + MarketProductCell.day.string(from: GadgetDisplay.lastSaleMoment($0)) } ?? "")
+        limitedLabel.text = "❄️ Limited" + (product.saleEnd.map { " · until " + MarketProductCell.day.string(from: GadgetDisplay.lastSaleMoment($0)) } ?? "")
         starsLabel.text = String(repeating: "★", count: max(product.level, 0))
         validityLabel.text = product.validity.trimmingCharacters(in: .whitespaces).isEmpty ? nil : "Valid: \(product.validity)"
 
@@ -695,7 +690,9 @@ final class MarketProductCell: UITableViewCell {
             requirementsLabel.text = "No Requirements"
             requirementsLabel.textColor = .darkGray
         } else {
-            let lines = product.requirements.map { ($0.met ? "✓ " : "✗ ") + $0.displayText }
+            let lines = product.requirements.map {
+                (GadgetDisplay.checkedByServer(item: $0.item) ? "• " : $0.met ? "✓ " : "✗ ") + $0.displayText
+            }
             requirementsLabel.attributedText = nil
             requirementsLabel.textColor = .darkGray
             requirementsLabel.text = lines.joined(separator: "\n")
