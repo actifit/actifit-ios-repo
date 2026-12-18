@@ -499,11 +499,12 @@ final class MarketViewController: UIViewController {
     }
 
     /// GET /productBuyCheck/:user/:product before anything is signed, so a gadget that is sold
-    /// out or off sale is refused before payment. Any other answer (an older server) goes ahead:
-    /// the confirm still checks.
-    private func checkBuyable(_ product: MarketProduct, then go: @escaping () -> Void) {
+    /// out or off sale is refused before payment. A HIVE payment goes on chain and a refusal
+    /// after it needs a refund, so it waits for an explicit ok (Mohammad, 2026-12-18, as on
+    /// Android); an AFIT buy goes ahead without an answer, since its confirm still checks.
+    private func checkBuyable(_ product: MarketProduct, paysOnChain: Bool = false, then go: @escaping () -> Void) {
         guard let url = URL(string: "https://api.actifit.io/productBuyCheck/" + HiveURL.component(username) + "/"
-                                + HiveURL.component(product.id)) else { return go() }
+                                + HiveURL.component(product.id)) else { return paysOnChain ? showToast(message: HiveText.network) : go() }
         showLoader(true)
         let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
         URLSession.shared.dataTask(with: request) { data, _, _ in
@@ -511,7 +512,10 @@ final class MarketViewController: UIViewController {
             DispatchQueue.main.async { [weak self] in
                 guard let self = self else { return }
                 self.showLoader(false)
-                guard let j = json, (j["ok"] as? Bool) == false else { return go() }
+                let ok = json?["ok"] as? Bool
+                guard let j = json, ok == false else {
+                    return paysOnChain && ok != true ? self.showToast(message: HiveText.network) : go()
+                }
                 let why = GadgetReply.serverText(j) ?? GadgetReply.refusal(j["reason"] as? String ?? "")
                     ?? GadgetText.buyUnavailable
                 self.showToast(message: why)
@@ -558,7 +562,7 @@ final class MarketViewController: UIViewController {
             return
         }
         confirmIfOwned(product) { [weak self] in
-            self?.checkBuyable(product) { self?.priceAndPayHive(product, activeKey: activeKey) }
+            self?.checkBuyable(product, paysOnChain: true) { self?.priceAndPayHive(product, activeKey: activeKey) }
         }
     }
 
