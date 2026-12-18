@@ -567,5 +567,6 @@
 
 /* Market card lines (same keys as Android) */
 "gadget_limited_until" = "Fún ìgbà díẹ̀, títí di %1$@";
+"gadget_max_per_user" = "Òpin: %1$ld fún ẹnì kọ̀ọ̀kan";
 "gadget_gift_pair_note" = "Ẹ̀bùn: nígbà tí o bá mú ẹ̀dà tí o rà ṣiṣẹ́, ọ̀rẹ́ tí o dárúkọ yóò gba ẹ̀dà tirẹ̀";
 "gadget_grants_badge" = "Ó wá pẹ̀lú àmì-ẹ̀yẹ %1$@ tó lópin";

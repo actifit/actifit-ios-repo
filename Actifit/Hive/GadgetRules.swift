@@ -320,7 +320,7 @@ enum GadgetDisplay {
 
     static func limitLine(_ maxPerUser: Int) -> String? {
         guard maxPerUser > 0 else { return nil }
-        return "👤 " + Copy.format("gadget_limit_per_person", "Limit: %1$ld per person", maxPerUser)
+        return "👤 " + Copy.format("gadget_max_per_user", "Limit: %1$ld per person", maxPerUser)
     }
 
     static func giftLine() -> String {
