@@ -566,3 +566,7 @@
 "arena_invite_button" = "Vrienden uitnodigen";
 "arena_invite_note" = "Stuur vrienden je link naar deze uitdaging. Maken ze via die link een Actifit-account aan, dan tellen ze als jouw doorverwijzing.";
 "arena_invite_text" = "Doe met me mee aan de uitdaging \"%1$@\" op Actifit!";
+"market_sort_seasonal" = "Seizoensgebonden eerst";
+"market_sort_price_low" = "Laagste prijs";
+"market_sort_price_high" = "Hoogste prijs";
+"market_sort_name" = "A–Z";

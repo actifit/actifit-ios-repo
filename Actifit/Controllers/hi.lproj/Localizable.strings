@@ -563,3 +563,7 @@
 "arena_invite_button" = "दोस्तों को आमंत्रित करें";
 "arena_invite_note" = "दोस्तों को इस चैलेंज का अपना लिंक भेजें। अगर वे इससे Actifit खाता बनाते हैं, तो वे आपके रेफ़रल गिने जाएंगे।";
 "arena_invite_text" = "Actifit पर \"%1$@\" चैलेंज में मेरे साथ जुड़ें!";
+"market_sort_seasonal" = "मौसमी पहले";
+"market_sort_price_low" = "सबसे कम कीमत";
+"market_sort_price_high" = "सबसे ज़्यादा कीमत";
+"market_sort_name" = "A–Z";

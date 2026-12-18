@@ -563,3 +563,7 @@
 "arena_invite_button" = "Freunde einladen";
 "arena_invite_note" = "Schick Freunden deinen Link zu dieser Herausforderung. Wenn sie darüber ein Actifit-Konto erstellen, gelten sie als von dir geworben.";
 "arena_invite_text" = "Mach mit bei der Herausforderung „%1$@“ auf Actifit!";
+"market_sort_seasonal" = "Saisonal zuerst";
+"market_sort_price_low" = "Niedrigster Preis";
+"market_sort_price_high" = "Höchster Preis";
+"market_sort_name" = "A–Z";

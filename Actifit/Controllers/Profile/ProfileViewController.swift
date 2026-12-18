@@ -801,7 +801,9 @@ final class ProfileViewController: UIViewController {
 
 /// Holiday snow (2026): light snowfall over a screen while the user has a holiday gadget (or the
 /// Market while one is on sale). With `globe` (the Snow Globe cosmetic) the snow falls inside a
-/// glass globe. Still flakes under Reduce Motion. Decoration only, no reward effect.
+/// glass globe. Each flake is a six-armed crystal, spread one per column slice across the full
+/// width, turning slowly and drifting as it falls. Still under Reduce Motion, paused off screen.
+/// Decoration only, no reward effect.
 final class HolidaySnowView: UIView {
     /// Draw the glass globe and keep the snow inside it.
     var globe = false { didSet { glass.isHidden = !globe; shine.isHidden = !globe; setNeedsLayout() } }
@@ -812,9 +814,7 @@ final class HolidaySnowView: UIView {
 
     private let glass = CAShapeLayer()
     private let shine = CAShapeLayer()
-    private let snow = CAEmitterLayer()
-    private let snowMask = CAShapeLayer()
-    private let stillFlakes = CALayer()
+    private let flakes = CALayer()
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -829,7 +829,7 @@ final class HolidaySnowView: UIView {
         shine.lineCap = kCALineCapRound
         glass.isHidden = true
         shine.isHidden = true
-        [glass, snow, stillFlakes, shine].forEach { layer.addSublayer($0) }
+        [glass, flakes, shine].forEach { layer.addSublayer($0) }
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
@@ -841,71 +841,123 @@ final class HolidaySnowView: UIView {
         glass.path = circle
         let c = CGPoint(x: r.midX, y: r.midY)
         shine.path = UIBezierPath(arcCenter: c, radius: r.width / 2 - 9, startAngle: .pi * 1.1, endAngle: .pi * 1.4, clockwise: true).cgPath
-        snow.frame = bounds
-        stillFlakes.frame = bounds
+        flakes.frame = bounds
         if globe {
-            snowMask.path = circle
-            snow.mask = snowMask
             let m = CAShapeLayer(); m.path = circle
-            stillFlakes.mask = m
-            snow.emitterPosition = CGPoint(x: bounds.midX, y: r.minY)
-            snow.emitterSize = CGSize(width: r.width, height: 1)
+            flakes.mask = m
         } else {
-            snow.mask = nil
-            stillFlakes.mask = nil
-            snow.emitterPosition = CGPoint(x: bounds.midX, y: -6)
-            snow.emitterSize = CGSize(width: bounds.width, height: 1)
+            flakes.mask = nil
         }
         if let size = startedSize, size != bounds.size { start() }
     }
 
-    /// Falling snow, or a still scatter of flakes when Reduce Motion is on.
-    func start() {
-        startedSize = bounds.size
-        let reduce = UIAccessibilityIsReduceMotionEnabled()
-        stillFlakes.sublayers?.forEach { $0.removeFromSuperlayer() }
-        snow.emitterCells = nil
-        if reduce {
-            // Fixed spots (fractions of the side), so the globe looks the same every time.
-            let spots: [(CGFloat, CGFloat, CGFloat)] = [(0.3, 0.25, 4), (0.55, 0.18, 3), (0.72, 0.35, 5), (0.22, 0.5, 3),
-                                                        (0.45, 0.42, 4), (0.8, 0.6, 3), (0.35, 0.72, 5), (0.62, 0.8, 4)]
-            for (x, y, d) in spots {
-                let f = CALayer()
-                f.backgroundColor = (globe ? UIColor.white : flakeColor).cgColor
-                f.cornerRadius = d / 2
-                f.frame = CGRect(x: x * bounds.width, y: y * bounds.height, width: d, height: d)
-                stillFlakes.addSublayer(f)
-            }
-            return
+    /// Off screen (another tab, a covered screen) the snow stops using the GPU.
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        if window == nil {
+            guard flakes.speed != 0 else { return }
+            let t = flakes.convertTime(CACurrentMediaTime(), from: nil)
+            flakes.speed = 0
+            flakes.timeOffset = t
+        } else if flakes.speed == 0 {
+            let paused = flakes.timeOffset
+            flakes.speed = 1
+            flakes.timeOffset = 0
+            flakes.beginTime = 0
+            flakes.beginTime = flakes.convertTime(CACurrentMediaTime(), from: nil) - paused
         }
-        let cell = CAEmitterCell()
-        cell.contents = HolidaySnowView.flake.cgImage
-        cell.color = (globe ? UIColor.white : flakeColor).cgColor
-        // Light: a few flakes over a wide screen, a few more inside the small globe.
-        cell.birthRate = globe ? 7 : Float(max(3, bounds.width / 60))
-        // Slow inside the globe; across a tall screen, fast and long-lived enough to reach the bottom.
-        cell.velocity = globe ? 16 : 28
-        cell.lifetime = globe ? 14 : Float(bounds.height / 28 + 3)
-        cell.velocityRange = 8
-        cell.emissionLongitude = .pi
-        cell.emissionRange = .pi / 6
-        cell.xAcceleration = 1.5
-        cell.scale = 0.5
-        cell.scaleRange = 0.3
-        cell.alphaRange = 0.3
-        snow.emitterShape = kCAEmitterLayerLine
-        snow.emitterCells = [cell]
     }
 
-    private static let flake: UIImage = {
-        let size = CGSize(width: 10, height: 10)
-        UIGraphicsBeginImageContextWithOptions(size, false, 0)
-        UIColor.white.setFill()
-        UIBezierPath(ovalIn: CGRect(origin: .zero, size: size)).fill()
+    private static func random() -> CGFloat { return CGFloat(arc4random_uniform(10_000)) / 10_000 }
+
+    /// Falling crystals, or a still scatter of them when Reduce Motion is on.
+    func start() {
+        startedSize = bounds.size
+        flakes.sublayers?.forEach { $0.removeFromSuperlayer() }
+        guard bounds.width > 0, bounds.height > 0 else { return }
+        let rnd = HolidaySnowView.random
+        let area = globe ? bounds.insetBy(dx: 8, dy: 8) : bounds
+        let n = globe ? 14 : 28
+        let still = UIAccessibilityIsReduceMotionEnabled()
+        let color = globe ? UIColor.white : flakeColor
+        for i in 0..<n {
+            let r = 3.5 + 4.5 * rnd()
+            let image = HolidaySnowView.crystal(r: r, color: color, key: globe ? "globe" : "screen")
+            let f = CALayer()
+            f.contents = image.cgImage
+            f.contentsScale = image.scale
+            f.bounds = CGRect(origin: .zero, size: image.size)
+            let x = area.minX + GadgetDisplay.columnX(i, of: n, jitter: rnd(), width: area.width)
+            f.position = CGPoint(x: x, y: area.minY + rnd() * area.height)
+            f.opacity = Float(0.7 + 0.3 * rnd())
+            f.setAffineTransform(CGAffineTransform(rotationAngle: rnd() * .pi))
+            flakes.addSublayer(f)
+            if still { continue }
+            // Fall top to bottom at a steady speed, starting part way down so the screen isn't empty at first.
+            let top = area.minY - image.size.height, bottom = area.maxY + image.size.height
+            let speed = globe ? 10 + 8 * rnd() : 22 + 20 * rnd()
+            let fall = CABasicAnimation(keyPath: "position.y")
+            fall.fromValue = top
+            fall.toValue = bottom
+            fall.duration = CFTimeInterval((bottom - top) / speed)
+            fall.timeOffset = CFTimeInterval(rnd()) * fall.duration
+            fall.timingFunction = CAMediaTimingFunction(name: kCAMediaTimingFunctionLinear)
+            // A gentle sideways drift.
+            let drift = CAKeyframeAnimation(keyPath: "position.x")
+            let amp = (globe ? 5 : 12) * (0.5 + rnd())
+            drift.values = [x, x + amp, x, x - amp, x]
+            drift.keyTimes = [0, 0.25, 0.5, 0.75, 1]
+            drift.calculationMode = kCAAnimationCubic
+            drift.duration = CFTimeInterval(4 + 3 * rnd())
+            drift.timeOffset = CFTimeInterval(rnd()) * drift.duration
+            // A slow turn, up to 0.4 rad/s either way.
+            let spin = CABasicAnimation(keyPath: "transform.rotation.z")
+            let rate = (0.2 + 0.2 * rnd()) * (arc4random_uniform(2) == 0 ? -1 : 1)
+            spin.byValue = 2 * CGFloat.pi * (rate < 0 ? -1 : 1)
+            spin.duration = CFTimeInterval(2 * CGFloat.pi / abs(rate))
+            spin.timingFunction = CAMediaTimingFunction(name: kCAMediaTimingFunctionLinear)
+            let animations: [(CAAnimation, String)] = [(fall, "fall"), (drift, "drift"), (spin, "spin")]
+            for (anim, name) in animations {
+                anim.repeatCount = .infinity
+                anim.isRemovedOnCompletion = false   // keeps running after the app returns from the background
+                f.add(anim, forKey: name)
+            }
+        }
+    }
+
+    private static var crystals: [String: UIImage] = [:]
+
+    /// One crystal image, cached by size (to the half point) and use.
+    private static func crystal(r: CGFloat, color: UIColor, key: String) -> UIImage {
+        let half = (r * 2).rounded() / 2
+        let id = key + String(describing: half)
+        if let img = crystals[id] { return img }
+        let w = GadgetDisplay.crystalStroke(r: half)
+        let side = ceil(2 * half + 2 * w + 2)
+        UIGraphicsBeginImageContextWithOptions(CGSize(width: side, height: side), false, 0)
+        defer { UIGraphicsEndImageContext() }
+        guard let ctx = UIGraphicsGetCurrentContext() else { return UIImage() }
+        drawCrystal(ctx, at: CGPoint(x: side / 2, y: side / 2), r: half, color: color)
         let img = UIGraphicsGetImageFromCurrentImageContext() ?? UIImage()
-        UIGraphicsEndImageContext()
+        crystals[id] = img
         return img
-    }()
+    }
+
+    /// Six arms with a V branch on each, round caps, stroke max(1, 0.16r).
+    static func drawCrystal(_ ctx: CGContext, at c: CGPoint, r: CGFloat, color: UIColor, angle: CGFloat = 0) {
+        ctx.saveGState()
+        ctx.translateBy(x: c.x, y: c.y)
+        ctx.rotate(by: angle)
+        ctx.setStrokeColor(color.cgColor)
+        ctx.setLineWidth(GadgetDisplay.crystalStroke(r: r))
+        ctx.setLineCap(.round)
+        for (a, b) in GadgetDisplay.crystalSegments(r: r) {
+            ctx.move(to: a)
+            ctx.addLine(to: b)
+        }
+        ctx.strokePath()
+        ctx.restoreGState()
+    }
 
     /// The shared report card in a winter frame; with `globe`, the Snow Globe's glass globe.
     static func card(user: String, steps: Int, rank: String, avatar: UIImage?, globe: Bool) -> UIImage {
@@ -918,16 +970,13 @@ final class HolidaySnowView: UIView {
         if let g = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: [0, 1]) {
             ctx.drawLinearGradient(g, start: .zero, end: CGPoint(x: 0, y: size.height), options: [])
         }
-        // Snow: a fixed pseudo-random scatter, the same on every card.
-        UIColor(white: 1, alpha: 0.85).setFill()
+        // Snow: a fixed pseudo-random scatter of crystals, one per column slice, the same on every card.
         var seed: UInt32 = 7
-        for _ in 0..<140 {
-            seed = seed &* 1103515245 &+ 12345
-            let x = CGFloat(seed % 1080)
-            seed = seed &* 1103515245 &+ 12345
-            let y = CGFloat(seed % 1080)
-            let d = CGFloat(4 + seed % 9)
-            UIBezierPath(ovalIn: CGRect(x: x, y: y, width: d, height: d)).fill()
+        func next() -> CGFloat { seed = seed &* 1103515245 &+ 12345; return CGFloat(seed >> 8 & 0xFFFF) / 65536 }
+        for i in 0..<70 {
+            let x = GadgetDisplay.columnX(i % 35, of: 35, jitter: next(), width: 1080)
+            drawCrystal(ctx, at: CGPoint(x: x, y: next() * 1080), r: 9 + 12 * next(),
+                        color: UIColor(white: 1, alpha: 0.85), angle: next() * .pi)
         }
         if globe {
             let g = CGRect(x: 240, y: 110, width: 600, height: 600)

@@ -172,11 +172,17 @@ final class MarketViewController: UIViewController {
     }
 
     private let headerBar = UIView()
+    /// Sort chips under the header; the last choice is remembered.
+    private let sortBar = UIScrollView()
+    private var sortButtons: [UIButton] = []
+    private static let sortDefaultsKey = "market_sort"
+    private var sort = GadgetDisplay.MarketSort(rawValue: UserDefaults.standard.string(forKey: MarketViewController.sortDefaultsKey) ?? "") ?? .seasonal
 
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .white
         setupHeader()
+        setupSortBar()
         setupTable()
         loadEverything()
     }
@@ -233,6 +239,66 @@ final class MarketViewController: UIViewController {
         }
     }
 
+    /// A single-select row of chips: Seasonal first (default), Lowest price, Highest price, A–Z.
+    private func setupSortBar() {
+        sortBar.translatesAutoresizingMaskIntoConstraints = false
+        sortBar.showsHorizontalScrollIndicator = false
+        view.addSubview(sortBar)
+        let row = UIStackView()
+        row.translatesAutoresizingMaskIntoConstraints = false
+        row.axis = .horizontal
+        row.spacing = 8
+        sortBar.addSubview(row)
+        for option in GadgetDisplay.MarketSort.all {
+            let b = UIButton(type: .custom)
+            b.setTitle(GadgetDisplay.sortLabel(option), for: .normal)
+            b.titleLabel?.font = .systemFont(ofSize: 14, weight: .semibold)
+            b.contentEdgeInsets = UIEdgeInsets(top: 6, left: 14, bottom: 6, right: 14)
+            b.layer.cornerRadius = 15
+            b.layer.borderWidth = 1
+            b.addTarget(self, action: #selector(sortTapped(_:)), for: .touchUpInside)
+            sortButtons.append(b)
+            row.addArrangedSubview(b)
+        }
+        NSLayoutConstraint.activate([
+            sortBar.topAnchor.constraint(equalTo: headerBar.bottomAnchor),
+            sortBar.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            sortBar.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            sortBar.heightAnchor.constraint(equalToConstant: 48),
+            row.leadingAnchor.constraint(equalTo: sortBar.contentLayoutGuide.leadingAnchor, constant: 12),
+            row.trailingAnchor.constraint(equalTo: sortBar.contentLayoutGuide.trailingAnchor, constant: -12),
+            row.topAnchor.constraint(equalTo: sortBar.contentLayoutGuide.topAnchor, constant: 8),
+            row.bottomAnchor.constraint(equalTo: sortBar.contentLayoutGuide.bottomAnchor, constant: -8),
+            row.heightAnchor.constraint(equalTo: sortBar.frameLayoutGuide.heightAnchor, constant: -16)
+        ])
+        styleSortButtons()
+    }
+
+    private func styleSortButtons() {
+        for (option, b) in zip(GadgetDisplay.MarketSort.all, sortButtons) {
+            let on = option == sort
+            b.backgroundColor = on ? .primaryRedColor() : .white
+            b.setTitleColor(on ? .white : .darkGray, for: .normal)
+            b.layer.borderColor = (on ? UIColor.primaryRedColor() : UIColor(white: 0.82, alpha: 1)).cgColor
+            b.accessibilityTraits = on ? UIAccessibilityTraitButton | UIAccessibilityTraitSelected : UIAccessibilityTraitButton
+        }
+    }
+
+    @objc private func sortTapped(_ sender: UIButton) {
+        guard let i = sortButtons.index(of: sender) else { return }
+        sort = GadgetDisplay.MarketSort.all[i]
+        UserDefaults.standard.set(sort.rawValue, forKey: MarketViewController.sortDefaultsKey)
+        styleSortButtons()
+        products = sortedProducts(products)
+        tableView.reloadData()
+    }
+
+    private func sortedProducts(_ list: [MarketProduct]) -> [MarketProduct] {
+        return GadgetDisplay.sorted(list, by: sort) {
+            GadgetDisplay.SortKey(seasonalOnSale: $0.specialEvent && $0.onSale, level: $0.level, price: $0.priceAfit, name: $0.name)
+        }
+    }
+
     private func setupTable() {
         tableView.translatesAutoresizingMaskIntoConstraints = false
         tableView.dataSource = self
@@ -242,7 +308,7 @@ final class MarketViewController: UIViewController {
         tableView.register(MarketProductCell.self, forCellReuseIdentifier: "MarketProductCell")
         view.addSubview(tableView)
         NSLayoutConstraint.activate([
-            tableView.topAnchor.constraint(equalTo: headerBar.bottomAnchor),
+            tableView.topAnchor.constraint(equalTo: sortBar.bottomAnchor),
             tableView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
@@ -345,7 +411,7 @@ final class MarketViewController: UIViewController {
                     parsed.append(product)
                 }
             }
-            parsed.sort { $0.level < $1.level }
+            parsed = self.sortedProducts(parsed)
             DispatchQueue.main.async {
                 self.showLoader(false)
                 self.products = parsed
