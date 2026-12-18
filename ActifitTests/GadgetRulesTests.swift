@@ -140,8 +140,10 @@ final class GadgetDisplayTests: XCTestCase {
         XCTAssertNil(GadgetReply.refusal("something_new"))
         XCTAssertEqual(GadgetReply.classify(["status": "error", "reason": "sold_out", "error": "Sold out"]), .unavailable)
         XCTAssertEqual(GadgetReply.classify(["ok": false, "reason": "ended"]), .unavailable)
-        // An unknown reason falls back to the old reading.
-        XCTAssertEqual(GadgetReply.classify(["status": "error", "reason": "weird", "error": "x"]), .failed)
+        // Any reason code is a refusal, known to this build or not (e.g. already_active, invalid).
+        XCTAssertEqual(GadgetReply.classify(["error": "This gadget is already active", "reason": "already_active"]), .unavailable)
+        XCTAssertEqual(GadgetReply.classify(["status": "error", "reason": "weird", "error": "x"]), .unavailable)
+        XCTAssertEqual(GadgetReply.classify(["status": "success", "reason": "x"]), .ok)
     }
 
     func testSeasonalSnowRule() {
@@ -183,6 +185,37 @@ final class GadgetDisplayTests: XCTestCase {
         XCTAssertEqual(GadgetDisplay.imageURL(full)?.absoluteString, full)
         XCTAssertNil(GadgetDisplay.imageURL(""))
         XCTAssertNil(GadgetDisplay.imageURL(nil))
+    }
+
+    func testServerTextIsShownAsIs() {
+        XCTAssertEqual(GadgetReply.serverText(["error": " A gadget you were given cannot be gifted on ", "reason": "invalid"]),
+                       "A gadget you were given cannot be gifted on")
+        XCTAssertEqual(GadgetReply.serverText(["error": "User & friend cannot be the same account"]),
+                       "User & friend cannot be the same account")
+        XCTAssertNil(GadgetReply.serverText(["error": ""]))
+        XCTAssertNil(GadgetReply.serverText(["error": true]))
+        XCTAssertNil(GadgetReply.serverText(["status": "success"]))
+    }
+
+    func testRefundPending() {
+        XCTAssertTrue(GadgetReply.refundPending(["error": "Sold out. Your HIVE payment will be refunded", "reason": "sold_out", "refund_pending": true]))
+        XCTAssertFalse(GadgetReply.refundPending(["error": "x", "reason": "requirements_unavailable"]))
+        XCTAssertFalse(GadgetReply.refundPending(["refund_pending": "true"]))
+    }
+
+    func testFriendOnlyForBoughtCopies() {
+        XCTAssertTrue(GadgetDisplay.needsFriend(friendRewarding: false, giftPair: true, hasOwnIdleCopy: true))
+        XCTAssertTrue(GadgetDisplay.needsFriend(friendRewarding: true, giftPair: false, hasOwnIdleCopy: true))
+        // Only gift copies left: they activate alone, whatever the gadget.
+        XCTAssertFalse(GadgetDisplay.needsFriend(friendRewarding: true, giftPair: true, hasOwnIdleCopy: false))
+        XCTAssertFalse(GadgetDisplay.needsFriend(friendRewarding: false, giftPair: false, hasOwnIdleCopy: true))
+    }
+
+    func testSelfGift() {
+        XCTAssertTrue(GadgetReply.isSelfGift(user: "vevita", friend: "@VeVita "))
+        XCTAssertTrue(GadgetReply.isSelfGift(user: "vevita", friend: " ve vita"))
+        XCTAssertFalse(GadgetReply.isSelfGift(user: "vevita", friend: "mcfarhat"))
+        XCTAssertFalse(GadgetReply.isSelfGift(user: "vevita", friend: ""))
     }
 
     func testMarketLink() {

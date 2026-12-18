@@ -61,8 +61,9 @@ enum GadgetReply {
     private static let gateCodes = ["KEY_ROTATION_REQUIRED", "KEY_ROTATION_HOLD", "KEY_ROTATION_RECOMMENDED", "TRY_AGAIN"]
 
     static func classify(_ reply: [String: Any]) -> Kind {
-        // A sale-window or stock refusal (holiday 2026 contract): nothing was charged.
-        if let reason = reply["reason"] as? String, refusal(reason) != nil, (reply["status"] as? String)?.lowercased() != "success" {
+        // A refusal with a reason code (sale window, stock, a rule, an invalid friend): nothing
+        // was charged. Its error text is shown as is (serverText).
+        if let reason = reply["reason"] as? String, !reason.isEmpty, (reply["status"] as? String)?.lowercased() != "success" {
             return .unavailable
         }
         let err = reply["error"]
@@ -100,6 +101,27 @@ enum GadgetReply {
         case "max_active": return Copy.text("gadget_refused_max_active", "You already have the most active gadgets allowed. Deactivate one first.")
         default: return nil
         }
+    }
+
+    /// The server's own words for a refusal: every client shows the reply's error as is.
+    static func serverText(_ reply: [String: Any]) -> String? {
+        guard let e = (reply["error"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines), !e.isEmpty else { return nil }
+        return e
+    }
+
+    /// A HIVE buy refused after its payment was verified: the server refunds it.
+    static func refundPending(_ reply: [String: Any]) -> Bool {
+        return (reply["refund_pending"] as? Bool) == true
+    }
+
+    /// Gifting to yourself, ignoring case, "@" and spaces. The server refuses it without a
+    /// reason code, so the app stops it before anything is signed.
+    static func isSelfGift(user: String, friend: String) -> Bool {
+        func norm(_ s: String) -> String {
+            return s.lowercased().filter { $0 != "@" && !$0.isWhitespace }
+        }
+        let f = norm(friend)
+        return !f.isEmpty && f == norm(user)
     }
 
     /// The server has already used this transaction id and won't process it again.
@@ -156,6 +178,12 @@ enum GadgetDisplay {
         let lower = s.lowercased()
         if lower.hasPrefix("https://") || lower.hasPrefix("http://") { return URL(string: s) }
         return URL(string: "https://actifit.io/img/gadgets/" + s)
+    }
+
+    /// Activating needs a friend's name only for a copy the user bought (Mohammad, 2026-12-18):
+    /// a received gift copy (source "gift") activates alone and can never be given on.
+    static func needsFriend(friendRewarding: Bool, giftPair: Bool, hasOwnIdleCopy: Bool) -> Bool {
+        return hasOwnIdleCopy && (friendRewarding || giftPair)
     }
 
     /// https://actifit.io/market (the gadget_gift notice's link).

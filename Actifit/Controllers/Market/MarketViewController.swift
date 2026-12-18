@@ -62,6 +62,12 @@ final class MarketProduct {
     // Runtime state
     var allReqtsMet: Bool = true
     var ownershipState: Int = 0   // 0 = none, 1 = bought, 2 = active
+    /// An owned copy that isn't active and wasn't received as a gift (source "gift" can't be
+    /// given on): only that one can be activated for a friend.
+    var hasOwnIdleCopy = false
+    var needsFriend: Bool {
+        return GadgetDisplay.needsFriend(friendRewarding: isFriendRewarding, giftPair: giftPair, hasOwnIdleCopy: hasOwnIdleCopy)
+    }
     var totalBought: Int = 0
     var totalConsumed: Int = 0
     var remainingBoosts: Int = 0
@@ -367,6 +373,7 @@ final class MarketViewController: UIViewController {
             bought += 1
             let status = entry["status"] as? String ?? ""
             product.ownershipState = (status == "active") ? 2 : max(product.ownershipState, 1)
+            if status != "active" && (entry["source"] as? String) != "gift" { product.hasOwnIdleCopy = true }
             let consumedCount = (entry["posts_consumed"] as? [Any])?.count ?? 0
             product.remainingBoosts = product.validityVal - consumedCount
         }
@@ -408,10 +415,11 @@ final class MarketViewController: UIViewController {
         }
     }
 
-    private func finish(_ product: MarketProduct, ok: Bool, message: String?, newState: Int, success: String) {
+    private func finish(_ product: MarketProduct, ok: Bool, message: String?, newState: Int?, success: String) {
         showLoader(false)
         if ok {
-            product.ownershipState = newState
+            // A buy (nil) never downgrades an active gadget: Buy now shows on owned ones too.
+            product.ownershipState = newState ?? max(product.ownershipState, 1)
             tableView.reloadData()
             showAlertWith(title: "Success", message: success)
             loadEverything()   // balances, boosts and states as the server now sees them
@@ -435,8 +443,8 @@ final class MarketViewController: UIViewController {
                 guard let self = self else { return }
                 self.showLoader(false)
                 guard let j = json, (j["ok"] as? Bool) == false else { return go() }
-                let why = GadgetReply.refusal(j["reason"] as? String ?? "")
-                    ?? (j["error"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? GadgetText.buyUnavailable
+                let why = GadgetReply.serverText(j) ?? GadgetReply.refusal(j["reason"] as? String ?? "")
+                    ?? GadgetText.buyUnavailable
                 self.showToast(message: why)
                 self.loadEverything()
             }
@@ -446,14 +454,26 @@ final class MarketViewController: UIViewController {
     private func buyWithAfit(_ product: MarketProduct) {
         let settling = GadgetService.hasUnresolvedPurchase(user: username, gadgetId: product.id)
         guard settling || product.priceAfit <= afitBalance else { showToast(message: "You don't have enough AFIT"); return }
-        if !settling { return checkBuyable(product) { [weak self] in self?.payAfit(product) } }
+        if !settling {
+            return confirmIfOwned(product) { [weak self] in self?.checkBuyable(product) { self?.payAfit(product) } }
+        }
         payAfit(product)
+    }
+
+    /// Buy stays visible on an owned gadget (gift copies don't count toward the per-person
+    /// limit; /productBuyCheck decides), so a second copy is never bought by a stray tap.
+    private func confirmIfOwned(_ product: MarketProduct, then go: @escaping () -> Void) {
+        guard product.ownershipState != 0 else { return go() }
+        let alert = UIAlertController(title: product.name, message: GadgetText.buyAnother, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        alert.addAction(UIAlertAction(title: "Buy", style: .default) { _ in go() })
+        present(alert, animated: true)
     }
 
     private func payAfit(_ product: MarketProduct) {
         showLoader(true)
         GadgetService.buyWithAfit(user: username, gadgetId: product.id) { [weak self] ok, message in
-            self?.finish(product, ok: ok, message: message, newState: 1, success: "Gadget purchased. You can now activate it.")
+            self?.finish(product, ok: ok, message: message, newState: nil, success: "Gadget purchased. You can now activate it.")
         }
     }
 
@@ -464,11 +484,13 @@ final class MarketViewController: UIViewController {
         if GadgetService.hasUnresolvedPurchase(user: username, gadgetId: product.id) {
             showLoader(true)
             GadgetService.buyWithHive(user: username, gadgetId: product.id, amount: nil, activeKey: activeKey) { [weak self] ok, message in
-                self?.finish(product, ok: ok, message: message, newState: 1, success: "Gadget purchased. You can now activate it.")
+                self?.finish(product, ok: ok, message: message, newState: nil, success: "Gadget purchased. You can now activate it.")
             }
             return
         }
-        checkBuyable(product) { [weak self] in self?.priceAndPayHive(product, activeKey: activeKey) }
+        confirmIfOwned(product) { [weak self] in
+            self?.checkBuyable(product) { self?.priceAndPayHive(product, activeKey: activeKey) }
+        }
     }
 
     private func priceAndPayHive(_ product: MarketProduct, activeKey: String) {
@@ -500,15 +522,16 @@ final class MarketViewController: UIViewController {
             guard let self = self else { return }
             self.showLoader(true)
             GadgetService.buyWithHive(user: self.username, gadgetId: product.id, amount: amount, activeKey: activeKey) { [weak self] ok, message in
-                self?.finish(product, ok: ok, message: message, newState: 1, success: "Gadget purchased. You can now activate it.")
+                self?.finish(product, ok: ok, message: message, newState: nil, success: "Gadget purchased. You can now activate it.")
             }
         })
         present(alert, animated: true)
     }
 
     private func activate(_ product: MarketProduct, benefic: String?) {
-        if product.isFriendRewarding && (benefic ?? "").isEmpty {
-            showToast(message: "Please enter a friend to reward"); return
+        let friend = (benefic ?? "").trimmingCharacters(in: .whitespaces)
+        if product.needsFriend && friend.isEmpty {
+            showToast(message: product.giftPair ? GadgetText.needsFriend : "Please enter a friend to reward"); return
         }
         showLoader(true)
         GadgetService.activate(user: username, gadgetId: product.id, benefic: benefic ?? "") { [weak self] ok, message in
@@ -719,11 +742,12 @@ final class MarketProductCell: UITableViewCell {
         // State-driven button visibility
         let bought = product.ownershipState == 1
         let active = product.ownershipState == 2
-        buyAfitBtn.isHidden = bought || active || !product.onSale
-        buyHiveBtn.isHidden = bought || active || !product.onSale || product.priceHive <= 0
+        // Owning a copy doesn't hide Buy: /productBuyCheck decides at the tap.
+        buyAfitBtn.isHidden = !product.onSale
+        buyHiveBtn.isHidden = !product.onSale || product.priceHive <= 0
         activateBtn.isHidden = !bought
         deactivateBtn.isHidden = !active
-        beneficiaryField.isHidden = !(bought && (product.isFriendRewarding || product.giftPair))
+        beneficiaryField.isHidden = !(bought && product.needsFriend)
         beneficiaryField.placeholder = product.giftPair ? "Friend to gift a copy to" : "Friend username to reward"
 
         // Eligibility gates the buy buttons
