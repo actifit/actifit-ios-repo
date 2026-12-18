@@ -165,8 +165,63 @@ enum ArenaInvite {
     }
 
     /// JavaScript's encodeURIComponent: everything but A-Z a-z 0-9 - _ . ! ~ * ' ( ) is escaped.
-    private static func encodeURIComponent(_ s: String) -> String {
+    static func encodeURIComponent(_ s: String) -> String {
         let keep = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_.!~*'()")
         return s.addingPercentEncoding(withAllowedCharacters: keep) ?? s
+    }
+}
+
+/// Free signup links (Android's Refer-a-friend dialog, made reachable again in Android #194).
+/// After 5 rewarded reports a user can claim 5 free signup links to share. All three calls
+/// need the session (x-acti-token):
+///  - GET claimableFreeAccounts/:user  → {"status": true} when a claim is open
+///  - POST claimFreeSignupAccounts/:user (body {}) → {"status": "success"}
+///  - GET myFreeSignupLinks/?user=      → {"result": [{"code": "…"}, …]}
+enum SignupLinks {
+    /// https://actifit.io/signup?promo=CODE&referrer=USER, or nil (never a broken link).
+    static func url(code: String, referrer: String) -> String? {
+        let ref = referrer.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let c = code.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !c.isEmpty, ArenaInvite.isHiveName(ref) else { return nil }
+        return "https://actifit.io/signup?promo=" + ArenaInvite.encodeURIComponent(c) + "&referrer=" + ref
+    }
+
+    static func codes(_ json: Any?) -> [String] {
+        guard let result = (json as? [String: Any])?["result"] as? [[String: Any]] else { return [] }
+        return result.compactMap { ($0["code"] as? String).flatMap { $0.isEmpty ? nil : $0 } }
+    }
+
+    static func canClaim(_ json: Any?) -> Bool {
+        return ((json as? [String: Any])?["status"] as? Bool) == true
+    }
+
+    static func claimed(_ json: Any?) -> Bool {
+        return ((json as? [String: Any])?["status"] as? String)?.lowercased() == "success"
+    }
+
+    /// The server's reason when a claim is refused, if it gave one.
+    static func refusal(_ json: Any?) -> String? {
+        guard let d = json as? [String: Any] else { return nil }
+        for k in ["error", "message"] {
+            if let s = (d[k] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines), !s.isEmpty { return s }
+        }
+        return nil
+    }
+}
+
+enum SignupLinksText {
+    static var title: String { return Copy.text("signup_links_title", "Free Signup Links!") }
+    static var button: String { return Copy.text("signup_links_button", "Free signup links") }
+    static var desc: String {
+        return Copy.text("signup_links_desc", "Once you have completed 5 rewarded actifit activity reports, you become eligible to claim 5 free referral signup links to share with your friends. After depletion and completion another 5 rewarded activity reports, you can claim again another 5 free signup links.")
+    }
+    static var available: String { return Copy.text("signup_links_available", "Available Free Signup Links") }
+    static var claim: String { return Copy.text("signup_links_claim", "Claim Free Signups") }
+    static var none: String { return Copy.text("signup_links_none", "You have no free signup links right now.") }
+    static var copied: String { return Copy.text("signup_links_copied", "Copied Successfully!") }
+    static var claimFailed: String { return Copy.text("signup_links_claim_failed", "Couldn't claim your links right now. Try again later.") }
+    static func shareText(_ url: String) -> String {
+        return Copy.text("signup_links_share_desc", "Actifit rewards you for tracking your daily activity, earning multiple crypto assets.")
+            + " " + Copy.text("signup_links_share_join", "Join today & start earning NOW! _URL_").replacingOccurrences(of: "_URL_", with: url)
     }
 }
