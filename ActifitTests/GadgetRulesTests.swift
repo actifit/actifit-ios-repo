@@ -261,6 +261,21 @@ final class GadgetDisplayTests: XCTestCase {
         }
     }
 
+    func testCardLines() {
+        XCTAssertEqual(GadgetDisplay.maxPerUser(3), 3)
+        XCTAssertEqual(GadgetDisplay.maxPerUser(NSNumber(value: 2)), 2)
+        XCTAssertEqual(GadgetDisplay.maxPerUser("1"), 1)
+        XCTAssertEqual(GadgetDisplay.maxPerUser(nil), 0)
+        XCTAssertEqual(GadgetDisplay.maxPerUser(NSNull()), 0)
+        XCTAssertEqual(GadgetDisplay.maxPerUser(-1), 0)
+        XCTAssertNil(GadgetDisplay.limitLine(0))
+        XCTAssertEqual(GadgetDisplay.limitLine(3), "\u{1F464} Limit: 3 per person")
+        XCTAssertEqual(GadgetDisplay.limitedLine(lastDay: "5 Jan"), "\u{2744}\u{FE0F} Limited, until 5 Jan")
+        XCTAssertEqual(GadgetDisplay.limitedLine(lastDay: nil), "\u{2744}\u{FE0F} Limited")
+        XCTAssertEqual(GadgetDisplay.badgeLine("Yule Log"), "\u{1F3C5} Comes with the limited Yule Log badge")
+        XCTAssertTrue(GadgetDisplay.giftLine().contains("a copy you bought"))
+    }
+
     func testMarketLink() {
         XCTAssertTrue(GadgetDisplay.isMarketLink("https://actifit.io/market"))
         XCTAssertTrue(GadgetDisplay.isMarketLink("https://www.actifit.io/market/"))

@@ -55,6 +55,8 @@ final class MarketProduct {
     let bundleItems: [String]
     /// Comes with a limited badge (e.g. the Yule Log).
     let grantsBadge: Bool
+    /// Per-person buy limit (max_per_user), 0 = none.
+    let maxPerUser: Int
     let boosts: [MarketBoost]
     var requirements: [MarketRequirement]
     let isFriendRewarding: Bool
@@ -92,6 +94,7 @@ final class MarketProduct {
         self.giftPair = (dict["gift_pair"] as? Bool) ?? false
         self.bundleItems = dict["bundle_items"] as? [String] ?? []
         self.grantsBadge = !((dict["grants_badge"] as? String) ?? "").isEmpty
+        self.maxPerUser = GadgetDisplay.maxPerUser(dict["max_per_user"])
 
         // Price: find the AFIT entry
         var afit = 0.0
@@ -496,11 +499,12 @@ final class MarketViewController: UIViewController {
     }
 
     /// GET /productBuyCheck/:user/:product before anything is signed, so a gadget that is sold
-    /// out or off sale is refused before payment. Any other answer (an older server) goes ahead:
-    /// the confirm still checks.
-    private func checkBuyable(_ product: MarketProduct, then go: @escaping () -> Void) {
+    /// out or off sale is refused before payment. A HIVE payment goes on chain and a refusal
+    /// after it needs a refund, so it waits for an explicit ok (Mohammad, 2026-12-18, as on
+    /// Android); an AFIT buy goes ahead without an answer, since its confirm still checks.
+    private func checkBuyable(_ product: MarketProduct, paysOnChain: Bool = false, then go: @escaping () -> Void) {
         guard let url = URL(string: "https://api.actifit.io/productBuyCheck/" + HiveURL.component(username) + "/"
-                                + HiveURL.component(product.id)) else { return go() }
+                                + HiveURL.component(product.id)) else { return paysOnChain ? showToast(message: HiveText.network) : go() }
         showLoader(true)
         let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
         URLSession.shared.dataTask(with: request) { data, _, _ in
@@ -508,7 +512,10 @@ final class MarketViewController: UIViewController {
             DispatchQueue.main.async { [weak self] in
                 guard let self = self else { return }
                 self.showLoader(false)
-                guard let j = json, (j["ok"] as? Bool) == false else { return go() }
+                let ok = json?["ok"] as? Bool
+                guard let j = json, ok == false else {
+                    return paysOnChain && ok != true ? self.showToast(message: HiveText.network) : go()
+                }
                 let why = GadgetReply.serverText(j) ?? GadgetReply.refusal(j["reason"] as? String ?? "")
                     ?? GadgetText.buyUnavailable
                 self.showToast(message: why)
@@ -555,7 +562,7 @@ final class MarketViewController: UIViewController {
             return
         }
         confirmIfOwned(product) { [weak self] in
-            self?.checkBuyable(product) { self?.priceAndPayHive(product, activeKey: activeKey) }
+            self?.checkBuyable(product, paysOnChain: true) { self?.priceAndPayHive(product, activeKey: activeKey) }
         }
     }
 
@@ -770,7 +777,7 @@ final class MarketProductCell: UITableViewCell {
     func configure(with product: MarketProduct) {
         nameLabel.text = product.name
         limitedLabel.isHidden = !product.specialEvent
-        limitedLabel.text = "❄️ Limited" + (product.saleEnd.map { " · until " + MarketProductCell.day.string(from: GadgetDisplay.lastSaleMoment($0)) } ?? "")
+        limitedLabel.text = GadgetDisplay.limitedLine(lastDay: product.saleEnd.map { MarketProductCell.day.string(from: GadgetDisplay.lastSaleMoment($0)) })
         starsLabel.text = String(repeating: "★", count: max(product.level, 0))
         validityLabel.text = product.validity.trimmingCharacters(in: .whitespaces).isEmpty ? nil : "Valid: \(product.validity)"
 
@@ -787,9 +794,11 @@ final class MarketProductCell: UITableViewCell {
             requirementsLabel.text = lines.joined(separator: "\n")
         }
 
-        var boostLines = product.boosts.map { $0.displayText }
-        if product.giftPair { boostLines.append("🎁 Activate it for a friend: they get their own copy with the same boost") }
-        if product.grantsBadge { boostLines.append("🏅 Also gives you a limited-edition badge") }
+        var boostLines: [String] = []
+        if let limit = GadgetDisplay.limitLine(product.maxPerUser) { boostLines.append(limit) }
+        boostLines += product.boosts.map { $0.displayText }
+        if product.giftPair { boostLines.append(GadgetDisplay.giftLine()) }
+        if product.grantsBadge { boostLines.append(GadgetDisplay.badgeLine(product.name)) }
         if !product.bundleNames.isEmpty { boostLines.append("Includes: " + product.bundleNames.joined(separator: ", ")) }
         boostsLabel.text = boostLines.joined(separator: "\n")
         boostsLabel.isHidden = boostLines.isEmpty
