@@ -55,6 +55,8 @@ final class MarketProduct {
     let bundleItems: [String]
     /// Comes with a limited badge (e.g. the Yule Log).
     let grantsBadge: Bool
+    /// Per-person buy limit (max_per_user), 0 = none.
+    let maxPerUser: Int
     let boosts: [MarketBoost]
     var requirements: [MarketRequirement]
     let isFriendRewarding: Bool
@@ -92,6 +94,7 @@ final class MarketProduct {
         self.giftPair = (dict["gift_pair"] as? Bool) ?? false
         self.bundleItems = dict["bundle_items"] as? [String] ?? []
         self.grantsBadge = !((dict["grants_badge"] as? String) ?? "").isEmpty
+        self.maxPerUser = GadgetDisplay.maxPerUser(dict["max_per_user"])
 
         // Price: find the AFIT entry
         var afit = 0.0
@@ -770,7 +773,7 @@ final class MarketProductCell: UITableViewCell {
     func configure(with product: MarketProduct) {
         nameLabel.text = product.name
         limitedLabel.isHidden = !product.specialEvent
-        limitedLabel.text = "❄️ Limited" + (product.saleEnd.map { " · until " + MarketProductCell.day.string(from: GadgetDisplay.lastSaleMoment($0)) } ?? "")
+        limitedLabel.text = GadgetDisplay.limitedLine(lastDay: product.saleEnd.map { MarketProductCell.day.string(from: GadgetDisplay.lastSaleMoment($0)) })
         starsLabel.text = String(repeating: "★", count: max(product.level, 0))
         validityLabel.text = product.validity.trimmingCharacters(in: .whitespaces).isEmpty ? nil : "Valid: \(product.validity)"
 
@@ -787,9 +790,11 @@ final class MarketProductCell: UITableViewCell {
             requirementsLabel.text = lines.joined(separator: "\n")
         }
 
-        var boostLines = product.boosts.map { $0.displayText }
-        if product.giftPair { boostLines.append("🎁 Activate it for a friend: they get their own copy with the same boost") }
-        if product.grantsBadge { boostLines.append("🏅 Also gives you a limited-edition badge") }
+        var boostLines: [String] = []
+        if let limit = GadgetDisplay.limitLine(product.maxPerUser) { boostLines.append(limit) }
+        boostLines += product.boosts.map { $0.displayText }
+        if product.giftPair { boostLines.append(GadgetDisplay.giftLine()) }
+        if product.grantsBadge { boostLines.append(GadgetDisplay.badgeLine(product.name)) }
         if !product.bundleNames.isEmpty { boostLines.append("Includes: " + product.bundleNames.joined(separator: ", ")) }
         boostsLabel.text = boostLines.joined(separator: "\n")
         boostsLabel.isHidden = boostLines.isEmpty

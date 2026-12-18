@@ -303,6 +303,34 @@ enum GadgetDisplay {
         return end.addingTimeInterval(-1)
     }
 
+    // MARK: Card lines (Mohammad, 2026-12-18; same order as Android: Limited, limit, gift, badge, Includes)
+
+    static func limitedLine(lastDay: String?) -> String {
+        guard let day = lastDay else { return "❄️ Limited" }
+        return "❄️ " + Copy.format("gadget_limited_until", "Limited, until %1$@", day)
+    }
+
+    /// max_per_user, 0 when the gadget has no limit. Copies received as a gift don't count
+    /// toward it (bot #285).
+    static func maxPerUser(_ value: Any?) -> Int {
+        if let n = value as? Int { return max(n, 0) }
+        if let s = value as? String, let n = Int(s.trimmingCharacters(in: .whitespaces)) { return max(n, 0) }
+        return 0
+    }
+
+    static func limitLine(_ maxPerUser: Int) -> String? {
+        guard maxPerUser > 0 else { return nil }
+        return "👤 " + Copy.format("gadget_limit_per_person", "Limit: %1$ld per person", maxPerUser)
+    }
+
+    static func giftLine() -> String {
+        return "🎁 " + Copy.text("gadget_gift_pair_note", "Gift: when you activate a copy you bought, the friend you name gets their own copy")
+    }
+
+    static func badgeLine(_ productName: String) -> String {
+        return "🏅 " + Copy.format("gadget_grants_badge", "Comes with the limited %1$@ badge", productName)
+    }
+
     /// The holiday snow rule, the same on every platform (Mohammad, 2026-12-17): snow shows while
     /// the user has any active holiday gadget, i.e. a product with specialevent: true.
     /// `own`: /activeGadgetsByUserApp's own[] (or the whole reply); `products`: /products.

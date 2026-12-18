@@ -564,3 +564,8 @@
 "signup_links_copied" = "Daakọ Aṣeyọri!";
 "signup_links_share_desc" = "Actifit san ọ lọwọ fun titọpinpin iṣẹ ojoojumọ rẹ, gbigba ọpọlọpọ awọn ohun-ini crypto.";
 "signup_links_share_join" = "Darapọ mọ oni & bẹrẹ si ṣiṣe OWỌ BAYI! _URL_";
+
+/* Market card lines (same keys as Android) */
+"gadget_limited_until" = "Fún ìgbà díẹ̀, títí di %1$@";
+"gadget_gift_pair_note" = "Ẹ̀bùn: nígbà tí o bá mú ẹ̀dà tí o rà ṣiṣẹ́, ọ̀rẹ́ tí o dárúkọ yóò gba ẹ̀dà tirẹ̀";
+"gadget_grants_badge" = "Ó wá pẹ̀lú àmì-ẹ̀yẹ %1$@ tó lópin";

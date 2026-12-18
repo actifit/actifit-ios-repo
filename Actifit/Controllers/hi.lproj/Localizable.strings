@@ -574,3 +574,8 @@
 "signup_links_copied" = "सफलतापूर्वक कॉपी किया गया!";
 "signup_links_share_desc" = "Actifit आपको अपनी दैनिक गतिविधि को ट्रैक करने के लिए पुरस्कृत करता है, कई क्रिप्टो संपत्तियां अर्जित करते हुए।";
 "signup_links_share_join" = "आज ही शामिल हों और अभी कमाई शुरू करें! _URL_";
+
+/* Market card lines (same keys as Android) */
+"gadget_limited_until" = "सीमित, %1$@ तक";
+"gadget_gift_pair_note" = "उपहार: जब आप खरीदी हुई कॉपी सक्रिय करते हैं, तो आपके बताए दोस्त को अपनी कॉपी मिलती है";
+"gadget_grants_badge" = "सीमित %1$@ बैज के साथ आता है";

@@ -589,3 +589,8 @@
 "signup_links_copied" = "تم النسخ بنجاح!";
 "signup_links_share_desc" = "Actifit تكافئك على تتبع نشاطك اليومي ، وكسب أصول تشفير متعددة.";
 "signup_links_share_join" = "انضم اليوم وابدأ في الكسب الآن! _URL_";
+
+/* Market card lines (same keys as Android) */
+"gadget_limited_until" = "لفترة محدودة، حتى %1$@";
+"gadget_gift_pair_note" = "هدية: عند تفعيل نسخة اشتريتها، يحصل الصديق الذي تكتب اسمه على نسخته الخاصة";
+"gadget_grants_badge" = "يأتي مع شارة %1$@ المحدودة";

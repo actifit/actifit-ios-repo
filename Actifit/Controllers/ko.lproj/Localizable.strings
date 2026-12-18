@@ -544,3 +544,8 @@
 "signup_links_copied" = "성공적으로 복사되었습니다!";
 "signup_links_share_desc" = "Actifit은 일일 활동을 추적하여 여러 암호화 자산을 적립합니다.";
 "signup_links_share_join" = "오늘 가입하고 지금 바로 적립 시작! _URL_";
+
+/* Market card lines (same keys as Android) */
+"gadget_limited_until" = "한정판, %1$@까지";
+"gadget_gift_pair_note" = "선물: 구매한 사본을 활성화하면 입력한 친구도 자신의 사본을 받습니다";
+"gadget_grants_badge" = "한정 %1$@ 배지가 함께 제공됩니다";
