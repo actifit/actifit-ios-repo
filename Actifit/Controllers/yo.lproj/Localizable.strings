@@ -565,6 +565,25 @@
 "signup_links_share_desc" = "Actifit san ọ lọwọ fun titọpinpin iṣẹ ojoojumọ rẹ, gbigba ọpọlọpọ awọn ohun-ini crypto.";
 "signup_links_share_join" = "Darapọ mọ oni & bẹrẹ si ṣiṣe OWỌ BAYI! _URL_";
 
+/* Settings screen (same keys as Android) */
+"active" = "Ti nṣiṣe lọwọ";
+"activeKey" = "Bọtini Nṣiṣe";
+"app_no_affiliation_notice" = "Actifit ko ni ajọṣepọ pẹlu tabi itaja nipasẹ IFIT ati/tabi ICON Health & Fitness (ifit.com).";
+"daily_tips_popup" = "Awọn imọran Ọjọgbọn Popup";
+"dialog_title_confirm" = "Jọ̀wọ́ jẹ́rìí";
+"error_saving_settings" = "Aṣiṣe kan wa ninu fipamọ awọn eto!";
+"inactive" = "Ti alaabo";
+"logout" = "Jade kuro";
+"logout_confirmation" = "Ṣe o da ọ loju pe o fẹ jade kuro?";
+"notifications_status_lbl" = "Ipo Ifitonileti";
+"pay_option_decline" = "Kọ Payout";
+"pay_option_liquid" = "Epo HBD/HP";
+"post_blurt" = "Blurt";
+"post_hive" = "Hive";
+"post_target_bchain" = "Firanṣẹ Si";
+"show_daily_tip_main" = "Fi Iṣeduro Ọjọgbọn han Lori Ifilọlẹ App";
+"settings_saved" = "A ti fi àwọn ètò pamọ́";
+
 /* Badge progress: more than one tier ready */
 "badges_levels_ready_one" = "Ìpele %1$ld ti ṣetán: gbà á.";
 "badges_levels_ready_other" = "Ìpele %1$ld ti ṣetán: gbà wọ́n lọ́kọ̀ọ̀kan.";

@@ -575,6 +575,25 @@
 "signup_links_share_desc" = "Actifit belohnt dich dafür, dass du deine tägliche Aktivität verfolgst und mehrere Krypto-Assets verdienst.";
 "signup_links_share_join" = "Jetzt beitreten & jetzt verdienen! _URL_";
 
+/* Settings screen (same keys as Android) */
+"active" = "Aktiv";
+"activeKey" = "Aktiver Schlüssel";
+"app_no_affiliation_notice" = "Actifit steht in keiner Verbindung zu oder wird gesponsert von IFIT und/oder ICON Health & Fitness (ifit.com).";
+"daily_tips_popup" = "Popup für tägliche Tipps";
+"dialog_title_confirm" = "Bitte bestätigen";
+"error_saving_settings" = "Beim Speichern der Einstellungen ist ein Fehler aufgetreten!";
+"inactive" = "Deaktiviert";
+"logout" = "Abmelden";
+"logout_confirmation" = "Sind Sie sicher, dass Sie sich abmelden möchten?";
+"notifications_status_lbl" = "Benachrichtigungsstatus";
+"pay_option_decline" = "Auszahlung ablehnen";
+"pay_option_liquid" = "Flüssiges HBD/HP";
+"post_blurt" = "Blurt";
+"post_hive" = "Hive";
+"post_target_bchain" = "Posten an";
+"show_daily_tip_main" = "Täglichen Tipp beim Laden der App anzeigen";
+"settings_saved" = "Einstellungen gespeichert";
+
 /* Badge progress: more than one tier ready */
 "badges_levels_ready_one" = "%1$ld Stufe bereit: hol sie ab.";
 "badges_levels_ready_other" = "%1$ld Stufen bereit: hol sie nacheinander ab.";

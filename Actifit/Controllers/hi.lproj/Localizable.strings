@@ -575,6 +575,25 @@
 "signup_links_share_desc" = "Actifit आपको अपनी दैनिक गतिविधि को ट्रैक करने के लिए पुरस्कृत करता है, कई क्रिप्टो संपत्तियां अर्जित करते हुए।";
 "signup_links_share_join" = "आज ही शामिल हों और अभी कमाई शुरू करें! _URL_";
 
+/* Settings screen (same keys as Android) */
+"active" = "सक्रिय";
+"activeKey" = "सक्रिय कुंजी";
+"app_no_affiliation_notice" = "Actifit का IFIT और/या ICON Health & Fitness (ifit.com) के साथ कोई संबंध या प्रायोजन नहीं है।";
+"daily_tips_popup" = "दैनिक टिप्स पॉपअप";
+"dialog_title_confirm" = "कृपया पुष्टि करें";
+"error_saving_settings" = "सेटिंग्स सहेजने में त्रुटि हुई!";
+"inactive" = "अक्षम";
+"logout" = "लॉगआउट";
+"logout_confirmation" = "क्या आप वाकई लॉगआउट करना चाहते हैं?";
+"notifications_status_lbl" = "सूचना स्थिति";
+"pay_option_decline" = "भुगतान अस्वीकार करें";
+"pay_option_liquid" = "लिक्विड HBD/HP";
+"post_blurt" = "Blurt";
+"post_hive" = "Hive";
+"post_target_bchain" = "प्रस्तुत करें";
+"show_daily_tip_main" = "ऐप लोड पर दैनिक टिप दिखाएं";
+"settings_saved" = "सेटिंग्स सहेजी गईं";
+
 /* Badge progress: more than one tier ready */
 "badges_levels_ready_one" = "%1$ld स्तर तैयार: इसे क्लेम करें।";
 "badges_levels_ready_other" = "%1$ld स्तर तैयार: इन्हें एक-एक करके क्लेम करें।";

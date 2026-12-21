@@ -943,7 +943,7 @@ class ActivityTrackingVC: UIViewController, UIImagePickerControllerDelegate,UINa
       if let tabs = tabBarController as? TabbarController {
         tabs.showSettings()
       } else {
-        self.navigationController?.pushViewController(SettingsVC.instantiateWithStoryboard(appStoryboard: .SB_Main), animated: true)
+        self.navigationController?.pushViewController(SettingsVC(), animated: true)
       }
     } else {
       showToast(message: "Please login first")
@@ -1117,6 +1117,12 @@ class ActivityTrackingVC: UIViewController, UIImagePickerControllerDelegate,UINa
     // "Use Apple Health" in Post & Earn or Settings changes the mode while the dashboard is hidden
     if appliedTrackingMode != nil && appliedTrackingMode != viewModel.trackingMode && viewModel.trackingMode == .health {
       switchToAppleHealth()
+    } else if appliedTrackingMode == .health && viewModel.trackingMode == .device {
+      // Back to phone sensors from Settings: drop Apple Health's figures and count from the phone.
+      liveDistanceMeters = -1
+      liveCalories = -1
+      applyTrackingModeUI()
+      queryAndUpdateDatafromMidnight()
     } else {
       applyTrackingModeUI()
     }
