@@ -580,6 +580,10 @@
 "signup_links_share_desc" = "Actifit ti premia per tracciare la tua attività quotidiana, guadagnando diverse cripto risorse.";
 "signup_links_share_join" = "Unisciti oggi & inizia a guadagnare ORA! _URL_";
 
+/* Badge progress: more than one tier ready */
+"badges_levels_ready_one" = "%1$ld livello pronto: riscattalo.";
+"badges_levels_ready_other" = "%1$ld livelli pronti: riscattali uno alla volta.";
+
 /* Market card lines (same keys as Android) */
 "gadget_limited_until" = "Edizione limitata, fino al %1$@";
 "gadget_max_per_user" = "Limite: %1$ld a persona";

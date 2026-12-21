@@ -565,6 +565,10 @@
 "signup_links_share_desc" = "Actifit san ọ lọwọ fun titọpinpin iṣẹ ojoojumọ rẹ, gbigba ọpọlọpọ awọn ohun-ini crypto.";
 "signup_links_share_join" = "Darapọ mọ oni & bẹrẹ si ṣiṣe OWỌ BAYI! _URL_";
 
+/* Badge progress: more than one tier ready */
+"badges_levels_ready_one" = "Ìpele %1$ld ti ṣetán: gbà á.";
+"badges_levels_ready_other" = "Ìpele %1$ld ti ṣetán: gbà wọ́n lọ́kọ̀ọ̀kan.";
+
 /* Market card lines (same keys as Android) */
 "gadget_limited_until" = "Fún ìgbà díẹ̀, títí di %1$@";
 "gadget_max_per_user" = "Òpin: %1$ld fún ẹnì kọ̀ọ̀kan";

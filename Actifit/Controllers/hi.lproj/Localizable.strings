@@ -575,6 +575,10 @@
 "signup_links_share_desc" = "Actifit आपको अपनी दैनिक गतिविधि को ट्रैक करने के लिए पुरस्कृत करता है, कई क्रिप्टो संपत्तियां अर्जित करते हुए।";
 "signup_links_share_join" = "आज ही शामिल हों और अभी कमाई शुरू करें! _URL_";
 
+/* Badge progress: more than one tier ready */
+"badges_levels_ready_one" = "%1$ld स्तर तैयार: इसे क्लेम करें।";
+"badges_levels_ready_other" = "%1$ld स्तर तैयार: इन्हें एक-एक करके क्लेम करें।";
+
 /* Market card lines (same keys as Android) */
 "gadget_limited_until" = "सीमित, %1$@ तक";
 "gadget_max_per_user" = "सीमा: प्रति व्यक्ति %1$ld";

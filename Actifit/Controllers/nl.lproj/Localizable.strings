@@ -578,6 +578,10 @@
 "signup_links_share_desc" = "Actifit beloont je voor het bijhouden van je dagelijkse activiteit en het verdienen van meerdere crypto-activa.";
 "signup_links_share_join" = "Doe vandaag nog mee & start NU met verdienen! _URL_";
 
+/* Badge progress: more than one tier ready */
+"badges_levels_ready_one" = "%1$ld niveau klaar: claim het.";
+"badges_levels_ready_other" = "%1$ld niveaus klaar: claim ze één voor één.";
+
 /* Market card lines (same keys as Android) */
 "gadget_limited_until" = "Beperkt, tot %1$@";
 "gadget_max_per_user" = "Limiet: %1$ld per persoon";
