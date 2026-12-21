@@ -709,6 +709,8 @@ class ActivityTrackingVC: UIViewController, UIImagePickerControllerDelegate,UINa
 
 
   func startAutoScrollTimer() {
+    // Banners can arrive more than once: one timer, or the carousel skips pages.
+    swipteTimer?.invalidate()
     swipteTimer = Timer.scheduledTimer(timeInterval: autoScrollDuration, target: self, selector: #selector(scrollToNextPage), userInfo: nil, repeats: true)
   }
 
@@ -726,6 +728,13 @@ class ActivityTrackingVC: UIViewController, UIImagePickerControllerDelegate,UINa
   }
 
   func setupPageControl() {
+    // The dashboard already built its dots under the carousel: only the count changes. A new
+    // control each time the banners arrived drew a second row of dots over the first.
+    if let pc = pageControl, pc.superview != nil {
+      pc.numberOfPages = bannerImages.count
+      pc.currentPage = min(pc.currentPage, max(bannerImages.count - 1, 0))
+      return
+    }
     pageControl = UIPageControl()
     pageControl.currentPageIndicatorTintColor = .white
     pageControl.pageIndicatorTintColor = .lightGray

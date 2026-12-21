@@ -344,7 +344,11 @@ final class BadgesViewController: UIViewController {
             rows.append(bar(c.fraction))
             rows.append(label(BadgeText.value(p?.value ?? 0, c.target, unit), size: 13, colour: onSurface))
         }
-        rows.append(tierRow(family, claimedLevel: c.claimedLevel, claimableLevel: c.claimable ? c.shownLevel : nil))
+        let ready = BadgeLogic.readyLevels(family, p)
+        if ready.count > 1 {
+            rows.append(label(BadgeText.levelsReady(ready.count), size: 13, weight: .semibold, colour: brandRed))
+        }
+        rows.append(tierRow(family, claimedLevel: c.claimedLevel, readyLevels: ready))
         let text = UIStackView(arrangedSubviews: rows)
         text.axis = .vertical
         text.spacing = 6
@@ -409,7 +413,7 @@ final class BadgesViewController: UIViewController {
     }
 
     /// Every tier as a small medal: claimed ones in colour, the rest grey.
-    private func tierRow(_ family: BadgeFamily, claimedLevel: Int, claimableLevel: Int?) -> UIView {
+    private func tierRow(_ family: BadgeFamily, claimedLevel: Int, readyLevels: [Int]) -> UIView {
         let row = UIStackView()
         row.spacing = 6
         for t in family.tiers {
@@ -418,7 +422,7 @@ final class BadgesViewController: UIViewController {
             dot.widthAnchor.constraint(equalToConstant: 22).isActive = true
             dot.heightAnchor.constraint(equalToConstant: 22).isActive = true
             dot.isAccessibilityElement = true
-            let state = t.level <= claimedLevel ? BadgeText.claimed : (t.level == claimableLevel ? BadgeText.readyToClaim : nil)
+            let state = t.level <= claimedLevel ? BadgeText.claimed : (readyLevels.contains(t.level) ? BadgeText.readyToClaim : nil)
             dot.accessibilityLabel = family.name + " " + t.tier.rawValue.capitalized + (state.map { ", " + $0 } ?? "")
             row.addArrangedSubview(dot)
         }

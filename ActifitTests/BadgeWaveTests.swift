@@ -241,6 +241,20 @@ final class BadgeWaveTests: XCTestCase {
         XCTAssertNil(BadgeLogic.badgesUser(fromURL: nil))
     }
 
+    func testReadyLevelsCountsEveryReachedTier() {
+        // 14 of 5 and 10 reached, nothing claimed: two claims, as /badgeClaimable counts them.
+        var p = progress(#"[{"id":"explorer","value":14,"claimedLevel":0,"next":{"level":1,"badge":"explorer_lev_1","target":5,"claimable":true}}]"#)!
+        XCTAssertEqual(BadgeLogic.readyLevels(explorer, p.families["explorer"]), [1, 2])
+        p = progress(#"[{"id":"explorer","value":14,"claimedLevel":1,"next":{"level":2,"badge":"explorer_lev_2","target":10,"claimable":true}}]"#)!
+        XCTAssertEqual(BadgeLogic.readyLevels(explorer, p.families["explorer"]), [2])
+        p = progress(#"[{"id":"explorer","value":7,"claimedLevel":1,"next":{"level":2,"badge":"explorer_lev_2","target":10,"claimable":false}}]"#)!
+        XCTAssertEqual(BadgeLogic.readyLevels(explorer, p.families["explorer"]), [])
+        XCTAssertEqual(BadgeLogic.readyLevels(explorer, nil), [])
+        // The server's word wins when its value lags the catalog's target.
+        p = progress(#"[{"id":"explorer","value":4,"claimedLevel":0,"next":{"level":1,"badge":"explorer_lev_1","target":5,"claimable":true}}]"#)!
+        XCTAssertEqual(BadgeLogic.readyLevels(explorer, p.families["explorer"]), [1])
+    }
+
     func testCardCopy() {
         let saved = UserDefaults.standard.string(forKey: "Localizr_current_locale")
         defer { UserDefaults.standard.set(saved, forKey: "Localizr_current_locale") }
@@ -249,6 +263,7 @@ final class BadgeWaveTests: XCTestCase {
         XCTAssertEqual(BadgeText.cardBody(1), "You have a badge ready to claim.")
         XCTAssertEqual(BadgeText.cardBody(3), "You have 3 badges ready to claim.")
         XCTAssertEqual(BadgeText.cardClaimNow, "Claim now")
+        XCTAssertEqual(BadgeText.levelsReady(2), "2 levels ready: claim them one at a time.")
         let copy = [BadgeText.cardTitle, BadgeText.cardBody(3), BadgeText.cardClaimNow].joined(separator: " ").lowercased()
         for word in ["afit", "reward", "prize"] { XCTAssertFalse(copy.contains(word), word) }
     }

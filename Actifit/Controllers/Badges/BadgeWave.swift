@@ -238,6 +238,16 @@ enum BadgeLogic {
                           artLit: claimable, fraction: fraction(value, shown.target), claimedLevel: claimed)
     }
 
+    /// The tiers reached but not claimed yet, lowest first. /badgeClaimable counts each of them,
+    /// while the card offers one claim at a time (the next tier), so a family with 20 of 10
+    /// reached and nothing claimed holds two of the dashboard's count.
+    static func readyLevels(_ family: BadgeFamily, _ progress: FamilyProgress?) -> [Int] {
+        guard let p = progress, p.nextClaimable else { return [] }
+        let reached = family.tiers.filter { $0.level > p.claimedLevel && $0.target <= p.value }.map { $0.level }
+        // The server said the next tier is claimable: it counts even if the catalog disagrees.
+        return reached.isEmpty ? (p.nextLevel.map { [$0] } ?? []) : reached
+    }
+
     static func fraction(_ value: Double, _ target: Double) -> Double {
         guard target > 0 else { return value > 0 ? 1 : 0 }
         return min(max(value / target, 0), 1)
@@ -427,6 +437,12 @@ enum BadgeText {
     static func cardBody(_ n: Int) -> String {
         return Copy.plural("badges_card_body", n, one: "You have a badge ready to claim.",
                            other: "You have %1$ld badges ready to claim.", n)
+    }
+
+    /// Under a family card with more than one tier reached.
+    static func levelsReady(_ n: Int) -> String {
+        return Copy.plural("badges_levels_ready", n, one: "%1$ld level ready: claim one at a time.",
+                           other: "%1$ld levels ready: claim them one at a time.", n)
     }
 
     static func toClaim(_ n: Int) -> String {

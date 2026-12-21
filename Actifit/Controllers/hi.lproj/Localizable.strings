@@ -593,3 +593,13 @@
 "post_target_bchain" = "प्रस्तुत करें";
 "show_daily_tip_main" = "ऐप लोड पर दैनिक टिप दिखाएं";
 "settings_saved" = "सेटिंग्स सहेजी गईं";
+
+/* Badge progress: more than one tier ready */
+"badges_levels_ready_one" = "%1$ld स्तर तैयार: इसे क्लेम करें।";
+"badges_levels_ready_other" = "%1$ld स्तर तैयार: इन्हें एक-एक करके क्लेम करें।";
+
+/* Market card lines (same keys as Android) */
+"gadget_limited_until" = "सीमित, %1$@ तक";
+"gadget_max_per_user" = "सीमा: प्रति व्यक्ति %1$ld";
+"gadget_gift_pair_note" = "उपहार: जब आप खरीदी हुई कॉपी सक्रिय करते हैं, तो आपके बताए दोस्त को अपनी कॉपी मिलती है";
+"gadget_grants_badge" = "सीमित %1$@ बैज के साथ आता है";

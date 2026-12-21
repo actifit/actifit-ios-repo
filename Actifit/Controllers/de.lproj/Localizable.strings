@@ -593,3 +593,13 @@
 "post_target_bchain" = "Posten an";
 "show_daily_tip_main" = "Täglichen Tipp beim Laden der App anzeigen";
 "settings_saved" = "Einstellungen gespeichert";
+
+/* Badge progress: more than one tier ready */
+"badges_levels_ready_one" = "%1$ld Stufe bereit: hol sie ab.";
+"badges_levels_ready_other" = "%1$ld Stufen bereit: hol sie nacheinander ab.";
+
+/* Market card lines (same keys as Android) */
+"gadget_limited_until" = "Limitiert, bis %1$@";
+"gadget_max_per_user" = "Limit: %1$ld pro Person";
+"gadget_gift_pair_note" = "Geschenk: Wenn du eine gekaufte Kopie aktivierst, bekommt der genannte Freund eine eigene Kopie";
+"gadget_grants_badge" = "Mit dem limitierten Abzeichen %1$@";
