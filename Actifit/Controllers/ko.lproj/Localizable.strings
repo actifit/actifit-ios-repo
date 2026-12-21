@@ -544,3 +544,23 @@
 "signup_links_copied" = "성공적으로 복사되었습니다!";
 "signup_links_share_desc" = "Actifit은 일일 활동을 추적하여 여러 암호화 자산을 적립합니다.";
 "signup_links_share_join" = "오늘 가입하고 지금 바로 적립 시작! _URL_";
+
+/* Settings screen (same keys as Android) */
+"active" = "활성";
+"activeKey" = "활성 키";
+"app_no_affiliation_notice" = "Actifit은 IFIT 및/또는 ICON Health & Fitness(ifit.com)와 관련이 없습니다.";
+"daily_tips_popup" = "일일 팁 팝업";
+"dialog_title_confirm" = "확인해 주세요";
+"error_saving_settings" = "설정을 저장하는 동안 오류가 발생했습니다!";
+"inactive" = "비활성";
+"language" = "언어";
+"logout" = "로그아웃";
+"logout_confirmation" = "로그아웃 하시겠습니까?";
+"notifications_status_lbl" = "알림 상태";
+"pay_option_decline" = "지불 거절";
+"pay_option_liquid" = "유동 HBD/HP";
+"post_blurt" = "Blurt";
+"post_hive" = "Hive";
+"post_target_bchain" = "게시 대상";
+"show_daily_tip_main" = "앱 로드 시 일일 팁 표시";
+"settings_saved" = "설정이 저장되었습니다";

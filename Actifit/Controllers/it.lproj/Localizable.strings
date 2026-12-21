@@ -579,3 +579,22 @@
 "signup_links_copied" = "Copiato con Successo!";
 "signup_links_share_desc" = "Actifit ti premia per tracciare la tua attività quotidiana, guadagnando diverse cripto risorse.";
 "signup_links_share_join" = "Unisciti oggi & inizia a guadagnare ORA! _URL_";
+
+/* Settings screen (same keys as Android) */
+"active" = "Attivo";
+"activeKey" = "Chiave Attiva";
+"app_no_affiliation_notice" = "Actifit non ha alcuna affiliazione o sponsorizzazione con IFIT e/o ICON Health & Fitness (ifit.com).";
+"daily_tips_popup" = "Popup dei suggerimenti giornalieri";
+"dialog_title_confirm" = "Conferma";
+"error_saving_settings" = "Si è verificato un errore nel salvataggio delle impostazioni!";
+"inactive" = "Disattivato";
+"logout" = "Esci";
+"logout_confirmation" = "Sei sicuro di voler uscire?";
+"notifications_status_lbl" = "Stato delle Notifiche";
+"pay_option_decline" = "Rifiuta Pagamento";
+"pay_option_liquid" = "Liquido HBD/HP";
+"post_blurt" = "Blurt";
+"post_hive" = "Hive";
+"post_target_bchain" = "Posta Su";
+"show_daily_tip_main" = "Mostra suggerimento giornaliero al caricamento dell'app";
+"settings_saved" = "Impostazioni salvate";

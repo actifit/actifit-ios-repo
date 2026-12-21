@@ -577,3 +577,22 @@
 "signup_links_copied" = "Gecopieerd!";
 "signup_links_share_desc" = "Actifit beloont je voor het bijhouden van je dagelijkse activiteit en het verdienen van meerdere crypto-activa.";
 "signup_links_share_join" = "Doe vandaag nog mee & start NU met verdienen! _URL_";
+
+/* Settings screen (same keys as Android) */
+"active" = "Actief";
+"activeKey" = "Actieve Sleutel";
+"app_no_affiliation_notice" = "Actifit heeft geen banden met of sponsoring door IFIT en/of ICON Health & Fitness (ifit.com).";
+"daily_tips_popup" = "Dagelijkse tips-popup";
+"dialog_title_confirm" = "Bevestig alsjeblieft";
+"error_saving_settings" = "Er is een fout opgetreden bij het opslaan van de instellingen!";
+"inactive" = "Inactief";
+"logout" = "Uitloggen";
+"logout_confirmation" = "Weet u zeker dat u zich wilt afmelden?";
+"notifications_status_lbl" = "Meldingstatus";
+"pay_option_decline" = "Uitbetaling weigeren";
+"pay_option_liquid" = "Vloeibaar HBD/HP";
+"post_blurt" = "Blurt";
+"post_hive" = "Hive";
+"post_target_bchain" = "Post naar";
+"show_daily_tip_main" = "Toon dagelijkse tip bij het laden van de app";
+"settings_saved" = "Instellingen opgeslagen";

@@ -589,3 +589,23 @@
 "signup_links_copied" = "تم النسخ بنجاح!";
 "signup_links_share_desc" = "Actifit تكافئك على تتبع نشاطك اليومي ، وكسب أصول تشفير متعددة.";
 "signup_links_share_join" = "انضم اليوم وابدأ في الكسب الآن! _URL_";
+
+/* Settings screen (same keys as Android) */
+"active" = "نشط";
+"activeKey" = "المفتاح النشط";
+"app_no_affiliation_notice" = "Actifit ليس لديها أي ارتباط أو رعاية من IFIT و / أو ICON Health & Fitness (ifit.com).";
+"daily_tips_popup" = "منبثق النصائح اليومية";
+"dialog_title_confirm" = "يرجى التأكيد";
+"error_saving_settings" = "حدث خطأ أثناء حفظ الإعدادات!";
+"inactive" = "غير نشط";
+"language" = "اللغة";
+"logout" = "تسجيل الخروج";
+"logout_confirmation" = "هل أنت متأكد أنك تريد تسجيل الخروج؟";
+"notifications_status_lbl" = "حالة الإشعارات";
+"pay_option_decline" = "رفض الدفع";
+"pay_option_liquid" = "HBD / HP السائل";
+"post_blurt" = "Blurt";
+"post_hive" = "Hive";
+"post_target_bchain" = "النشر إلى";
+"show_daily_tip_main" = "إظهار نصيحة يومية عند تحميل التطبيق";
+"settings_saved" = "تم حفظ الإعدادات";
