@@ -581,3 +581,9 @@
 /* Badge progress: more than one tier ready */
 "badges_levels_ready_one" = "%1$ld niveau klaar: claim het.";
 "badges_levels_ready_other" = "%1$ld niveaus klaar: claim ze één voor één.";
+
+/* Market card lines (same keys as Android) */
+"gadget_limited_until" = "Beperkt, tot %1$@";
+"gadget_max_per_user" = "Limiet: %1$ld per persoon";
+"gadget_gift_pair_note" = "Cadeau: als je een gekocht exemplaar activeert, krijgt de vriend die je opgeeft een eigen exemplaar";
+"gadget_grants_badge" = "Inclusief de beperkte %1$@-badge";

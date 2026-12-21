@@ -547,3 +547,9 @@
 
 /* Badge progress: more than one tier ready */
 "badges_levels_ready_other" = "%1$ld단계를 받을 수 있음: 한 번에 하나씩 받으세요.";
+
+/* Market card lines (same keys as Android) */
+"gadget_limited_until" = "한정판, %1$@까지";
+"gadget_max_per_user" = "한도: 1인당 %1$ld개";
+"gadget_gift_pair_note" = "선물: 구매한 사본을 활성화하면 입력한 친구도 자신의 사본을 받습니다";
+"gadget_grants_badge" = "한정 %1$@ 배지가 함께 제공됩니다";
