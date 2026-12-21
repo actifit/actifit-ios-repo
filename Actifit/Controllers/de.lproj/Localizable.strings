@@ -574,3 +574,7 @@
 "signup_links_copied" = "Erfolgreich kopiert!";
 "signup_links_share_desc" = "Actifit belohnt dich dafür, dass du deine tägliche Aktivität verfolgst und mehrere Krypto-Assets verdienst.";
 "signup_links_share_join" = "Jetzt beitreten & jetzt verdienen! _URL_";
+
+/* Badge progress: more than one tier ready */
+"badges_levels_ready_one" = "%1$ld Stufe bereit: hol sie ab.";
+"badges_levels_ready_other" = "%1$ld Stufen bereit: hol sie nacheinander ab.";

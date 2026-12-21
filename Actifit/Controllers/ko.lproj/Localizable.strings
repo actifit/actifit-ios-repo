@@ -544,3 +544,6 @@
 "signup_links_copied" = "성공적으로 복사되었습니다!";
 "signup_links_share_desc" = "Actifit은 일일 활동을 추적하여 여러 암호화 자산을 적립합니다.";
 "signup_links_share_join" = "오늘 가입하고 지금 바로 적립 시작! _URL_";
+
+/* Badge progress: more than one tier ready */
+"badges_levels_ready_other" = "%1$ld단계를 받을 수 있음: 한 번에 하나씩 받으세요.";

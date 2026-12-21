@@ -615,3 +615,7 @@
 "signup_links_copied" = "Copiado com Sucesso!";
 "signup_links_share_desc" = "O Actifit recompensa você por rastrear sua atividade diária, ganhando múltiplos ativos de criptomoedas.";
 "signup_links_share_join" = "Junte-se hoje & comece a ganhar AGORA! _URL_";
+
+/* Badge progress: more than one tier ready */
+"badges_levels_ready_one" = "%1$ld nível pronto: reclame-o.";
+"badges_levels_ready_other" = "%1$ld níveis prontos: reclame-os um de cada vez.";

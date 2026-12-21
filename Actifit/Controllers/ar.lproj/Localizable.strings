@@ -589,3 +589,10 @@
 "signup_links_copied" = "تم النسخ بنجاح!";
 "signup_links_share_desc" = "Actifit تكافئك على تتبع نشاطك اليومي ، وكسب أصول تشفير متعددة.";
 "signup_links_share_join" = "انضم اليوم وابدأ في الكسب الآن! _URL_";
+
+/* Badge progress: more than one tier ready */
+"badges_levels_ready_one" = "مستوى واحد جاهز: استلمه.";
+"badges_levels_ready_two" = "مستويان جاهزان: استلمهما واحدًا تلو الآخر.";
+"badges_levels_ready_few" = "%1$ld مستويات جاهزة: استلمها واحدًا تلو الآخر.";
+"badges_levels_ready_many" = "%1$ld مستوى جاهزًا: استلمها واحدًا تلو الآخر.";
+"badges_levels_ready_other" = "%1$ld مستوى جاهز: استلمها واحدًا تلو الآخر.";
