@@ -608,3 +608,10 @@
 "gadget_max_per_user" = "Limite: %1$ld a persona";
 "gadget_gift_pair_note" = "Regalo: quando attivi una copia che hai comprato, l'amico che indichi riceve una sua copia";
 "gadget_grants_badge" = "Include il badge limitato %1$@";
+
+/* Arena routine doses (same keys as Android) */
+"arena_dose_reps" = "%1$ld ripetizioni";
+"arena_dose_reps_side" = "%1$ld per lato";
+"arena_dose_hold" = "%1$ld s di tenuta";
+"arena_dose_hold_side" = "%1$ld s di tenuta, per lato";
+"arena_dose_rest" = "%1$ld s di recupero tra le serie";

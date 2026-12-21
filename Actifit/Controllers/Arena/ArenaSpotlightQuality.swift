@@ -138,7 +138,10 @@ enum ArenaSpotlightQuality {
         "Hold Strong routine", "روتين Hold Strong", "Hold Strong Routine", "Rutina Hold Strong", "Routine Hold Strong",
         "Hold Strong रूटीन", "Hold Strong ルーティン", "Hold Strong 루틴", "Hold Strong-routine", "Trening Hold Strong",
         "Rotina Hold Strong", "Комплекс Hold Strong", "Hold Strong rutini", "Ìlànà Hold Strong", "Hold Strong 练习",
-        "14-Day Mobility routine"
+        "14-Day Mobility routine",
+        "Daily Hops routine", "Daily Hops Routine", "Daily Hops rutini", "Daily Hops रूटीन", "Daily Hops ルーティン",
+        "Daily Hops 练习", "Daily Hops 루틴", "Daily Hops-routine", "Rotina Daily Hops", "Routine Daily Hops",
+        "Rutina Daily Hops", "Trening Daily Hops", "Ìlànà Daily Hops", "Комплекс Daily Hops", "روتين Daily Hops"
     ]
 
     /// The level names the site and apps write next to a routine title (bot LEVEL_NAMES). Every

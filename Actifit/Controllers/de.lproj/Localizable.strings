@@ -603,3 +603,10 @@
 "gadget_max_per_user" = "Limit: %1$ld pro Person";
 "gadget_gift_pair_note" = "Geschenk: Wenn du eine gekaufte Kopie aktivierst, bekommt der genannte Freund eine eigene Kopie";
 "gadget_grants_badge" = "Mit dem limitierten Abzeichen %1$@";
+
+/* Arena routine doses (same keys as Android) */
+"arena_dose_reps" = "%1$ld Wdh.";
+"arena_dose_reps_side" = "%1$ld pro Seite";
+"arena_dose_hold" = "%1$ld s halten";
+"arena_dose_hold_side" = "%1$ld s halten, pro Seite";
+"arena_dose_rest" = "%1$ld s Pause zwischen den Sätzen";

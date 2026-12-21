@@ -603,3 +603,10 @@
 "gadget_max_per_user" = "सीमा: प्रति व्यक्ति %1$ld";
 "gadget_gift_pair_note" = "उपहार: जब आप खरीदी हुई कॉपी सक्रिय करते हैं, तो आपके बताए दोस्त को अपनी कॉपी मिलती है";
 "gadget_grants_badge" = "सीमित %1$@ बैज के साथ आता है";
+
+/* Arena routine doses (same keys as Android) */
+"arena_dose_reps" = "%1$ld रेप्स";
+"arena_dose_reps_side" = "हर तरफ़ %1$ld";
+"arena_dose_hold" = "%1$ld सेकंड होल्ड";
+"arena_dose_hold_side" = "%1$ld सेकंड होल्ड, हर तरफ़";
+"arena_dose_rest" = "सेट के बीच %1$ld सेकंड आराम";

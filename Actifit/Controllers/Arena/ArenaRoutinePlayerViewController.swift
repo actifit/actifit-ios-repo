@@ -223,7 +223,7 @@ final class ArenaRoutinePlayerViewController: UIViewController {
         art.accessibilityIdentifier = "arenaPlayerArt"
         focusLabel.text = m.focus.uppercased()
         nameLabel.text = m.name
-        repsLabel.text = ArenaText.dose(m.dose)
+        repsLabel.text = ArenaText.doseWithRest(m.dose)
         resetHold(m.dose.kind == .hold ? ArenaHoldPlan(m.dose) : nil)
         cuesLabel.text = m.cues.map { "•  " + $0 }.joined(separator: "\n")
         safetyLabel.text = "⚠  " + routine.safety
@@ -420,6 +420,7 @@ final class ArenaRoutinePlayerViewController: UIViewController {
         nameLabel.numberOfLines = 0
         repsLabel.font = .systemFont(ofSize: 17, weight: .semibold)
         repsLabel.textColor = UIColor(white: 0.25, alpha: 1)
+        repsLabel.numberOfLines = 0
         cuesLabel.font = .systemFont(ofSize: 16)
         cuesLabel.textColor = UIColor(white: 0.2, alpha: 1)
         cuesLabel.numberOfLines = 0

@@ -622,3 +622,10 @@
 "gadget_max_per_user" = "الحد: %1$ld لكل شخص";
 "gadget_gift_pair_note" = "هدية: عند تفعيل نسخة اشتريتها، يحصل الصديق الذي تكتب اسمه على نسخته الخاصة";
 "gadget_grants_badge" = "يأتي مع شارة %1$@ المحدودة";
+
+/* Arena routine doses (same keys as Android) */
+"arena_dose_reps" = "%1$ld تكرار";
+"arena_dose_reps_side" = "%1$ld لكل جانب";
+"arena_dose_hold" = "ثبات %1$ld ث";
+"arena_dose_hold_side" = "ثبات %1$ld ث، لكل جانب";
+"arena_dose_rest" = "راحة %1$ld ث بين المجموعات";

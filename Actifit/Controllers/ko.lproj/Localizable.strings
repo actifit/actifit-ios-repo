@@ -573,3 +573,10 @@
 "gadget_max_per_user" = "한도: 1인당 %1$ld개";
 "gadget_gift_pair_note" = "선물: 구매한 사본을 활성화하면 입력한 친구도 자신의 사본을 받습니다";
 "gadget_grants_badge" = "한정 %1$@ 배지가 함께 제공됩니다";
+
+/* Arena routine doses (same keys as Android) */
+"arena_dose_reps" = "%1$ld회";
+"arena_dose_reps_side" = "양쪽 각 %1$ld회";
+"arena_dose_hold" = "%1$ld초 버티기";
+"arena_dose_hold_side" = "%1$ld초 버티기, 양쪽 각각";
+"arena_dose_rest" = "세트 사이 %1$ld초 휴식";

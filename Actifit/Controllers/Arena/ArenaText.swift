@@ -358,16 +358,23 @@ enum ArenaText {
         default: return Copy.text("arena_level_standard", "Standard")
         }
     }
+    /// "10 reps", or "3 × 10 reps" when the dose has sets (reps and holds alike, as Android).
     static func dose(_ d: ArenaRoutine.Dose) -> String {
+        let one: String
         switch d.kind {
         case .reps:
-            return d.perSide ? Copy.format("arena_dose_reps_side", "%1$ld each side", d.value)
-                             : Copy.format("arena_dose_reps", "%1$ld reps", d.value)
+            one = d.perSide ? Copy.format("arena_dose_reps_side", "%1$ld each side", d.value)
+                            : Copy.format("arena_dose_reps", "%1$ld reps", d.value)
         case .hold:
-            let hold = d.perSide ? Copy.format("arena_dose_hold_side", "Hold %1$ld s each side", d.value)
-                                 : Copy.format("arena_dose_hold", "Hold %1$ld s", d.value)
-            return d.sets > 1 ? Copy.format("arena_dose_sets", "%1$ld sets · %2$@", d.sets, hold) : hold
+            one = d.perSide ? Copy.format("arena_dose_hold_side", "Hold %1$ld s each side", d.value)
+                            : Copy.format("arena_dose_hold", "Hold %1$ld s", d.value)
         }
+        return d.sets > 1 ? Copy.format("arena_dose_sets", "%1$ld × %2$@", d.sets, one) : one
+    }
+    /// The player's dose line, with "30 s rest between sets" under it when the dose has sets.
+    static func doseWithRest(_ d: ArenaRoutine.Dose) -> String {
+        guard d.sets > 1, d.restSeconds > 0 else { return dose(d) }
+        return dose(d) + "\n" + Copy.format("arena_dose_rest", "%1$ld s rest between sets", d.restSeconds)
     }
     static var holdStart: String { return Copy.text("arena_hold_start", "Start timer") }
     static var holdPause: String { return Copy.text("arena_hold_pause", "Pause") }
