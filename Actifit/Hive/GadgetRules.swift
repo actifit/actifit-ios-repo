@@ -42,6 +42,19 @@ enum GadgetOps {
     }
 }
 
+/// When a purchase still on record (GadgetService) has gone through.
+enum GadgetPurchase {
+    /// The bought count to record when it couldn't be read.
+    static let unknownCount = -1
+
+    /// Whether a purchase signed with ownedBefore bought copies has gone through, now that the
+    /// user has ownedNow. nil (a record from before the count was kept): any owned copy settles it.
+    static func settled(ownedBefore: Int?, ownedNow: Int) -> Bool {
+        guard let before = ownedBefore else { return ownedNow > 0 }
+        return before >= 0 && ownedNow > before
+    }
+}
+
 /// Reads the backend's reply to a gadget confirm call (buy / activate / deactivate).
 enum GadgetReply {
 
@@ -292,7 +305,8 @@ enum GadgetDisplay {
     /// sold inside its window; one without a window isn't sold at all (the server says
     /// no_sale_window).
     static func onSale(specialEvent: Bool, start: Date?, end: Date?, now: Date) -> Bool {
-        if specialEvent && (start == nil || end == nil) { return false }
+        // As the bot's saleCheck: a special-event gadget needs an end; a missing start means "now".
+        if specialEvent && end == nil { return false }
         if let s = start, now < s { return false }
         if let e = end, now >= e { return false }
         return true
