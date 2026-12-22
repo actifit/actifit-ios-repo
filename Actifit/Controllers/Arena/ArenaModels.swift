@@ -258,7 +258,7 @@ struct ArenaRoutineDoc {
     init?(json o: [String: Any]) {
         id = str(o["id"])
         version = arenaInt(o["version"])
-        minutes = max(1, arenaInt(o["minutes"]))
+        minutes = min(max(1, arenaInt(o["minutes"])), 180)   // the bot allows up to 180
         safety = str(o["safety"])
         title = str(o["title"])
 
@@ -266,7 +266,7 @@ struct ArenaRoutineDoc {
         for name in ArenaRoutineDoc.levelOrder {
             guard let level = (o["levels"] as? [String: Any])?[name] as? [String: Any] else { continue }
             var seen = Set<String>()
-            let moves: [RawMove] = ((level["moves"] as? [[String: Any]]) ?? []).compactMap { m in
+            let moves: [RawMove] = ((level["moves"] as? [[String: Any]]) ?? []).prefix(50).compactMap { m in
                 let key = str(m["key"]), name = str(m["name"])
                 guard key.range(of: "^[a-z0-9-]{1,60}$", options: .regularExpression) != nil, !name.isEmpty,
                       seen.insert(key).inserted else { return nil }

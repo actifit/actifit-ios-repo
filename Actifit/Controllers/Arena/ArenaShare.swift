@@ -241,9 +241,11 @@ enum SignupLinksText {
             return Copy.text("signup_links_reason_cooldown", "You claimed signup links recently. You can claim again later.")
         case "unused_codes":
             return Copy.text("signup_links_reason_unused", "Use your current signup links before claiming new ones.")
-        case "signups_closed":
+        case "signups_closed", "disabled":
             return Copy.text("signup_links_reason_closed", "Free signups are closed right now. Try again later.")
-        case "banned", "blocked", "account_unverified":
+        case "account_unverified":   // the Hive account lookup failed: usually passes on a retry
+            return claimFailed
+        case "banned", "blocked":
             return Copy.text("signup_links_reason_account", "This account can't claim signup links.")
         default: return nil
         }

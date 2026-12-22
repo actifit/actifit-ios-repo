@@ -421,6 +421,8 @@ final class ArenaRoutineTests: XCTestCase {
         XCTAssertEqual(arenaInt(NSNumber(value: 12.7)), 12)
         XCTAssertEqual(arenaInt("30"), 30)
         XCTAssertEqual(arenaInt(nil), 0)
+        XCTAssertEqual(arenaInt(Double.nan), 0)        // a served threshold of "nan" (ArenaText prize line)
+        XCTAssertEqual(arenaInt(Double.infinity), 0)
     }
 
     /// Retro review I2: a claim refused with a reason code says why, in words.

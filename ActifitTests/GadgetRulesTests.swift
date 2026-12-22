@@ -305,7 +305,7 @@ final class GadgetDisplayTests: XCTestCase {
         // Name: same name ignoring case, lower level first.
         XCTAssertEqual(names([key("Boot", level: 2), key("boot", level: 1)], .name), ["boot", "Boot"])
         // Full ties keep the server's order.
-        XCTAssertEqual(names([key("x"), key("X"), key("x")], .name).count, 3)
+        XCTAssertEqual(names([key("x"), key("X"), key("x")], .name), ["x", "X", "x"])
         let same = [key("first", price: 5), key("second", price: 5)]
         XCTAssertEqual(names(same, .priceLow), ["first", "second"])
         XCTAssertEqual(names(same, .priceHigh), ["first", "second"])
