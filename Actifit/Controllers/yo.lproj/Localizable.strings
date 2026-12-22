@@ -593,3 +593,10 @@
 "gadget_max_per_user" = "Òpin: %1$ld fún ẹnì kọ̀ọ̀kan";
 "gadget_gift_pair_note" = "Ẹ̀bùn: nígbà tí o bá mú ẹ̀dà tí o rà ṣiṣẹ́, ọ̀rẹ́ tí o dárúkọ yóò gba ẹ̀dà tirẹ̀";
 "gadget_grants_badge" = "Ó wá pẹ̀lú àmì-ẹ̀yẹ %1$@ tó lópin";
+
+/* Arena routine doses (same keys as Android) */
+"arena_dose_reps" = "ìgbà %1$ld";
+"arena_dose_reps_side" = "%1$ld ní ẹ̀gbẹ́ kọ̀ọ̀kan";
+"arena_dose_hold" = "Dúró ṣinṣin fún ìṣẹ́jú-àáyá %1$ld";
+"arena_dose_hold_side" = "Dúró ṣinṣin fún ìṣẹ́jú-àáyá %1$ld, ní ẹ̀gbẹ́ kọ̀ọ̀kan";
+"arena_dose_rest" = "Ìsinmi ìṣẹ́jú-àáyá %1$ld láàárín àwọn ìpín";

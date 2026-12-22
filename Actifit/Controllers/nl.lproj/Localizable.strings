@@ -606,3 +606,10 @@
 "gadget_max_per_user" = "Limiet: %1$ld per persoon";
 "gadget_gift_pair_note" = "Cadeau: als je een gekocht exemplaar activeert, krijgt de vriend die je opgeeft een eigen exemplaar";
 "gadget_grants_badge" = "Inclusief de beperkte %1$@-badge";
+
+/* Arena routine doses (same keys as Android) */
+"arena_dose_reps" = "%1$ld herhalingen";
+"arena_dose_reps_side" = "%1$ld per kant";
+"arena_dose_hold" = "%1$ld s vasthouden";
+"arena_dose_hold_side" = "%1$ld s vasthouden, per kant";
+"arena_dose_rest" = "%1$ld s rust tussen sets";

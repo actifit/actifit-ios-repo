@@ -132,6 +132,14 @@ final class ArenaSpotlightQualityTests: XCTestCase {
         XCTAssertNil(ArenaSpotlightQuality.reason(own))
     }
 
+    /// Daily Hops (Feb 2027): its routine titles are prefill in every language, as the bot's.
+    func testDailyHopsTitlesArePrefill() {
+        for detail in ["Daily Hops routine (Hard)!", "Rutina Daily Hops · Difícil!", "روتين Daily Hops (صعب)…"] {
+            let p = ArenaShare.body(head: "Day 3/28 of the Daily Hops ✅", detail: detail, joinMe: "join me") + " Felt good again today"
+            XCTAssertNotNil(ArenaSpotlightQuality.reason(p), p)
+        }
+    }
+
     /// The bot strips "title + level" only for level names it knows: every app label must be one.
     func testEveryAppLevelLabelIsABotLevelName() throws {
         let bot = Set(ArenaSpotlightQuality.levelNames)

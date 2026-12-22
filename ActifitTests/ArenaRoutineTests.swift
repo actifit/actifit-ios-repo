@@ -327,7 +327,14 @@ final class ArenaRoutineTests: XCTestCase {
         XCTAssertEqual(std.moves[0].loopURL?.absoluteString, "https://actifit.io/img/arena/moves/wall-sit.webp")
         XCTAssertEqual(std.moves[0].loopSmallURL?.absoluteString, "https://actifit.io/img/arena/moves/wall-sit-sm.webp")
         XCTAssertNil(std.moves[1].loopURL)   // https only
-        XCTAssertEqual(ArenaText.dose(std.moves[0].dose), "3 sets · Hold 30 s")
+        XCTAssertEqual(ArenaText.dose(std.moves[0].dose), "3 × Hold 30 s")
+        XCTAssertEqual(ArenaText.doseWithRest(std.moves[0].dose), "3 × Hold 30 s\n30 s rest between sets")
+        XCTAssertEqual(ArenaText.doseWithRest(std.moves[1].dose), "Hold 20 s each side")
+        // Daily Hops serves reps with sets: the sets and the rest show, as on Android.
+        let hops = ArenaRoutine.Dose(kind: .reps, value: 10, perSide: true, sets: 5, restSeconds: 30)
+        XCTAssertEqual(ArenaText.dose(hops), "5 × 10 each side")
+        XCTAssertEqual(ArenaText.doseWithRest(hops), "5 × 10 each side\n30 s rest between sets")
+        XCTAssertEqual(ArenaText.dose(ArenaRoutine.Dose(kind: .reps, value: 10, perSide: false, sets: 3, restSeconds: 0)), "3 × 10 reps")
         XCTAssertEqual(ArenaText.dose(std.moves[1].dose), "Hold 20 s each side")
 
         XCTAssertEqual(doc.routine(level: "easy", language: "en").moves.first?.dose.value, 20)
