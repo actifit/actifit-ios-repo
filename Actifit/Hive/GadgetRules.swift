@@ -47,6 +47,18 @@ enum GadgetPurchase {
     /// The bought count to record when it couldn't be read.
     static let unknownCount = -1
 
+    /// Copies of gadgetId the user bought (received gifts don't count), from the bot's non-consumed
+    /// and consumed lists. Fetched one after the other, a copy used up in between is in both, so
+    /// each row counts once by its _id.
+    static func boughtCopies(_ rows: [[String: Any]], gadgetId: String) -> Int {
+        var seen = Set<String>()
+        return rows.filter { row in
+            guard (row["gadget"] as? String) == gadgetId, (row["source"] as? String) != "gift" else { return false }
+            guard let id = row["_id"] else { return true }
+            return seen.insert("\(id)").inserted
+        }.count
+    }
+
     /// Whether a purchase signed with ownedBefore bought copies has gone through, now that the
     /// user has ownedNow. nil (a record from before the count was kept): any owned copy settles it.
     static func settled(ownedBefore: Int?, ownedNow: Int) -> Bool {

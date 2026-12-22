@@ -459,9 +459,8 @@ final class MarketViewController: UIViewController {
             product.remainingBoosts = product.validityVal - consumedCount
         }
         product.totalBought = bought
-        product.boughtCopies = !(nonConsumedLoaded && consumedLoaded) ? nil : (nonConsumed + consumed).filter {
-            ($0["gadget"] as? String) == product.id && ($0["source"] as? String) != "gift"
-        }.count
+        product.boughtCopies = !(nonConsumedLoaded && consumedLoaded) ? nil
+            : GadgetPurchase.boughtCopies(nonConsumed + consumed, gadgetId: product.id)
         // Consumed count for this gadget
         product.totalConsumed = consumed.filter { ($0["gadget"] as? String) == product.id }.count
 
@@ -560,9 +559,30 @@ final class MarketViewController: UIViewController {
 
     private func payAfit(_ product: MarketProduct) {
         showLoader(true)
-        GadgetService.buyWithAfit(user: username, gadgetId: product.id, ownedCopies: product.boughtCopies ?? GadgetPurchase.unknownCount) { [weak self] ok, message in
-            self?.finish(product, ok: ok, message: message, newState: nil, success: "Gadget purchased. You can now activate it.")
+        boughtCopiesNow(product) { [weak self] owned in
+            guard let self = self else { return }
+            GadgetService.buyWithAfit(user: self.username, gadgetId: product.id, ownedCopies: owned) { [weak self] ok, message in
+                self?.finish(product, ok: ok, message: message, newState: nil, success: "Gadget purchased. You can now activate it.")
+            }
         }
+    }
+
+    /// The bought count read just before signing, not from the last Market load: a copy bought
+    /// since (here, on the web or another phone) would make the record look settled. Unknown
+    /// (never settled by the count) if either list fails to load.
+    private func boughtCopiesNow(_ product: MarketProduct, then go: @escaping (Int) -> Void) {
+        func rows(_ info: Any?) -> [[String: Any]]? {
+            return (info as? String).flatMap { (try? JSONSerialization.jsonObject(with: $0.utf8Data())) as? [[String: Any]] }
+        }
+        let done: (Int) -> Void = { owned in DispatchQueue.main.async { go(owned) } }
+        let unknown: (NSError) -> Void = { _ in done(GadgetPurchase.unknownCount) }
+        API().getNonConsumedGadgets(username: username, completion: { [weak self] info, _ in
+            guard let self = self, let live = rows(info) else { return done(GadgetPurchase.unknownCount) }
+            API().getConsumedGadgets(username: self.username, completion: { info, _ in
+                guard let used = rows(info) else { return done(GadgetPurchase.unknownCount) }
+                done(GadgetPurchase.boughtCopies(live + used, gadgetId: product.id))
+            }, failure: unknown)
+        }, failure: unknown)
     }
 
     private func buyWithHive(_ product: MarketProduct) {
@@ -610,9 +630,12 @@ final class MarketViewController: UIViewController {
         alert.addAction(UIAlertAction(title: GadgetText.hiveConfirmPay, style: .default) { [weak self] _ in
             guard let self = self else { return }
             self.showLoader(true)
-            GadgetService.buyWithHive(user: self.username, gadgetId: product.id, amount: amount, activeKey: activeKey,
-                                      ownedCopies: product.boughtCopies ?? GadgetPurchase.unknownCount) { [weak self] ok, message in
-                self?.finish(product, ok: ok, message: message, newState: nil, success: "Gadget purchased. You can now activate it.")
+            self.boughtCopiesNow(product) { [weak self] owned in
+                guard let self = self else { return }
+                GadgetService.buyWithHive(user: self.username, gadgetId: product.id, amount: amount, activeKey: activeKey,
+                                          ownedCopies: owned) { [weak self] ok, message in
+                    self?.finish(product, ok: ok, message: message, newState: nil, success: "Gadget purchased. You can now activate it.")
+                }
             }
         })
         present(alert, animated: true)

@@ -309,4 +309,20 @@ final class GadgetDisplayTests: XCTestCase {
         XCTAssertFalse(GadgetPurchase.settled(ownedBefore: nil, ownedNow: 0))
     }
 
+    /// Retro reviews of #56: a copy used up between the two list fetches is in both lists, and
+    /// received gifts aren't bought copies.
+    func testBoughtCopiesCountEachRowOnce() {
+        let id = "5f1b2c3d4e5f6a7b8c9d0e1f"
+        let rows: [[String: Any]] = [
+            ["_id": "a", "gadget": id, "status": "active"],
+            ["_id": "a", "gadget": id, "status": "consumed"],   // the same copy, seen in both lists
+            ["_id": "b", "gadget": id, "status": "bought"],
+            ["_id": "c", "gadget": id, "source": "gift"],
+            ["_id": "d", "gadget": "other"],
+            ["gadget": id],                                        // no _id: still counted
+        ]
+        XCTAssertEqual(GadgetPurchase.boughtCopies(rows, gadgetId: id), 3)
+        XCTAssertEqual(GadgetPurchase.boughtCopies([], gadgetId: id), 0)
+    }
+
 }
