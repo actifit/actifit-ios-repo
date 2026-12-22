@@ -189,15 +189,23 @@ extension UserDefaults {
     }
   }
 
+  /// The Hive active key, kept in the Keychain (it moves real funds). A copy left in the plist by
+  /// an older build moves there on first read.
   var activeKey : String {
     get {
-
-      return string(forKey: UserDefaultKeys.activeKey.rawValue) ?? ""
+      if let legacy = string(forKey: UserDefaultKeys.activeKey.rawValue) {
+        if !legacy.isEmpty && KeychainSecret.string(UserDefaults.activeKeyService) == nil {
+          guard KeychainSecret.set(legacy, UserDefaults.activeKeyService) else { return legacy }
+        }
+        removeObject(forKey: UserDefaultKeys.activeKey.rawValue)
+      }
+      return KeychainSecret.string(UserDefaults.activeKeyService) ?? ""
     } set {
-
-      set(newValue, forKey: UserDefaultKeys.activeKey.rawValue)
+      removeObject(forKey: UserDefaultKeys.activeKey.rawValue)
+      KeychainSecret.set(newValue, UserDefaults.activeKeyService)
     }
   }
+  static let activeKeyService = "io.actifit.activeKey"
 
   var fundPassword : String {
     get {
