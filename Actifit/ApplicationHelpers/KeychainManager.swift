@@ -118,14 +118,19 @@ enum KeychainSecret {
         return String(data: data, encoding: .utf8)
     }
 
-    /// Empty deletes it. False when the Keychain refused to store it.
+    /// Empty deletes it. False when the Keychain refused; the old value is then left as it was.
     @discardableResult
     static func set(_ value: String, _ service: String) -> Bool {
         let match: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service]
-        SecItemDelete(match as CFDictionary)
-        guard !value.isEmpty else { return true }
+        guard !value.isEmpty else {
+            let status = SecItemDelete(match as CFDictionary)
+            return status == errSecSuccess || status == errSecItemNotFound
+        }
+        let data = Data(value.utf8)
+        let status = SecItemUpdate(match as CFDictionary, [kSecValueData as String: data] as CFDictionary)
+        guard status == errSecItemNotFound else { return status == errSecSuccess }
         var add = match
-        add[kSecValueData as String] = Data(value.utf8)
+        add[kSecValueData as String] = data
         add[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
         return SecItemAdd(add as CFDictionary, nil) == errSecSuccess
     }
