@@ -409,4 +409,52 @@ final class ArenaRoutineTests: XCTestCase {
                        "{\"op\":\"checkin\",\"v\":1,\"challenge_id\":\"def_mobility_14d\"}")
         XCTAssertEqual(ArenaLogic.opJson("join", challengeId: "a@b"), "{\"op\":\"join\",\"v\":1,\"challenge_id\":\"a@b\"}")
     }
+
+    /// Retro review I2 (#54): numbers that would trap Int() never crash the routine player.
+    func testArenaNumbersNeverTrap() {
+        XCTAssertEqual(arenaInt("nan"), 0)
+        XCTAssertEqual(arenaInt("inf"), 0)
+        XCTAssertEqual(arenaInt("-inf"), 0)
+        XCTAssertEqual(arenaInt(1e300), 1_000_000_000)
+        XCTAssertEqual(arenaInt("1e300"), 1_000_000_000)
+        XCTAssertEqual(arenaInt(-1e300), -1_000_000_000)
+        XCTAssertEqual(arenaInt(NSNumber(value: 12.7)), 12)
+        XCTAssertEqual(arenaInt("30"), 30)
+        XCTAssertEqual(arenaInt(nil), 0)
+    }
+
+    /// Retro review I2: a claim refused with a reason code says why, in words.
+    func testSignupLinkRefusalReadsTheReason() {
+        let saved = UserDefaults.standard.string(forKey: "Localizr_current_locale")
+        defer { UserDefaults.standard.set(saved, forKey: "Localizr_current_locale") }
+        UserDefaults.standard.removeObject(forKey: "Localizr_current_locale")
+        XCTAssertEqual(SignupLinks.refusal(["error": "not eligible", "reason": "not_enough_reports"]),
+                       "You need 6 rewarded activity reports in the last 60 days to claim.")
+        XCTAssertEqual(SignupLinks.refusal(["error": "not eligible", "reason": "promo_account"]),
+                       "Accounts created with a signup code can't claim signup links.")
+        for code in ["account_too_new", "cooldown", "unused_codes", "signups_closed", "banned", "blocked", "account_unverified"] {
+            XCTAssertNotNil(SignupLinksText.reason(code), code)
+        }
+        // A reason this build doesn't know: the server's own text, as before.
+        XCTAssertEqual(SignupLinks.refusal(["error": "not eligible", "reason": "something_new"]), "not eligible")
+        XCTAssertNil(SignupLinks.refusal(["status": "success"]))
+    }
+
+
+    /// Hostile served numbers parse to bounded doses (Android's MAX_DOSE_VALUE 3600, MAX_SETS 20).
+    func testServedDoseNumbersAreBounded() {
+        var json = holdStrongJson
+        json["version"] = "nan"
+        json["minutes"] = 1e300
+        json["levels"] = ["standard": ["moves": [
+            ["key": "wall-sit", "name": "Wall sit", "dose": ["type": "reps", "value": 1e300, "sets": "inf", "rest_s": "1e300"]],
+            ["key": "plank", "name": "Plank", "dose": ["type": "hold", "value": "nan", "sets": 50, "rest_s": -5]]]]]
+        guard let doc = ArenaRoutineDoc(json: json) else { return XCTFail("doc") }
+        XCTAssertEqual(doc.version, 0)
+        let r = doc.routine(level: nil, language: "en")
+        XCTAssertEqual(r.moves.map { $0.dose.value }, [3600, 0])
+        XCTAssertEqual(r.moves.map { $0.dose.sets }, [1, 20])
+        XCTAssertEqual(r.moves.map { $0.dose.restSeconds }, [3600, 0])
+    }
+
 }

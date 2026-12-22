@@ -652,3 +652,18 @@
 "arena_dose_hold" = "%1$ld s a aguentar";
 "arena_dose_hold_side" = "%1$ld s a aguentar, de cada lado";
 "arena_dose_rest" = "%1$ld s de descanso entre séries";
+
+/* Free signup links: labels and why a claim was refused (bot earned_signups) */
+"signup_links_button" = "Links de registo gratuitos";
+"signup_links_none" = "De momento não tens links de registo gratuitos.";
+"signup_links_claim_failed" = "Não foi possível pedir os teus links agora. Tenta mais tarde.";
+"signup_links_copy" = "Copiar link";
+"signup_links_share" = "Partilhar link";
+"signup_links_rules" = "Publica 6 relatórios de atividade Actifit recompensados em 60 dias para pedir 5 links de registo gratuitos para os teus amigos. A tua conta Hive tem de ter pelo menos 90 dias e não pode ter sido criada com um código de registo. Depois de usados os links, publica mais 6 relatórios recompensados para pedir de novo.";
+"signup_links_reason_reports" = "Precisas de 6 relatórios de atividade recompensados nos últimos 60 dias para pedir.";
+"signup_links_reason_too_new" = "A tua conta Hive tem de ter pelo menos 90 dias para pedir links de registo.";
+"signup_links_reason_promo" = "Contas criadas com um código de registo não podem pedir links de registo.";
+"signup_links_reason_cooldown" = "Pediste links de registo há pouco tempo. Podes pedir de novo mais tarde.";
+"signup_links_reason_unused" = "Usa os teus links de registo atuais antes de pedir novos.";
+"signup_links_reason_closed" = "Os registos gratuitos estão fechados de momento. Tenta mais tarde.";
+"signup_links_reason_account" = "Esta conta não pode pedir links de registo.";

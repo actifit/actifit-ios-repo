@@ -600,3 +600,18 @@
 "arena_dose_hold" = "Dúró ṣinṣin fún ìṣẹ́jú-àáyá %1$ld";
 "arena_dose_hold_side" = "Dúró ṣinṣin fún ìṣẹ́jú-àáyá %1$ld, ní ẹ̀gbẹ́ kọ̀ọ̀kan";
 "arena_dose_rest" = "Ìsinmi ìṣẹ́jú-àáyá %1$ld láàárín àwọn ìpín";
+
+/* Free signup links: labels and why a claim was refused (bot earned_signups) */
+"signup_links_button" = "Àwọn ìjápọ̀ ìforúkọsílẹ̀ ọ̀fẹ́";
+"signup_links_none" = "O kò ní ìjápọ̀ ìforúkọsílẹ̀ ọ̀fẹ́ kankan báyìí.";
+"signup_links_claim_failed" = "A kò lè gba àwọn ìjápọ̀ rẹ báyìí. Gbìyànjú lẹ́yìn náà.";
+"signup_links_copy" = "Ṣe àdàkọ ìjápọ̀";
+"signup_links_share" = "Pín ìjápọ̀";
+"signup_links_rules" = "Fi ìròyìn iṣẹ́ Actifit mẹ́fà tí a san èrè fún ránṣẹ́ láàárín ọjọ́ 60 láti gba ìjápọ̀ ìforúkọsílẹ̀ ọ̀fẹ́ márùn-ún fún àwọn ọ̀rẹ́ rẹ. Àkọọ́lẹ̀ Hive rẹ gbọ́dọ̀ ti pé ọjọ́ 90 ó kéré tán, kò sì gbọ́dọ̀ jẹ́ èyí tí a fi kóòdù ìforúkọsílẹ̀ ṣe. Lẹ́yìn tí a bá ti lo àwọn ìjápọ̀ rẹ, fi ìròyìn mẹ́fà mìíràn tí a san èrè fún ránṣẹ́ láti tún gbà.";
+"signup_links_reason_reports" = "O nílò ìròyìn iṣẹ́ mẹ́fà tí a san èrè fún láàárín ọjọ́ 60 tó kọjá láti gbà.";
+"signup_links_reason_too_new" = "Àkọọ́lẹ̀ Hive rẹ gbọ́dọ̀ ti pé ọjọ́ 90 ó kéré tán láti gba ìjápọ̀ ìforúkọsílẹ̀.";
+"signup_links_reason_promo" = "Àwọn àkọọ́lẹ̀ tí a fi kóòdù ìforúkọsílẹ̀ ṣe kò lè gba ìjápọ̀ ìforúkọsílẹ̀.";
+"signup_links_reason_cooldown" = "O ti gba ìjápọ̀ ìforúkọsílẹ̀ láìpẹ́. O lè tún gbà lẹ́yìn náà.";
+"signup_links_reason_unused" = "Lo àwọn ìjápọ̀ ìforúkọsílẹ̀ tí o ní báyìí kí o tó gba tuntun.";
+"signup_links_reason_closed" = "Ìforúkọsílẹ̀ ọ̀fẹ́ ti di títì báyìí. Gbìyànjú lẹ́yìn náà.";
+"signup_links_reason_account" = "Àkọọ́lẹ̀ yìí kò lè gba ìjápọ̀ ìforúkọsílẹ̀.";

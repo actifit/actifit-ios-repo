@@ -615,3 +615,18 @@
 "arena_dose_hold" = "%1$ld s di tenuta";
 "arena_dose_hold_side" = "%1$ld s di tenuta, per lato";
 "arena_dose_rest" = "%1$ld s di recupero tra le serie";
+
+/* Free signup links: labels and why a claim was refused (bot earned_signups) */
+"signup_links_button" = "Link di iscrizione gratuiti";
+"signup_links_none" = "Al momento non hai link di iscrizione gratuiti.";
+"signup_links_claim_failed" = "Impossibile richiedere i tuoi link in questo momento. Riprova più tardi.";
+"signup_links_copy" = "Copia link";
+"signup_links_share" = "Condividi link";
+"signup_links_rules" = "Pubblica 6 report di attività Actifit premiati entro 60 giorni per richiedere 5 link di iscrizione gratuiti per i tuoi amici. Il tuo account Hive deve avere almeno 90 giorni e non essere stato creato con un codice di iscrizione. Quando i tuoi link sono stati usati, pubblica altri 6 report premiati per richiederli di nuovo.";
+"signup_links_reason_reports" = "Per richiederli servono 6 report di attività premiati negli ultimi 60 giorni.";
+"signup_links_reason_too_new" = "Il tuo account Hive deve avere almeno 90 giorni per richiedere link di iscrizione.";
+"signup_links_reason_promo" = "Gli account creati con un codice di iscrizione non possono richiedere link di iscrizione.";
+"signup_links_reason_cooldown" = "Hai richiesto dei link di iscrizione di recente. Potrai richiederli di nuovo più avanti.";
+"signup_links_reason_unused" = "Usa i tuoi link di iscrizione attuali prima di richiederne di nuovi.";
+"signup_links_reason_closed" = "Le iscrizioni gratuite sono chiuse al momento. Riprova più tardi.";
+"signup_links_reason_account" = "Questo account non può richiedere link di iscrizione.";

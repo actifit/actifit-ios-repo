@@ -253,6 +253,9 @@ final class BadgeWaveTests: XCTestCase {
         // The server's word wins when its value lags the catalog's target.
         p = progress(#"[{"id":"explorer","value":4,"claimedLevel":0,"next":{"level":1,"badge":"explorer_lev_1","target":5,"claimable":true}}]"#)!
         XCTAssertEqual(BadgeLogic.readyLevels(explorer, p.families["explorer"]), [1])
+        // Exactly on a target counts as reached (target <= value).
+        p = progress(#"[{"id":"explorer","value":10,"claimedLevel":0,"next":{"level":1,"badge":"explorer_lev_1","target":5,"claimable":true}}]"#)!
+        XCTAssertEqual(BadgeLogic.readyLevels(explorer, p.families["explorer"]), [1, 2])
     }
 
     func testCardCopy() {
