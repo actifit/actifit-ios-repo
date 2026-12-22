@@ -28,7 +28,7 @@ final class SettingsLogicTests: XCTestCase {
         // A type the server lists but this screen doesn't: kept as the server had it.
         let kept = SettingsLogic.mergedServerSettings(["comments": false], blurt: true, notificationsActive: false, types: [])
         XCTAssertEqual(kept["comments"] as? Bool, false)
-        XCTAssertEqual(kept["post_target_bchain"] as? String, "HIVE|Blurt")
+        XCTAssertEqual(kept["post_target_bchain"] as? String, "BOTH")
     }
 
     func testOnlySuccessTrueIsSaved() {
@@ -48,5 +48,19 @@ final class SettingsLogicTests: XCTestCase {
         XCTAssertEqual(SettingsLogic.postsToBlurt(["HIVE"]), false)
         XCTAssertNil(SettingsLogic.postsToBlurt(nil))
         XCTAssertNil(SettingsLogic.postsToBlurt(3))
+        XCTAssertEqual(SettingsLogic.postsToBlurt("ALL"), true)
+    }
+
+    /// Retro reviews of #59: a category the doc doesn't list is on (else the first save turned it
+    /// off), and only {settings} or an empty {} reply counts as the account's document.
+    func testMissingCategoryIsOnAndOnlyARealDocIsMerged() {
+        XCTAssertTrue(SettingsLogic.isOn([:], "arena"))
+        XCTAssertTrue(SettingsLogic.isOn(["arena": true], "arena"))
+        XCTAssertFalse(SettingsLogic.isOn(["arena": false], "arena"))
+        XCTAssertTrue(SettingsLogic.isOn(["arena": "no"], "arena"))
+        XCTAssertEqual(SettingsLogic.serverDoc(["user": "a", "settings": ["x": 1]])?["x"] as? Int, 1)
+        XCTAssertEqual(SettingsLogic.serverDoc([:])?.count, 0)
+        XCTAssertNil(SettingsLogic.serverDoc(["error": "Invalid request"]))
+        XCTAssertNil(SettingsLogic.serverDoc(["user": "a", "settings": ["x"]]))
     }
 }

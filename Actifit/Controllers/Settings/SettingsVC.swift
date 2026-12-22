@@ -40,6 +40,10 @@ final class SettingsVC: UIViewController {
   /// Edited on screen since it appeared: a late server reply must not undo it.
   private var blurtEdited = false
   private var notificationsEdited = false
+  /// Notification types ticked or unticked on screen since it opened: a late server reply keeps them.
+  private var editedTypes = Set<String>()
+  /// Bumped by each successful save, so a load reply that started before it can't roll it back.
+  private var serverGeneration = 0
 
   private typealias Payout = SettingsLogic.Payout
 
@@ -80,6 +84,7 @@ final class SettingsVC: UIViewController {
     // Kept alive in the More tab: what's on screen must match what was saved, not an unsaved edit.
     blurtEdited = false
     notificationsEdited = false
+    editedTypes = []
     readSavedState()
     render()
     backButton.isHidden = (navigationController?.viewControllers.first === self) || navigationController == nil
@@ -305,7 +310,7 @@ final class SettingsVC: UIViewController {
     for n in notificationTypes {
       notificationList.addArrangedSubview(checkbox(n.name, checked: n.isSelected, size: 15) { [weak self] on in
         n.changeSelection(selected: on)
-        self?.notificationsEdited = true
+        self?.editedTypes.insert(n.category)
       })
     }
     notificationList.isHidden = !notificationsActive || notificationTypes.isEmpty
@@ -540,7 +545,7 @@ final class SettingsVC: UIViewController {
         self.saveButton.isEnabled = true
         return self.showToast(message: SettingsText.saveFailed)
       }
-      self.serverDoc = doc
+      self.applyServerDoc(doc)
       self.sendServerSettings(username, base: doc)
     }
   }
@@ -556,6 +561,7 @@ final class SettingsVC: UIViewController {
         guard let self = self else { return }
         self.saveButton.isEnabled = true
         if ok {
+          self.serverGeneration += 1
           self.serverDoc = doc
           self.serverNotificationsActive = sentActive
           self.serverPostToBlurt = sentBlurt
@@ -658,36 +664,38 @@ final class SettingsVC: UIViewController {
 
   private func loadServerSettings() {
     guard let username = User.current()?.steemit_username, !username.isEmpty else { return }
+    let generation = serverGeneration
     fetchServerDoc(username) { [weak self] settings in
-      guard let self = self, let settings = settings else { return }
-      self.serverDoc = settings
-      if !self.notificationsEdited {
-        for n in self.notificationTypes {
-          if let on = settings[n.category] as? Bool { n.changeSelection(selected: on) }
-        }
-      }
-      if let active = settings["notifications_active"] as? Bool {
-        self.serverNotificationsActive = active
-        if !self.notificationsEdited { self.notificationsActive = active }
-        // Foreground pushes follow the account's setting without waiting for a save.
-        UserDefaults.standard.set(active, forKey: "notifications")
-      }
-      if let blurt = SettingsLogic.postsToBlurt(settings["post_target_bchain"]) {
-        self.serverPostToBlurt = blurt
-        if !self.blurtEdited { self.postToBlurt = blurt }
-      }
-      // Only the server-backed choices change: other edits on screen (a typed active key, a
-      // picked time or language) stay as they are.
-      self.render()
+      guard let self = self, let settings = settings, generation == self.serverGeneration else { return }
+      self.applyServerDoc(settings)
     }
   }
 
+  /// The account's server document onto the screen. Only the server-backed choices the user hasn't
+  /// changed here move: other edits (a typed active key, a picked time or language) stay.
+  private func applyServerDoc(_ settings: [String: Any]) {
+    serverDoc = settings
+    for n in notificationTypes where !editedTypes.contains(n.category) {
+      n.changeSelection(selected: SettingsLogic.isOn(settings, n.category))
+    }
+    let active = SettingsLogic.isOn(settings, "notifications_active")
+    serverNotificationsActive = active
+    if !notificationsEdited { notificationsActive = active }
+    // Foreground pushes follow the account's setting without waiting for a save.
+    UserDefaults.standard.set(active, forKey: "notifications")
+    if let blurt = SettingsLogic.postsToBlurt(settings["post_target_bchain"]) {
+      serverPostToBlurt = blurt
+      if !blurtEdited { postToBlurt = blurt }
+    }
+    render()
+  }
+
   /// GET /userSettings/:user: the "settings" document, [:] when the account has none yet, nil
-  /// when it couldn't be read. Main queue.
+  /// when it couldn't be read (SettingsLogic.serverDoc). Main queue.
   private func fetchServerDoc(_ username: String, done: @escaping ([String: Any]?) -> Void) {
-    APIMaster.getUserSettings(params: username, completion: { info, _ in
+    APIMaster.getUserSettings(params: username, completion: { info, status in
       let json = (info as? String).flatMap { (try? JSONSerialization.jsonObject(with: $0.utf8Data())) as? [String: Any] }
-      let doc: [String: Any]? = json.map { ($0["settings"] as? [String: Any]) ?? [:] }
+      let doc = (status == nil || status == 200) ? json.flatMap(SettingsLogic.serverDoc) : nil
       DispatchQueue.main.async { done(doc) }
     }, failure: { _ in DispatchQueue.main.async { done(nil) } })
   }
