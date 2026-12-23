@@ -625,3 +625,9 @@
 "signup_links_reason_unused" = "Nutze zuerst deine aktuellen Anmelde-Links, bevor du neue abholst.";
 "signup_links_reason_closed" = "Kostenlose Anmeldungen sind gerade geschlossen. Versuche es später erneut.";
 "signup_links_reason_account" = "Dieses Konto kann keine Anmelde-Links abholen.";
+
+/* Share screen */
+"share_screen_title" = "Teile deinen Erfolg!";
+"share_close" = "Schließen";
+"share_card_note" = "Diese Karte wird als Bild geteilt.";
+"share_card_button" = "Teilen";

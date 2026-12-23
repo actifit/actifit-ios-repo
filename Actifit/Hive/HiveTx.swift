@@ -384,6 +384,18 @@ enum HiveURL {
         let allowed = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
         return s.addingPercentEncoding(withAllowedCharacters: allowed) ?? ""
     }
+
+    /// A valid Hive account name: 3-16 characters, dot-separated parts of at least 3, each
+    /// starting with a letter and ending with a letter or digit (so never "." or "..").
+    static func isAccountName(_ s: String) -> Bool {
+        guard (3...16).contains(s.count) else { return false }
+        let lower = Set("abcdefghijklmnopqrstuvwxyz"), digits = Set("0123456789")
+        return s.split(separator: ".", omittingEmptySubsequences: false).allSatisfy { part in
+            guard part.count >= 3, let first = part.first, let last = part.last,
+                  lower.contains(first), lower.contains(last) || digits.contains(last) else { return false }
+            return part.allSatisfy { lower.contains($0) || digits.contains($0) || $0 == "-" }
+        }
+    }
 }
 
 enum HiveHex {

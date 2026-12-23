@@ -615,3 +615,9 @@
 "signup_links_reason_unused" = "Lo àwọn ìjápọ̀ ìforúkọsílẹ̀ tí o ní báyìí kí o tó gba tuntun.";
 "signup_links_reason_closed" = "Ìforúkọsílẹ̀ ọ̀fẹ́ ti di títì báyìí. Gbìyànjú lẹ́yìn náà.";
 "signup_links_reason_account" = "Àkọọ́lẹ̀ yìí kò lè gba ìjápọ̀ ìforúkọsílẹ̀.";
+
+/* Share screen */
+"share_screen_title" = "Pín àṣeyọrí rẹ!";
+"share_close" = "Pa á dé";
+"share_card_note" = "A ó pín káàdì yìí gẹ́gẹ́ bí àwòrán.";
+"share_card_button" = "Pín";

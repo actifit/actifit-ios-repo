@@ -625,3 +625,9 @@
 "signup_links_reason_unused" = "नए लिंक क्लेम करने से पहले अपने मौजूदा साइनअप लिंक इस्तेमाल करें।";
 "signup_links_reason_closed" = "मुफ़्त साइनअप अभी बंद हैं। बाद में फिर कोशिश करें।";
 "signup_links_reason_account" = "यह खाता साइनअप लिंक क्लेम नहीं कर सकता।";
+
+/* Share screen */
+"share_screen_title" = "अपनी सफलता साझा करें!";
+"share_close" = "बंद करें";
+"share_card_note" = "यह कार्ड एक छवि के रूप में साझा किया जाएगा।";
+"share_card_button" = "साझा करें";

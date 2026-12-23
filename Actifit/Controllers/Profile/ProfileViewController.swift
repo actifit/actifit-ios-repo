@@ -37,8 +37,9 @@ final class ProfileViewController: UIViewController {
     private let auraView = AuraView()
     /// Snow while this athlete has an active holiday gadget; the glass globe too with a Snow Globe.
     private let snowGlobe = HolidaySnowView()
-    private var hasSnowGlobe = false
     private var hasHolidayGadget = false
+    /// Whether loadSnowGlobe has answered, so the share screen can start on the right card.
+    private var holidayChecked = false
     private let avatarView = UIImageView()
     private let metricsLegend = UILabel()
     private let tierLabel = UILabel()
@@ -682,20 +683,10 @@ final class ProfileViewController: UIViewController {
 
     /// Snow for any active holiday gadget; the globe for a Snow Globe (GET /activeCosmetics/:user).
     private func loadSnowGlobe() {
-        let group = DispatchGroup()
-        var globe = false
-        var seasonal = false
-        group.enter()
-        HolidaySnow.getJSON("activeCosmetics/" + HiveURL.component(username)) { json in
-            globe = GadgetDisplay.hasSnowGlobe(json, now: Date())
-            group.leave()
-        }
-        group.enter()
-        HolidaySnow.hasSeasonalActive(user: username) { seasonal = $0; group.leave() }
-        group.notify(queue: .main) { [weak self] in
+        HolidaySnow.status(user: username) { [weak self] seasonal, globe in
             guard let self = self else { return }
-            self.hasSnowGlobe = globe
             self.hasHolidayGadget = seasonal || globe
+            self.holidayChecked = true
             self.snowGlobe.globe = globe
             self.snowGlobe.isHidden = !self.hasHolidayGadget
             if self.hasHolidayGadget { self.snowGlobe.start() }
@@ -775,14 +766,8 @@ final class ProfileViewController: UIViewController {
     }
 
     @objc private func shareCard() {
-        let text = "I've done \(todaySteps) steps today on Actifit! 🏃 Rank \(rankValue)."
-        // With a holiday gadget the card is a winter picture (with the globe for a Snow Globe).
-        let items: [Any] = hasHolidayGadget
-            ? [HolidaySnowView.card(user: username, steps: todaySteps, rank: rankValue, avatar: avatarView.image, globe: hasSnowGlobe), text]
-            : [text]
-        let vc = UIActivityViewController(activityItems: items, applicationActivities: nil)
-        vc.popoverPresentationController?.sourceView = view
-        present(vc, animated: true)
+        ShareCardViewController.present(from: self, user: username, steps: todaySteps, rank: rankValue, avatar: avatarView.image,
+                                        holiday: holidayChecked ? (hasHolidayGadget, snowGlobe.globe) : nil)
     }
 
     @objc private func pickCompanion() {
@@ -959,26 +944,31 @@ final class HolidaySnowView: UIView {
         ctx.restoreGState()
     }
 
-    /// The shared report card in a winter frame; with `globe`, the Snow Globe's glass globe.
-    static func card(user: String, steps: Int, rank: String, avatar: UIImage?, globe: Bool) -> UIImage {
+    /// The shared report card: in a winter frame with snow when `festive` (with `globe`, the Snow
+    /// Globe's glass globe), else plain Actifit red.
+    static func card(user: String, steps: Int, rank: String, avatar: UIImage?, globe: Bool, festive: Bool = true) -> UIImage {
         let size = CGSize(width: 1080, height: 1080)
         UIGraphicsBeginImageContextWithOptions(size, true, 1)
         defer { UIGraphicsEndImageContext() }
         guard let ctx = UIGraphicsGetCurrentContext() else { return UIImage() }
-        let colors = [UIColor(red: 0.05, green: 0.16, blue: 0.33, alpha: 1).cgColor,
-                      UIColor(red: 0.16, green: 0.42, blue: 0.66, alpha: 1).cgColor] as CFArray
+        let colors = (festive
+            ? [UIColor(red: 0.05, green: 0.16, blue: 0.33, alpha: 1).cgColor, UIColor(red: 0.16, green: 0.42, blue: 0.66, alpha: 1).cgColor]
+            : [UIColor(red: 0.75, green: 0.02, blue: 0.1, alpha: 1).cgColor, UIColor(red: 1, green: 0.27, blue: 0.33, alpha: 1).cgColor]) as CFArray
         if let g = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: [0, 1]) {
             ctx.drawLinearGradient(g, start: .zero, end: CGPoint(x: 0, y: size.height), options: [])
         }
         // Snow: a fixed pseudo-random scatter of crystals, one per column slice, the same on every card.
         var seed: UInt32 = 7
         func next() -> CGFloat { seed = seed &* 1103515245 &+ 12345; return CGFloat(seed >> 8 & 0xFFFF) / 65536 }
-        for i in 0..<70 {
+        for i in 0..<(festive ? 70 : 0) {
             let x = GadgetDisplay.columnX(i % 35, of: 35, jitter: next(), width: 1080)
             drawCrystal(ctx, at: CGPoint(x: x, y: next() * 1080), r: 9 + 12 * next(),
                         color: UIColor(white: 1, alpha: 0.85), angle: next() * .pi)
         }
-        if globe {
+        if !festive {
+            UIColor.white.setStroke()
+            let ring = UIBezierPath(ovalIn: CGRect(x: 384, y: 254, width: 312, height: 312)); ring.lineWidth = 8; ring.stroke()
+        } else if globe {
             let g = CGRect(x: 240, y: 110, width: 600, height: 600)
             UIColor(red: 0.85, green: 0.94, blue: 1, alpha: 0.18).setFill()
             UIBezierPath(ovalIn: g).fill()
@@ -1017,7 +1007,7 @@ final class HolidaySnowView: UIView {
         let n = NumberFormatter.localizedString(from: NSNumber(value: steps), number: .decimal)
         line("@" + user, y: 780, size: 54, weight: .bold)
         line(n + " steps today  ·  Rank " + rank, y: 860, size: 44, weight: .semibold)
-        line("❄︎ actifit.io ❄︎", y: 960, size: 36, weight: .medium)
+        line(festive ? "❄︎ actifit.io ❄︎" : "actifit.io", y: 960, size: 36, weight: .medium)
         return UIGraphicsGetImageFromCurrentImageContext() ?? UIImage()
     }
 }
@@ -1030,6 +1020,22 @@ enum HolidaySnow {
         URLSession.shared.dataTask(with: request) { data, _, _ in
             done(data.flatMap { try? JSONSerialization.jsonObject(with: $0) })
         }.resume()
+    }
+
+    /// (seasonal gadget active, Snow Globe showing) for `user`, on the main queue.
+    static func status(user: String, done: @escaping (Bool, Bool) -> Void) {
+        guard HiveURL.isAccountName(user) else { return DispatchQueue.main.async { done(false, false) } }
+        let group = DispatchGroup()
+        var globe = false
+        var seasonal = false
+        group.enter()
+        getJSON("activeCosmetics/" + HiveURL.component(user)) { json in
+            globe = GadgetDisplay.hasSnowGlobe(json, now: Date())
+            group.leave()
+        }
+        group.enter()
+        hasSeasonalActive(user: user) { seasonal = $0; group.leave() }
+        group.notify(queue: .main) { done(seasonal, globe) }
     }
 
     /// Whether `user` has an active holiday (specialevent) gadget. Calls back on any queue.

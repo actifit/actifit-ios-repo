@@ -595,3 +595,9 @@
 "signup_links_reason_unused" = "새 링크를 받기 전에 지금 있는 가입 링크를 먼저 사용하세요.";
 "signup_links_reason_closed" = "지금은 무료 가입이 닫혀 있습니다. 나중에 다시 시도하세요.";
 "signup_links_reason_account" = "이 계정은 가입 링크를 받을 수 없습니다.";
+
+/* Share screen */
+"share_screen_title" = "성공을 공유하세요!";
+"share_close" = "닫기";
+"share_card_note" = "이 카드는 이미지로 공유됩니다.";
+"share_card_button" = "공유";

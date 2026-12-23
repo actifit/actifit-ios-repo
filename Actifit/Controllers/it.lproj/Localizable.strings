@@ -630,3 +630,9 @@
 "signup_links_reason_unused" = "Usa i tuoi link di iscrizione attuali prima di richiederne di nuovi.";
 "signup_links_reason_closed" = "Le iscrizioni gratuite sono chiuse al momento. Riprova più tardi.";
 "signup_links_reason_account" = "Questo account non può richiedere link di iscrizione.";
+
+/* Share screen */
+"share_screen_title" = "Condividi il tuo successo!";
+"share_close" = "Chiudi";
+"share_card_note" = "Questa scheda verrà condivisa come immagine.";
+"share_card_button" = "Condividi";

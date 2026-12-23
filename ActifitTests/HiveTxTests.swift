@@ -192,4 +192,14 @@ final class HiveTxTests: XCTestCase {
         XCTAssertNil(HiveTime.parse("2200-01-01T00:00:00"))
         XCTAssertNil(HiveTime.parse("not a date"))
     }
+
+    func testAccountNames() {
+        for ok in ["vevita", "actifit", "abc", "a-b.c-d", "user1", "hive.blog", "abcdefghijklmnop"] {
+            XCTAssertTrue(HiveURL.isAccountName(ok), ok)
+        }
+        for bad in ["", ".", "..", "ab", "Vevita", "@vevita", "1abc", "abc-", "ab.cde", "abc..def", "abc.",
+                    "abcdefghijklmnopq", "abc/def", "abc def", "ab\u{202E}c"] {
+            XCTAssertFalse(HiveURL.isAccountName(bad), bad)
+        }
+    }
 }
