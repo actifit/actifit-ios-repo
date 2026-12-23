@@ -647,6 +647,9 @@
 "gadget_max_per_user" = "Limite: %1$ld por pessoa";
 "gadget_reward_only" = "Recompensa, não está à venda";
 "gadget_boost_arena_checkin_day" = "só nos dias em que faz check-in na Arena";
+"boost_match_note" = "+ _AMOUNT_ _TYPE_ _UNIT_ recompensas por relatório _RECIPIENT_";
+"to_friend" = "para um amigo";
+"to_you" = "para si";
 "gadget_gift_pair_note" = "Presente: ao ativar uma cópia que você comprou, o amigo que você indicar recebe a própria cópia";
 "gadget_grants_badge" = "Inclui o distintivo limitado %1$@";
 
