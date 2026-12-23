@@ -199,9 +199,11 @@ enum SignupLinks {
         return ((json as? [String: Any])?["status"] as? String)?.lowercased() == "success"
     }
 
-    /// The server's reason when a claim is refused, if it gave one.
+    /// Why a claim was refused: the reason code in words when the bot sent one this build knows,
+    /// else the server's own text, else nil.
     static func refusal(_ json: Any?) -> String? {
         guard let d = json as? [String: Any] else { return nil }
+        if let code = d["reason"] as? String, let why = SignupLinksText.reason(code) { return why }
         for k in ["error", "message"] {
             if let s = (d[k] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines), !s.isEmpty { return s }
         }
@@ -212,14 +214,42 @@ enum SignupLinks {
 enum SignupLinksText {
     static var title: String { return Copy.text("signup_links_title", "Free Signup Links!") }
     static var button: String { return Copy.text("signup_links_button", "Free signup links") }
+    /// The bot's rule (earned_signups.js): more than 5 rewarded reports in the last 60 days, a Hive
+    /// account at least 90 days old that wasn't itself created with a signup code.
     static var desc: String {
-        return Copy.text("signup_links_desc", "Once you have completed 5 rewarded actifit activity reports, you become eligible to claim 5 free referral signup links to share with your friends. After depletion and completion another 5 rewarded activity reports, you can claim again another 5 free signup links.")
+        return Copy.text("signup_links_rules", "Post 6 rewarded Actifit activity reports within 60 days to claim 5 free signup links for your friends. Your Hive account must be at least 90 days old and not created with a signup code. Once your links are used, post 6 more rewarded reports to claim again.")
     }
     static var available: String { return Copy.text("signup_links_available", "Available Free Signup Links") }
     static var claim: String { return Copy.text("signup_links_claim", "Claim Free Signups") }
     static var none: String { return Copy.text("signup_links_none", "You have no free signup links right now.") }
     static var copied: String { return Copy.text("signup_links_copied", "Copied Successfully!") }
     static var claimFailed: String { return Copy.text("signup_links_claim_failed", "Couldn't claim your links right now. Try again later.") }
+    static var copyLink: String { return Copy.text("signup_links_copy", "Copy link") }
+    static var shareLink: String { return Copy.text("signup_links_share", "Share link") }
+    static var done: String { return Copy.text("friends_action_done", "Done") }
+
+    /// A refused claim's reason code (bot earned_signups eligibility) in words, or nil.
+    static func reason(_ code: String) -> String? {
+        switch code {
+        case "not_enough_reports":
+            return Copy.text("signup_links_reason_reports", "You need 6 rewarded activity reports in the last 60 days to claim.")
+        case "account_too_new":
+            return Copy.text("signup_links_reason_too_new", "Your Hive account must be at least 90 days old to claim signup links.")
+        case "promo_account":
+            return Copy.text("signup_links_reason_promo", "Accounts created with a signup code can't claim signup links.")
+        case "cooldown":
+            return Copy.text("signup_links_reason_cooldown", "You claimed signup links recently. You can claim again later.")
+        case "unused_codes":
+            return Copy.text("signup_links_reason_unused", "Use your current signup links before claiming new ones.")
+        case "signups_closed", "disabled":
+            return Copy.text("signup_links_reason_closed", "Free signups are closed right now. Try again later.")
+        case "account_unverified":   // the Hive account lookup failed: usually passes on a retry
+            return claimFailed
+        case "banned", "blocked":
+            return Copy.text("signup_links_reason_account", "This account can't claim signup links.")
+        default: return nil
+        }
+    }
     static func shareText(_ url: String) -> String {
         return Copy.text("signup_links_share_desc", "Actifit rewards you for tracking your daily activity, earning multiple crypto assets.")
             + " " + Copy.text("signup_links_share_join", "Join today & start earning NOW! _URL_").replacingOccurrences(of: "_URL_", with: url)

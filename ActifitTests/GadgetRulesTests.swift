@@ -295,6 +295,26 @@ final class GadgetDisplayTests: XCTestCase {
         XCTAssertEqual(LimitedBadge(json: ["id": "new_year_resolution_2027", "target": 7])?.grantedOnPurchase, false)
     }
 
+    /// Retro review I2: every tie-break of the Market sort, and stability.
+    func testMarketSortTieBreaks() {
+        func names(_ items: [GadgetDisplay.SortKey], _ s: GadgetDisplay.MarketSort) -> [String] {
+            return GadgetDisplay.sorted(items, by: s) { $0 }.map { $0.name }
+        }
+        // Seasonal: same flag, then level, then name (any case).
+        XCTAssertEqual(names([key("b", seasonal: true, level: 2), key("a", seasonal: true, level: 2), key("z", seasonal: true, level: 1)], .seasonal),
+                       ["z", "a", "b"])
+        // Price: same price, lower level first, either direction.
+        XCTAssertEqual(names([key("hi", level: 3, price: 10), key("lo", level: 1, price: 10)], .priceLow), ["lo", "hi"])
+        XCTAssertEqual(names([key("hi", level: 3, price: 10), key("lo", level: 1, price: 10)], .priceHigh), ["lo", "hi"])
+        // Name: same name ignoring case, lower level first.
+        XCTAssertEqual(names([key("Boot", level: 2), key("boot", level: 1)], .name), ["boot", "Boot"])
+        // Full ties keep the server's order.
+        XCTAssertEqual(names([key("x"), key("X"), key("x")], .name), ["x", "X", "x"])
+        let same = [key("first", price: 5), key("second", price: 5)]
+        XCTAssertEqual(names(same, .priceLow), ["first", "second"])
+        XCTAssertEqual(names(same, .priceHigh), ["first", "second"])
+    }
+
     /// Retro review I1 (HIGH): owning a copy no longer settles a purchase on record, since a second
     /// copy can be bought. Only a bought count above the record's own does.
     func testPurchaseSettledOnlyWhenTheBoughtCountGrows() {

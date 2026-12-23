@@ -610,3 +610,18 @@
 "arena_dose_hold" = "%1$ld s halten";
 "arena_dose_hold_side" = "%1$ld s halten, pro Seite";
 "arena_dose_rest" = "%1$ld s Pause zwischen den Sätzen";
+
+/* Free signup links: labels and why a claim was refused (bot earned_signups) */
+"signup_links_button" = "Kostenlose Anmelde-Links";
+"signup_links_none" = "Du hast gerade keine kostenlosen Anmelde-Links.";
+"signup_links_claim_failed" = "Deine Links konnten gerade nicht abgeholt werden. Versuche es später erneut.";
+"signup_links_copy" = "Link kopieren";
+"signup_links_share" = "Link teilen";
+"signup_links_rules" = "Veröffentliche innerhalb von 60 Tagen 6 belohnte Actifit-Aktivitätsberichte, um 5 kostenlose Anmelde-Links für deine Freunde abzuholen. Dein Hive-Konto muss mindestens 90 Tage alt sein und darf nicht mit einem Anmeldecode erstellt worden sein. Sind deine Links verbraucht, veröffentliche 6 weitere belohnte Berichte, um erneut abzuholen.";
+"signup_links_reason_reports" = "Du brauchst 6 belohnte Aktivitätsberichte in den letzten 60 Tagen, um abzuholen.";
+"signup_links_reason_too_new" = "Dein Hive-Konto muss mindestens 90 Tage alt sein, um Anmelde-Links abzuholen.";
+"signup_links_reason_promo" = "Konten, die mit einem Anmeldecode erstellt wurden, können keine Anmelde-Links abholen.";
+"signup_links_reason_cooldown" = "Du hast vor Kurzem Anmelde-Links abgeholt. Du kannst später erneut abholen.";
+"signup_links_reason_unused" = "Nutze zuerst deine aktuellen Anmelde-Links, bevor du neue abholst.";
+"signup_links_reason_closed" = "Kostenlose Anmeldungen sind gerade geschlossen. Versuche es später erneut.";
+"signup_links_reason_account" = "Dieses Konto kann keine Anmelde-Links abholen.";

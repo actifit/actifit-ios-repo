@@ -218,7 +218,7 @@ final class FreeSignupLinksViewController: UIViewController {
         title.font = .systemFont(ofSize: 20, weight: .bold)
         title.accessibilityTraits = UIAccessibilityTraitHeader
         let close = UIButton(type: .system)
-        close.setTitle("Done", for: .normal)
+        close.setTitle(SignupLinksText.done, for: .normal)
         close.titleLabel?.font = .systemFont(ofSize: 16, weight: .semibold)
         close.addTarget(self, action: #selector(closeTapped), for: .touchUpInside)
         close.setContentHuggingPriority(.required, for: .horizontal)
@@ -318,14 +318,14 @@ final class FreeSignupLinksViewController: UIViewController {
         label.lineBreakMode = .byCharWrapping
         let copy = UIButton(type: .system)
         copy.setImage(UIImage(systemName: "doc.on.doc"), for: .normal)
-        copy.accessibilityLabel = "Copy"
+        copy.accessibilityLabel = SignupLinksText.copyLink
         copy.addAction(UIAction { [weak self] _ in
             UIPasteboard.general.string = link
             self?.showToast(message: SignupLinksText.copied)
         }, for: .touchUpInside)
         let share = UIButton(type: .system)
         share.setImage(UIImage(systemName: "square.and.arrow.up"), for: .normal)
-        share.accessibilityLabel = "Share"
+        share.accessibilityLabel = SignupLinksText.shareLink
         share.addAction(UIAction { [weak self, weak share] _ in
             let sheet = UIActivityViewController(activityItems: [SignupLinksText.shareText(link)], applicationActivities: nil)
             sheet.popoverPresentationController?.sourceView = share

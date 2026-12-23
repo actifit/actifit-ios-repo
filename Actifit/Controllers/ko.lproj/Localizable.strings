@@ -580,3 +580,18 @@
 "arena_dose_hold" = "%1$ld초 버티기";
 "arena_dose_hold_side" = "%1$ld초 버티기, 양쪽 각각";
 "arena_dose_rest" = "세트 사이 %1$ld초 휴식";
+
+/* Free signup links: labels and why a claim was refused (bot earned_signups) */
+"signup_links_button" = "무료 가입 링크";
+"signup_links_none" = "지금은 무료 가입 링크가 없습니다.";
+"signup_links_claim_failed" = "지금은 링크를 받을 수 없습니다. 나중에 다시 시도하세요.";
+"signup_links_copy" = "링크 복사";
+"signup_links_share" = "링크 공유";
+"signup_links_rules" = "60일 안에 보상받은 Actifit 활동 보고서 6개를 올리면 친구에게 줄 무료 가입 링크 5개를 받을 수 있습니다. Hive 계정은 90일 이상 되어야 하며 가입 코드로 만든 계정이 아니어야 합니다. 링크를 다 쓰면 보상받은 보고서 6개를 더 올려 다시 받을 수 있습니다.";
+"signup_links_reason_reports" = "받으려면 최근 60일 동안 보상받은 활동 보고서 6개가 필요합니다.";
+"signup_links_reason_too_new" = "가입 링크를 받으려면 Hive 계정이 90일 이상 되어야 합니다.";
+"signup_links_reason_promo" = "가입 코드로 만든 계정은 가입 링크를 받을 수 없습니다.";
+"signup_links_reason_cooldown" = "최근에 가입 링크를 받았습니다. 나중에 다시 받을 수 있습니다.";
+"signup_links_reason_unused" = "새 링크를 받기 전에 지금 있는 가입 링크를 먼저 사용하세요.";
+"signup_links_reason_closed" = "지금은 무료 가입이 닫혀 있습니다. 나중에 다시 시도하세요.";
+"signup_links_reason_account" = "이 계정은 가입 링크를 받을 수 없습니다.";

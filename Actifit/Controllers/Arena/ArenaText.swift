@@ -425,8 +425,8 @@ extension ArenaChallenge {
         } ?? ArenaText.routineChip
         let days = ArenaLogic.dayCells(start: start, end: end, done: [], now: Date(), schedule: sessionSchedule).count
         let prize = sessionSchedule != nil
-            ? ArenaText.routinePrizeSessions(badge: badge, threshold: Int(threshold), sessions: days)
-            : ArenaText.routinePrize(badge: badge, threshold: Int(threshold), days: days)
+            ? ArenaText.routinePrizeSessions(badge: badge, threshold: arenaInt(threshold), sessions: days)
+            : ArenaText.routinePrize(badge: badge, threshold: arenaInt(threshold), days: days)
         return prize + "\n" + ArenaText.routinePrizeWhy + "\n" + ArenaText.routineFairPlay
     }
     var artURL: URL? { return ArenaLogic.artURL(art: art, type: type) }

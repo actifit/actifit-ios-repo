@@ -629,3 +629,18 @@
 "arena_dose_hold" = "ثبات %1$ld ث";
 "arena_dose_hold_side" = "ثبات %1$ld ث، لكل جانب";
 "arena_dose_rest" = "راحة %1$ld ث بين المجموعات";
+
+/* Free signup links: labels and why a claim was refused (bot earned_signups) */
+"signup_links_button" = "روابط تسجيل مجانية";
+"signup_links_none" = "ليست لديك روابط تسجيل مجانية حاليًا.";
+"signup_links_claim_failed" = "تعذّرت المطالبة بروابطك الآن. حاول لاحقًا.";
+"signup_links_copy" = "نسخ الرابط";
+"signup_links_share" = "مشاركة الرابط";
+"signup_links_rules" = "انشر 6 تقارير نشاط Actifit مكافأة خلال 60 يومًا للمطالبة بـ 5 روابط تسجيل مجانية لأصدقائك. يجب أن يكون عمر حساب Hive الخاص بك 90 يومًا على الأقل وألا يكون قد أُنشئ برمز تسجيل. بعد استخدام روابطك، انشر 6 تقارير مكافأة أخرى للمطالبة مجددًا.";
+"signup_links_reason_reports" = "تحتاج إلى 6 تقارير نشاط مكافأة خلال آخر 60 يومًا للمطالبة.";
+"signup_links_reason_too_new" = "يجب أن يكون عمر حساب Hive الخاص بك 90 يومًا على الأقل للمطالبة بروابط التسجيل.";
+"signup_links_reason_promo" = "لا يمكن للحسابات التي أُنشئت برمز تسجيل المطالبة بروابط التسجيل.";
+"signup_links_reason_cooldown" = "طالبت بروابط تسجيل مؤخرًا. يمكنك المطالبة مجددًا لاحقًا.";
+"signup_links_reason_unused" = "استخدم روابط التسجيل الحالية قبل المطالبة بروابط جديدة.";
+"signup_links_reason_closed" = "التسجيل المجاني مغلق حاليًا. حاول لاحقًا.";
+"signup_links_reason_account" = "لا يمكن لهذا الحساب المطالبة بروابط التسجيل.";

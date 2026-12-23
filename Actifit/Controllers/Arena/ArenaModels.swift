@@ -72,7 +72,7 @@ struct ArenaSchedule: Equatable {
         guard !days.isEmpty, days.count <= 7, Set(days).count == days.count,
               days.allSatisfy(ArenaSchedule.weekdays.contains) else { return nil }
         self.days = days
-        sessions = Int(num(o["sessions"]))
+        sessions = arenaInt(o["sessions"])
     }
 
     init(days: [String], sessions: Int) {
@@ -257,8 +257,8 @@ struct ArenaRoutineDoc {
 
     init?(json o: [String: Any]) {
         id = str(o["id"])
-        version = Int(num(o["version"]))
-        minutes = max(1, Int(num(o["minutes"])))
+        version = arenaInt(o["version"])
+        minutes = min(max(1, arenaInt(o["minutes"])), 180)   // the bot allows up to 180
         safety = str(o["safety"])
         title = str(o["title"])
 
@@ -266,7 +266,7 @@ struct ArenaRoutineDoc {
         for name in ArenaRoutineDoc.levelOrder {
             guard let level = (o["levels"] as? [String: Any])?[name] as? [String: Any] else { continue }
             var seen = Set<String>()
-            let moves: [RawMove] = ((level["moves"] as? [[String: Any]]) ?? []).compactMap { m in
+            let moves: [RawMove] = ((level["moves"] as? [[String: Any]]) ?? []).prefix(50).compactMap { m in
                 let key = str(m["key"]), name = str(m["name"])
                 guard key.range(of: "^[a-z0-9-]{1,60}$", options: .regularExpression) != nil, !name.isEmpty,
                       seen.insert(key).inserted else { return nil }
@@ -357,10 +357,11 @@ struct ArenaRoutineDoc {
 
     private static func dose(_ d: [String: Any]?) -> ArenaRoutine.Dose {
         let kind = ArenaRoutine.Dose.Kind(rawValue: str(d?["type"])) ?? .reps
-        return ArenaRoutine.Dose(kind: kind, value: max(0, Int(num(d?["value"]))),
+        // Clamped as Android (MAX_DOSE_VALUE 3600, MAX_SETS 20).
+        return ArenaRoutine.Dose(kind: kind, value: min(3600, max(0, arenaInt(d?["value"]))),
                                  perSide: (d?["per_side"] as? Bool) ?? false,
-                                 sets: max(1, Int(num(d?["sets"]))),
-                                 restSeconds: max(0, Int(num(d?["rest_s"]))))
+                                 sets: min(20, max(1, arenaInt(d?["sets"]))),
+                                 restSeconds: min(3600, max(0, arenaInt(d?["rest_s"]))))
     }
 
     private static func https(_ v: Any?) -> URL? {
@@ -378,6 +379,13 @@ private func num(_ v: Any?) -> Double {
     if let n = v as? NSNumber { return n.doubleValue }
     if let s = v as? String { return Double(s) ?? 0 }
     return 0
+}
+
+/// num as an Int that can't trap: nan, inf and huge values ("1e300") become 0 or a bound.
+func arenaInt(_ v: Any?) -> Int {
+    let d = num(v)
+    guard d.isFinite else { return 0 }
+    return Int(max(-1e9, min(1e9, d)))
 }
 
 private func strings(_ v: Any?) -> [String] {

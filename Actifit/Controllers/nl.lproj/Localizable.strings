@@ -613,3 +613,18 @@
 "arena_dose_hold" = "%1$ld s vasthouden";
 "arena_dose_hold_side" = "%1$ld s vasthouden, per kant";
 "arena_dose_rest" = "%1$ld s rust tussen sets";
+
+/* Free signup links: labels and why a claim was refused (bot earned_signups) */
+"signup_links_button" = "Gratis aanmeldlinks";
+"signup_links_none" = "Je hebt nu geen gratis aanmeldlinks.";
+"signup_links_claim_failed" = "Je links konden nu niet worden opgehaald. Probeer het later opnieuw.";
+"signup_links_copy" = "Link kopiëren";
+"signup_links_share" = "Link delen";
+"signup_links_rules" = "Plaats binnen 60 dagen 6 beloonde Actifit-activiteitsrapporten om 5 gratis aanmeldlinks voor je vrienden op te halen. Je Hive-account moet minstens 90 dagen oud zijn en niet met een aanmeldcode zijn gemaakt. Zijn je links gebruikt, plaats dan nog 6 beloonde rapporten om opnieuw op te halen.";
+"signup_links_reason_reports" = "Je hebt 6 beloonde activiteitsrapporten in de laatste 60 dagen nodig om op te halen.";
+"signup_links_reason_too_new" = "Je Hive-account moet minstens 90 dagen oud zijn om aanmeldlinks op te halen.";
+"signup_links_reason_promo" = "Accounts die met een aanmeldcode zijn gemaakt, kunnen geen aanmeldlinks ophalen.";
+"signup_links_reason_cooldown" = "Je hebt onlangs aanmeldlinks opgehaald. Je kunt later opnieuw ophalen.";
+"signup_links_reason_unused" = "Gebruik eerst je huidige aanmeldlinks voordat je nieuwe ophaalt.";
+"signup_links_reason_closed" = "Gratis aanmeldingen zijn nu gesloten. Probeer het later opnieuw.";
+"signup_links_reason_account" = "Dit account kan geen aanmeldlinks ophalen.";
