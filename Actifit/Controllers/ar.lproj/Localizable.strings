@@ -388,6 +388,8 @@
 "badges_unit_contender" = "تحديات Arena المنضم إليها";
 "badges_unit_director" = "تقارير بالفيديو";
 "badges_unit_endorphin_rush" = "أيام تقارير";
+"badges_desc_new_year_resolution_2027" = "إصدار محدود: انشر تقارير في 7 أيام مختلفة من 1 إلى 10 يناير 2027. يمكن استلامها حتى أسبوع بعد ذلك.";
+"badges_unit_new_year_resolution_2027" = "أيام تقارير";
 "badges_unit_explorer" = "أنواع نشاط";
 "badges_unit_million_stepper" = "خطوات إجمالية";
 "badges_unit_on_fire" = "أيام متتالية";
@@ -620,6 +622,8 @@
 /* Market card lines (same keys as Android) */
 "gadget_limited_until" = "لفترة محدودة، حتى %1$@";
 "gadget_max_per_user" = "الحد: %1$ld لكل شخص";
+"gadget_reward_only" = "مكافأة، لا تُباع";
+"gadget_boost_arena_checkin_day" = "فقط في الأيام التي تسجّل فيها حضورك في الساحة";
 "gadget_gift_pair_note" = "هدية: عند تفعيل نسخة اشتريتها، يحصل الصديق الذي تكتب اسمه على نسخته الخاصة";
 "gadget_grants_badge" = "يأتي مع شارة %1$@ المحدودة";
 

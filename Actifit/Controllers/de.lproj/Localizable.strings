@@ -377,6 +377,8 @@
 "badges_unit_contender" = "beigetretene Arena-Challenges";
 "badges_unit_director" = "Video-Berichte";
 "badges_unit_endorphin_rush" = "Berichtstage";
+"badges_desc_new_year_resolution_2027" = "Limitierte Edition: Poste vom 1. bis 10. Januar 2027 an 7 verschiedenen Tagen Berichte. Bis eine Woche danach abholbar.";
+"badges_unit_new_year_resolution_2027" = "Berichtstage";
 "badges_unit_explorer" = "Aktivitätsarten";
 "badges_unit_million_stepper" = "Schritte insgesamt";
 "badges_unit_on_fire" = "Tage in Folge";
@@ -601,6 +603,8 @@
 /* Market card lines (same keys as Android) */
 "gadget_limited_until" = "Limitiert, bis %1$@";
 "gadget_max_per_user" = "Limit: %1$ld pro Person";
+"gadget_reward_only" = "Belohnung, nicht käuflich";
+"gadget_boost_arena_checkin_day" = "nur an Tagen, an denen du in der Arena eincheckst";
 "gadget_gift_pair_note" = "Geschenk: Wenn du eine gekaufte Kopie aktivierst, bekommt der genannte Freund eine eigene Kopie";
 "gadget_grants_badge" = "Mit dem limitierten Abzeichen %1$@";
 

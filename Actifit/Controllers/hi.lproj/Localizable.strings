@@ -377,6 +377,8 @@
 "badges_unit_contender" = "जॉइन की गई Arena चुनौतियाँ";
 "badges_unit_director" = "वीडियो रिपोर्ट";
 "badges_unit_endorphin_rush" = "रिपोर्ट वाले दिन";
+"badges_desc_new_year_resolution_2027" = "सीमित संस्करण: 1 से 10 जनवरी 2027 के बीच 7 अलग-अलग दिनों पर रिपोर्ट पोस्ट करें। उसके एक हफ़्ते बाद तक क्लेम किया जा सकता है।";
+"badges_unit_new_year_resolution_2027" = "रिपोर्ट वाले दिन";
 "badges_unit_explorer" = "गतिविधि प्रकार";
 "badges_unit_million_stepper" = "कुल कदम";
 "badges_unit_on_fire" = "लगातार दिन";
@@ -601,6 +603,8 @@
 /* Market card lines (same keys as Android) */
 "gadget_limited_until" = "सीमित, %1$@ तक";
 "gadget_max_per_user" = "सीमा: प्रति व्यक्ति %1$ld";
+"gadget_reward_only" = "इनाम, बिक्री के लिए नहीं";
+"gadget_boost_arena_checkin_day" = "सिर्फ़ उन दिनों जब आप एरीना में चेक-इन करते हैं";
 "gadget_gift_pair_note" = "उपहार: जब आप खरीदी हुई कॉपी सक्रिय करते हैं, तो आपके बताए दोस्त को अपनी कॉपी मिलती है";
 "gadget_grants_badge" = "सीमित %1$@ बैज के साथ आता है";
 

@@ -93,8 +93,8 @@ final class GadgetDisplayTests: XCTestCase {
     }
 
     func testMissingAmount() {
-        XCTAssertEqual(GadgetDisplay.boost(amount: "", type: "x", unit: "AFIT", toFriend: false), "AFIT bonus rewards per report to you")
-        XCTAssertEqual(GadgetDisplay.boost(amount: "<null>", type: "x", unit: "", toFriend: true), "Bonus rewards per report to a friend")
+        XCTAssertEqual(GadgetDisplay.boost(amount: "", type: "x", unit: "AFIT", toFriend: false), "AFIT rewards per report to you")
+        XCTAssertEqual(GadgetDisplay.boost(amount: "<null>", type: "x", unit: "", toFriend: true), "Rewards per report to a friend")
     }
 
     private func utc(_ s: String) -> Date { return GadgetDisplay.date(s)! }
@@ -345,6 +345,60 @@ final class GadgetDisplayTests: XCTestCase {
         XCTAssertEqual(GadgetPurchase.boughtCopies([], gadgetId: id), 0)
     }
 
+
+    /// The Resolution Ring (holiday phase 2): +3 % AFIT for 31 reports, 1 per person, on sale
+    /// from 1 Jan. Every line comes from what the Market already draws.
+    func testResolutionRingLines() {
+        XCTAssertEqual(GadgetDisplay.boost(amount: "3", type: "percent_reward", unit: "AFIT", toFriend: false),
+                       "+ 3 % AFIT rewards per report to you")
+        XCTAssertEqual(GadgetDisplay.limitLine(GadgetDisplay.maxPerUser(1)), "\u{1F464} Limit: 1 per person")
+        let start = utc("2027-01-01T00:00:00Z")
+        XCTAssertFalse(GadgetDisplay.onSale(specialEvent: false, start: start, end: nil, now: start.addingTimeInterval(-1)))
+        XCTAssertTrue(GadgetDisplay.onSale(specialEvent: false, start: start, end: nil, now: start))
+        XCTAssertTrue(GadgetDisplay.onSale(specialEvent: true, start: start, end: utc("2027-02-01T00:00:00Z"), now: start))
+    }
+
+    /// Ember Streak (holiday phase 3): boost_condition "arena_checkin_day" reads as words; an
+    /// unknown condition adds nothing, never its raw value.
+    func testBoostCondition() {
+        XCTAssertEqual(GadgetDisplay.boost(amount: "15", type: "percent_reward", unit: "AFIT", toFriend: false,
+                                           condition: "arena_checkin_day"),
+                       "+ 15 % AFIT rewards per report to you, only on days you check in to the Arena")
+        let unknown = GadgetDisplay.boost(amount: "15", type: "percent_reward", unit: "AFIT", toFriend: false,
+                                          condition: "moon_phase_full")
+        XCTAssertEqual(unknown, "+ 15 % AFIT rewards per report to you")
+        XCTAssertNil(GadgetDisplay.conditionText(nil))
+        XCTAssertNil(GadgetDisplay.conditionText(""))
+    }
+
+    /// Sleigh Bell and Spotlight Star: reward_only, and granted copies (source "reward") are not
+    /// purchases, like received gifts.
+    func testRewardCopies() {
+        XCTAssertEqual(GadgetDisplay.rewardOnlyLine(), "\u{1F381} Reward, not sold")
+        XCTAssertTrue(GadgetDisplay.isGivenCopy(["source": "reward", "reward": "sleigh_bell"]))
+        XCTAssertTrue(GadgetDisplay.isGivenCopy(["source": "gift"]))
+        XCTAssertFalse(GadgetDisplay.isGivenCopy(["gadget": "g"]))
+        let rows: [[String: Any]] = [["_id": "1", "gadget": "g"],
+                                     ["_id": "2", "gadget": "g", "source": "reward", "reward_ref": "invitee:bob"],
+                                     ["_id": "3", "gadget": "g", "source": "gift"]]
+        XCTAssertEqual(GadgetPurchase.boughtCopies(rows, gadgetId: "g"), 1)
+    }
+
+    func testFlagAndBoostAmount() {
+        XCTAssertTrue(GadgetDisplay.flag(true))
+        XCTAssertTrue(GadgetDisplay.flag(NSNumber(value: 1)))
+        XCTAssertTrue(GadgetDisplay.flag("true"))
+        XCTAssertTrue(GadgetDisplay.flag("1"))
+        XCTAssertFalse(GadgetDisplay.flag(nil))
+        XCTAssertFalse(GadgetDisplay.flag(false))
+        XCTAssertFalse(GadgetDisplay.flag("no"))
+        XCTAssertFalse(GadgetDisplay.flag(NSNull()))
+        XCTAssertEqual(GadgetDisplay.boostAmount(["boost_amount": 15]), "15")
+        XCTAssertEqual(GadgetDisplay.boostAmount(["boost_amount": NSNull(), "boost_min_amount": 5]), "5")
+        XCTAssertEqual(GadgetDisplay.boostAmount(["boost_amount": "", "boost_min_amount": "5"]), "5")
+        XCTAssertEqual(GadgetDisplay.boostAmount(["boost_min_amount": 2.5]), "2.5")
+        XCTAssertEqual(GadgetDisplay.boostAmount([:]), "")
+    }
 
     /// The Snow Globe flakes' outline reaches 1 pt (dp on Android) past the white stroke each side.
     func testCrystalOutline() {
