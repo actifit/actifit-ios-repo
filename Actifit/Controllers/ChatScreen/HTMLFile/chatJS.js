@@ -14,7 +14,9 @@ class StWidget {
         this.allowedCustomJson = ["community", "follow"];
         this.messageListener = null;
         this.onLastRead = null;
-        this.frameOrigin = '*';
+        // Only the chat frame may talk to this widget: it signs with the user's posting key.
+        this.chatOrigin = new URL(url).origin;
+        this.frameOrigin = this.chatOrigin;
         this.widgetNum = StWidget.widgetNum++;
         this.messageName = 'stlib'+this.widgetNum;
         this.url = url.indexOf('?')===-1?(url+'?embed='+this.widgetNum):(url+'&embed='+this.widgetNum);
@@ -111,6 +113,8 @@ class StWidget {
         var _this = this;
         this.messageListener = (event) => {
             try {
+                if(event.origin !== _this.chatOrigin || _this.iframe == null ||
+                    event.source !== _this.iframe.contentWindow) return;
                 if(event.data != null && Array.isArray(event.data)) {
                     var data = event.data;
                     if(data.length > 2 &&
