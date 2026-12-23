@@ -392,8 +392,10 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     var window: UIWindow?
     /// sceneWillEnterForeground also fires at launch, which applicationWillEnterForeground never
-    /// did (launch already refreshes the token). Forward only returns from the background.
-    private var wasInBackground = false
+    /// did (launch already refreshes the token). Skip only that first one. This is static
+    /// because iOS may drop a backgrounded scene and connect a new one (a new SceneDelegate):
+    /// that return must still refresh.
+    private static var launchForegroundSkipped = false
 
     private var appDelegate: AFAppDelegate? { return UIApplication.shared.delegate as? AFAppDelegate }
 
@@ -410,12 +412,11 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         openURLs(URLContexts)
     }
 
-    func sceneDidEnterBackground(_ scene: UIScene) {
-        wasInBackground = true
-    }
-
     func sceneWillEnterForeground(_ scene: UIScene) {
-        guard wasInBackground else { return }
+        guard SceneDelegate.launchForegroundSkipped else {
+            SceneDelegate.launchForegroundSkipped = true
+            return
+        }
         appDelegate?.applicationWillEnterForeground(UIApplication.shared)
     }
 
