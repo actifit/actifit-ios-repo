@@ -422,8 +422,10 @@ final class MarketViewController: UIViewController {
                     // Only active in-game gadgets, like Android
                     guard product.active, product.type == "ingame" else { continue }
                     self.evaluate(product)
-                    product.onSale = GadgetDisplay.onSale(specialEvent: product.specialEvent, start: product.saleStart,
-                                                          end: product.saleEnd, now: now)
+                    // A reward is never on sale, whatever its dates (as Android): hidden unless held.
+                    product.onSale = !product.rewardOnly
+                        && GadgetDisplay.onSale(specialEvent: product.specialEvent, start: product.saleStart,
+                                                end: product.saleEnd, now: now)
                     // Out of its sale window a gadget is hidden, unless the user has one to use.
                     guard product.onSale || product.ownershipState != 0 else { continue }
                     product.bundleNames = product.bundleItems.compactMap { names[$0] }
@@ -434,7 +436,7 @@ final class MarketViewController: UIViewController {
             DispatchQueue.main.async {
                 self.showLoader(false)
                 self.products = parsed
-                let saleOn = GadgetDisplay.holidaySaleOn(parsed.map { ($0.specialEvent, $0.saleStart, $0.saleEnd) }, now: now)
+                let saleOn = GadgetDisplay.holidaySaleOn(parsed.filter { !$0.rewardOnly }.map { ($0.specialEvent, $0.saleStart, $0.saleEnd) }, now: now)
                 if saleOn && self.holidaySnow.isHidden { self.holidaySnow.start() }
                 self.holidaySnow.isHidden = !saleOn
                 // A purchase on record has gone through once the bought count has grown past it.
@@ -873,9 +875,8 @@ final class MarketProductCell: UITableViewCell {
         let bought = product.ownershipState == 1
         let active = product.ownershipState == 2
         // Owning a copy doesn't hide Buy: /productBuyCheck decides at the tap.
-        let sold = product.onSale && !product.rewardOnly
-        buyAfitBtn.isHidden = !sold
-        buyHiveBtn.isHidden = !sold || product.priceHive <= 0
+        buyAfitBtn.isHidden = !product.onSale
+        buyHiveBtn.isHidden = !product.onSale || product.priceHive <= 0
         activateBtn.isHidden = !bought
         deactivateBtn.isHidden = !active
         beneficiaryField.isHidden = !(bought && product.needsFriend)
