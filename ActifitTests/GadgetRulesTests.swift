@@ -345,4 +345,16 @@ final class GadgetDisplayTests: XCTestCase {
         XCTAssertEqual(GadgetPurchase.boughtCopies([], gadgetId: id), 0)
     }
 
+
+    /// The Resolution Ring (holiday phase 2): +3 % AFIT for 31 reports, 1 per person, on sale
+    /// from 1 Jan. Every line comes from what the Market already draws.
+    func testResolutionRingLines() {
+        XCTAssertEqual(GadgetDisplay.boost(amount: "3", type: "percent_reward", unit: "AFIT", toFriend: false),
+                       "+ 3 % AFIT rewards per report to you")
+        XCTAssertEqual(GadgetDisplay.limitLine(GadgetDisplay.maxPerUser(1)), "\u{1F464} Limit: 1 per person")
+        let start = utc("2027-01-01T00:00:00Z")
+        XCTAssertFalse(GadgetDisplay.onSale(specialEvent: false, start: start, end: nil, now: start.addingTimeInterval(-1)))
+        XCTAssertTrue(GadgetDisplay.onSale(specialEvent: false, start: start, end: nil, now: start))
+        XCTAssertTrue(GadgetDisplay.onSale(specialEvent: true, start: start, end: utc("2027-02-01T00:00:00Z"), now: start))
+    }
 }
