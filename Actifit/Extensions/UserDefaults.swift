@@ -189,14 +189,35 @@ extension UserDefaults {
     }
   }
 
+  /// The Hive active key, kept in the Keychain (it moves real funds). A plist value ("" = cleared) is newer than
+  /// the Keychain one: an older build wrote it, or the Keychain refused the last save. It moves
+  /// to the Keychain on the next read (the app reads it at launch).
   var activeKey : String {
     get {
-
-      return string(forKey: UserDefaultKeys.activeKey.rawValue) ?? ""
+      if let plain = string(forKey: UserDefaultKeys.activeKey.rawValue) {
+        if KeychainSecret.set(plain, UserDefaults.activeKeyService) { removeObject(forKey: UserDefaultKeys.activeKey.rawValue) }
+        return plain
+      }
+      return KeychainSecret.string(UserDefaults.activeKeyService) ?? ""
     } set {
-
-      set(newValue, forKey: UserDefaultKeys.activeKey.rawValue)
+      if KeychainSecret.set(newValue, UserDefaults.activeKeyService) {
+        removeObject(forKey: UserDefaultKeys.activeKey.rawValue)
+      } else {
+        set(newValue, forKey: UserDefaultKeys.activeKey.rawValue)
+      }
     }
+  }
+  static let activeKeyService = "io.actifit.activeKey"
+
+  /// Keychain items outlive a deleted app; the plist doesn't. On the first launch of an install,
+  /// drop a key left by an earlier install, then move any plist copy into the Keychain.
+  func secureActiveKeyAtLaunch() {
+    let marker = "activeKeyInstallMarker"
+    if !bool(forKey: marker) {
+      KeychainSecret.set("", UserDefaults.activeKeyService)
+      set(true, forKey: marker)
+    }
+    _ = activeKey
   }
 
   var fundPassword : String {

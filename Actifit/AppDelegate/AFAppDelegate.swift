@@ -24,6 +24,7 @@ class AFAppDelegate: UIResponder, UIApplicationDelegate {
     let notificationCenter = UNUserNotificationCenter.current()
     
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplicationLaunchOptionsKey: Any]?) -> Bool {
+        UserDefaults.standard.secureActiveKeyAtLaunch()
 
         //Enabling IBKeyboardManager to handle keyboard for textfields and textviews
         //Fabric.with([Crashlytics.self])

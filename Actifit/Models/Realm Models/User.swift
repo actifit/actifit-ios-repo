@@ -49,6 +49,8 @@ class User : Object {
 
     //delete current user credentials
     class func deleteCurrentUser() {
+        // Logging out: the next account must not find this one's active key filled in.
+        UserDefaults.standard.activeKey = ""
         var config = Realm.Configuration.defaultConfiguration
         config.schemaVersion = CurrentRealmSchemaVersion //increase schemaversion if properties changed
         config.migrationBlock = { (migration, oldSchemaVersion) in
