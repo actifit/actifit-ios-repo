@@ -33,11 +33,14 @@ class BannerImageCell: UICollectionViewCell {
         shade.isHidden = true
         bannerImageView.addSubview(shade)
 
-        titleLabel.frame = CGRect(x: 16, y: 16, width: containerView.bounds.width - 32, height: 100)
-        titleLabel.autoresizingMask = [.flexibleWidth]
         titleLabel.textColor = .white
         titleLabel.numberOfLines = 0
         containerView.addSubview(titleLabel)
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        titleLabel.frame = CGRect(x: 16, y: 16, width: max(0, containerView.bounds.width - 32), height: 100)
     }
 
     private func setUI() {
