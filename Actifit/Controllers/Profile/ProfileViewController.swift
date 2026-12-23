@@ -794,6 +794,9 @@ final class HolidaySnowView: UIView {
     var globe = false { didSet { glass.isHidden = !globe; shine.isHidden = !globe; setNeedsLayout() } }
     /// Soft blue-grey shows on the app's light screens; white is for dark art.
     var flakeColor = UIColor(red: 0.6, green: 0.7, blue: 0.82, alpha: 0.9)
+    /// The globe's white flakes get this outline (#7FA8D1, Android's holiday_snow_on_surface), so
+    /// they show on the light profile as well as on dark art.
+    static let globeOutline = UIColor(red: 0x7F / 255.0, green: 0xA8 / 255.0, blue: 0xD1 / 255.0, alpha: 1)
     /// The size the snow was set up for; a new size (first layout, rotation) sets it up again.
     private var startedSize: CGSize?
 
@@ -867,7 +870,7 @@ final class HolidaySnowView: UIView {
         let color = globe ? UIColor.white : flakeColor
         for i in 0..<n {
             let r = 3.5 + 4.5 * rnd()
-            let image = HolidaySnowView.crystal(r: r, color: color, key: globe ? "globe" : "screen")
+            let image = HolidaySnowView.crystal(r: r, color: color, outline: globe ? HolidaySnowView.globeOutline : nil)
             let f = CALayer()
             f.contents = image.cgImage
             f.contentsScale = image.scale
@@ -912,35 +915,43 @@ final class HolidaySnowView: UIView {
 
     private static var crystals: [String: UIImage] = [:]
 
-    /// One crystal image, cached by size (to the half point) and use.
-    private static func crystal(r: CGFloat, color: UIColor, key: String) -> UIImage {
+    /// One crystal image, cached by size (to the half point) and colours: the profile's blue-grey
+    /// and the share screen's white snow must not share an image.
+    private static func crystal(r: CGFloat, color: UIColor, outline: UIColor?) -> UIImage {
         let half = (r * 2).rounded() / 2
-        let id = key + String(describing: half)
+        let id = [String(describing: half), color.description, outline?.description ?? "-"].joined(separator: "|")
         if let img = crystals[id] { return img }
-        let w = GadgetDisplay.crystalStroke(r: half)
+        let w = GadgetDisplay.crystalStroke(r: half) + (outline == nil ? 0 : 2 * GadgetDisplay.crystalOutline)
         let side = ceil(2 * half + 2 * w + 2)
         UIGraphicsBeginImageContextWithOptions(CGSize(width: side, height: side), false, 0)
         defer { UIGraphicsEndImageContext() }
         guard let ctx = UIGraphicsGetCurrentContext() else { return UIImage() }
-        drawCrystal(ctx, at: CGPoint(x: side / 2, y: side / 2), r: half, color: color)
+        drawCrystal(ctx, at: CGPoint(x: side / 2, y: side / 2), r: half, color: color, outline: outline)
         let img = UIGraphicsGetImageFromCurrentImageContext() ?? UIImage()
         crystals[id] = img
         return img
     }
 
-    /// Six arms with a V branch on each, round caps, stroke max(1, 0.16r).
-    static func drawCrystal(_ ctx: CGContext, at c: CGPoint, r: CGFloat, color: UIColor, angle: CGFloat = 0) {
+    /// Six arms with a V branch on each, round caps, stroke max(1, 0.16r); with `outline`, first
+    /// the same arms in that colour, crystalOutline wider on each side.
+    static func drawCrystal(_ ctx: CGContext, at c: CGPoint, r: CGFloat, color: UIColor, angle: CGFloat = 0,
+                            outline: UIColor? = nil) {
         ctx.saveGState()
         ctx.translateBy(x: c.x, y: c.y)
         ctx.rotate(by: angle)
-        ctx.setStrokeColor(color.cgColor)
-        ctx.setLineWidth(GadgetDisplay.crystalStroke(r: r))
         ctx.setLineCap(.round)
-        for (a, b) in GadgetDisplay.crystalSegments(r: r) {
-            ctx.move(to: a)
-            ctx.addLine(to: b)
+        func stroke(_ colour: UIColor, width: CGFloat) {
+            ctx.setStrokeColor(colour.cgColor)
+            ctx.setLineWidth(width)
+            for (a, b) in GadgetDisplay.crystalSegments(r: r) {
+                ctx.move(to: a)
+                ctx.addLine(to: b)
+            }
+            ctx.strokePath()
         }
-        ctx.strokePath()
+        let w = GadgetDisplay.crystalStroke(r: r)
+        if let o = outline { stroke(o, width: w + 2 * GadgetDisplay.crystalOutline) }
+        stroke(color, width: w)
         ctx.restoreGState()
     }
 
