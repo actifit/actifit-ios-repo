@@ -1708,8 +1708,10 @@ extension ActivityTrackingVC: UICollectionViewDelegate, UICollectionViewDataSour
     let cell = collectionView.dequeueReusableCell(withReuseIdentifier: "BannerImageCell", for: indexPath) as? BannerImageCell
     cell?.bannerObject = bannerImages[indexPath.row]
     cell?.onGradientTap =  { [weak self] url in
-      guard let self = self else { return }
-      self.present(SFSafariViewController(url: URL(string: url ?? "")!), animated: true)
+      // The link comes from the news feed: Safari view only takes http(s), and throws on anything else.
+      guard let self = self, let link = URL(string: url ?? ""),
+            ["http", "https"].contains(link.scheme?.lowercased() ?? "") else { return }
+      self.present(SFSafariViewController(url: link), animated: true)
     }
     return cell!
   }
