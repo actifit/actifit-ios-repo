@@ -345,4 +345,9 @@ final class GadgetDisplayTests: XCTestCase {
         XCTAssertEqual(GadgetPurchase.boughtCopies([], gadgetId: id), 0)
     }
 
+
+    /// The Snow Globe flakes' outline reaches 1 pt (dp on Android) past the white stroke each side.
+    func testCrystalOutline() {
+        XCTAssertEqual(GadgetDisplay.crystalOutline, 1)
+    }
 }

@@ -794,8 +794,8 @@ final class HolidaySnowView: UIView {
     var globe = false { didSet { glass.isHidden = !globe; shine.isHidden = !globe; setNeedsLayout() } }
     /// Soft blue-grey shows on the app's light screens; white is for dark art.
     var flakeColor = UIColor(red: 0.6, green: 0.7, blue: 0.82, alpha: 0.9)
-    /// The globe's white flakes get this outline (#7FA8D1, Android's holiday_snow_on_surface), so
-    /// they show on the light profile as well as on dark art.
+    /// The globe's white flakes get this outline (#7FA8D1, the RGB of Android's
+    /// holiday_snow_on_surface, opaque), so they show on the light profile as well as on dark art.
     static let globeOutline = UIColor(red: 0x7F / 255.0, green: 0xA8 / 255.0, blue: 0xD1 / 255.0, alpha: 1)
     /// The size the snow was set up for; a new size (first layout, rotation) sets it up again.
     private var startedSize: CGSize?
@@ -915,11 +915,18 @@ final class HolidaySnowView: UIView {
 
     private static var crystals: [String: UIImage] = [:]
 
+    /// A colour's resolved components for the cache key (a description can hold an address).
+    private static func rgba(_ c: UIColor) -> String {
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        c.getRed(&r, green: &g, blue: &b, alpha: &a)
+        return [r, g, b, a].map { String(format: "%.3f", Double($0)) }.joined(separator: ",")
+    }
+
     /// One crystal image, cached by size (to the half point) and colours: the profile's blue-grey
     /// and the share screen's white snow must not share an image.
     private static func crystal(r: CGFloat, color: UIColor, outline: UIColor?) -> UIImage {
         let half = (r * 2).rounded() / 2
-        let id = [String(describing: half), color.description, outline?.description ?? "-"].joined(separator: "|")
+        let id = [String(describing: half), rgba(color), outline.map(rgba) ?? "-"].joined(separator: "|")
         if let img = crystals[id] { return img }
         let w = GadgetDisplay.crystalStroke(r: half) + (outline == nil ? 0 : 2 * GadgetDisplay.crystalOutline)
         let side = ceil(2 * half + 2 * w + 2)
