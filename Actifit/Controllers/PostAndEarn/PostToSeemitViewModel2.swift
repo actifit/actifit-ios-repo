@@ -232,7 +232,7 @@ class PostToSeemitViewModel2: ObservableObject {
             endUpto = Calendar.current.startOfDay(for: Date())
         }
         let stepsQuantityType = HKQuantityType.quantityType(forIdentifier: .stepCount)!
-        let predicate = HKQuery.predicateForSamples(withStart: startFrom, end: endUpto, options: .strictStartDate)
+        let predicate = HealthKitManager.recordedOnly(HKQuery.predicateForSamples(withStart: startFrom, end: endUpto, options: .strictStartDate))
         let query = HKStatisticsQuery(quantityType: stepsQuantityType, quantitySamplePredicate: predicate, options: .cumulativeSum) { _, result, _ in
             guard let result = result, let sum = result.sumQuantity() else {
                 completion(0.0)

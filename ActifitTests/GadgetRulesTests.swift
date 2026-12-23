@@ -115,6 +115,10 @@ final class GadgetDisplayTests: XCTestCase {
         XCTAssertTrue(GadgetDisplay.onSale(specialEvent: true, start: start, end: end, now: end.addingTimeInterval(-1)))
         XCTAssertFalse(GadgetDisplay.onSale(specialEvent: true, start: start, end: end, now: end))
         XCTAssertFalse(GadgetDisplay.onSale(specialEvent: true, start: nil, end: nil, now: start))
+        // As the bot: a special event with an end but no start is on sale until the end.
+        XCTAssertTrue(GadgetDisplay.onSale(specialEvent: true, start: nil, end: end, now: start))
+        XCTAssertFalse(GadgetDisplay.onSale(specialEvent: true, start: nil, end: end, now: end))
+        XCTAssertFalse(GadgetDisplay.onSale(specialEvent: true, start: start, end: nil, now: start))
         XCTAssertTrue(GadgetDisplay.onSale(specialEvent: false, start: nil, end: nil, now: start))
         XCTAssertFalse(GadgetDisplay.onSale(specialEvent: false, start: start, end: nil, now: start.addingTimeInterval(-1)))
         XCTAssertEqual(GadgetDisplay.lastSaleMoment(end), utc("2027-01-05T23:59:59Z"))
@@ -309,6 +313,36 @@ final class GadgetDisplayTests: XCTestCase {
         let same = [key("first", price: 5), key("second", price: 5)]
         XCTAssertEqual(names(same, .priceLow), ["first", "second"])
         XCTAssertEqual(names(same, .priceHigh), ["first", "second"])
+    }
+
+    /// Retro review I1 (HIGH): owning a copy no longer settles a purchase on record, since a second
+    /// copy can be bought. Only a bought count above the record's own does.
+    func testPurchaseSettledOnlyWhenTheBoughtCountGrows() {
+        XCTAssertFalse(GadgetPurchase.settled(ownedBefore: 1, ownedNow: 1))   // the second copy's payment is pending
+        XCTAssertTrue(GadgetPurchase.settled(ownedBefore: 1, ownedNow: 2))
+        XCTAssertFalse(GadgetPurchase.settled(ownedBefore: 0, ownedNow: 0))
+        XCTAssertTrue(GadgetPurchase.settled(ownedBefore: 0, ownedNow: 1))
+        // Count unknown when signed: never settled by the count, only by the server's success.
+        XCTAssertFalse(GadgetPurchase.settled(ownedBefore: GadgetPurchase.unknownCount, ownedNow: 5))
+        // A record from before the count was kept: as before, any owned copy settles it.
+        XCTAssertTrue(GadgetPurchase.settled(ownedBefore: nil, ownedNow: 1))
+        XCTAssertFalse(GadgetPurchase.settled(ownedBefore: nil, ownedNow: 0))
+    }
+
+    /// Retro reviews of #56: a copy used up between the two list fetches is in both lists, and
+    /// received gifts aren't bought copies.
+    func testBoughtCopiesCountEachRowOnce() {
+        let id = "5f1b2c3d4e5f6a7b8c9d0e1f"
+        let rows: [[String: Any]] = [
+            ["_id": "a", "gadget": id, "status": "active"],
+            ["_id": "a", "gadget": id, "status": "consumed"],   // the same copy, seen in both lists
+            ["_id": "b", "gadget": id, "status": "bought"],
+            ["_id": "c", "gadget": id, "source": "gift"],
+            ["_id": "d", "gadget": "other"],
+            ["gadget": id],                                        // no _id: still counted
+        ]
+        XCTAssertEqual(GadgetPurchase.boughtCopies(rows, gadgetId: id), 3)
+        XCTAssertEqual(GadgetPurchase.boughtCopies([], gadgetId: id), 0)
     }
 
 }

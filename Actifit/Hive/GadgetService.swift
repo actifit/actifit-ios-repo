@@ -73,17 +73,22 @@ enum GadgetService {
         return try? HiveAmount.format((raw * 1000).rounded(.up) / 1000, symbol: "HIVE")
     }
 
-    static func buyWithAfit(user: String, gadgetId: String, done: @escaping Done) {
+    /// ownedCopies: the copies of this gadget the user has bought so far (see clearSettledPurchase);
+    /// GadgetPurchase.unknownCount when the lists didn't load, so the record is only dropped on the server's success.
+    static func buyWithAfit(user: String, gadgetId: String, ownedCopies: Int, done: @escaping Done) {
         start(.buy, user: user, gadgetId: gadgetId, op: GadgetOps.buy(user: user, gadgetId: gadgetId),
-              url: base + "buyGadgetKeychain/" + enc(user) + "/" + enc(gadgetId) + "/{tx}/HIVE", key: nil, done: done)
+              url: base + "buyGadgetKeychain/" + enc(user) + "/" + enc(gadgetId) + "/{tx}/HIVE", key: nil,
+              ownedCopies: ownedCopies, done: done)
     }
 
     /// Pays `amount` ("12.346 HIVE") with the active key, then confirms. amount nil: only settle
     /// an unresolved purchase (see hasUnresolvedPurchase).
-    static func buyWithHive(user: String, gadgetId: String, amount: String?, activeKey: String, done: @escaping Done) {
+    static func buyWithHive(user: String, gadgetId: String, amount: String?, activeKey: String, ownedCopies: Int,
+                            done: @escaping Done) {
         start(.buyHive, user: user, gadgetId: gadgetId,
               op: amount.map { GadgetOps.buyWithHive(user: user, market: marketAccount, gadgetId: gadgetId, amount: $0) },
-              url: base + "buyGadgetHiveKeychain/" + enc(user) + "/" + enc(gadgetId) + "/{tx}/HIVE", key: activeKey, done: done)
+              url: base + "buyGadgetHiveKeychain/" + enc(user) + "/" + enc(gadgetId) + "/{tx}/HIVE", key: activeKey,
+              ownedCopies: ownedCopies, done: done)
     }
 
     /// benefic: the friend receiving the boost, or empty.
@@ -141,17 +146,23 @@ enum GadgetService {
         }
     }
 
-    /// The Market shows this gadget as owned, so any purchase of it still on record has gone
-    /// through (the buy buttons are hidden while a copy is owned): stop re-confirming it.
-    static func clearSettledPurchase(user: String, gadgetId: String) {
+    /// The user now has more bought copies of this gadget than when a purchase on record was
+    /// signed, so that purchase went through: stop re-confirming it. The server can't say which
+    /// transaction bought a copy, and owning one says nothing (a second copy can be bought), so a
+    /// record is only dropped once the count has grown past its own. Records from before the
+    /// count was kept are dropped while a copy is owned, as then.
+    static func clearSettledPurchase(user: String, gadgetId: String, ownedCopies: Int) {
         guard !isBusy(user: user, gadgetId: gadgetId) else { return }
-        while let key = unresolvedBuyKey(user: user, gadgetId: gadgetId) { forget(key) }
+        for action in [Action.buyHive, Action.buy] {
+            let key = action.rawValue + "|" + user + "|" + gadgetId
+            if all()[key] != nil && GadgetPurchase.settled(ownedBefore: load(key)?.ownedBefore, ownedNow: ownedCopies) { forget(key) }
+        }
     }
 
     // MARK: - Flow
 
     private static func start(_ action: Action, user: String, gadgetId: String, op: HiveOp?, url: String,
-                              key activeKey: String?, done: @escaping Done) {
+                              key activeKey: String?, ownedCopies: Int? = nil, done: @escaping Done) {
         // The gadget id and beneficiary go into the signed JSON as is (it must match the web byte
         // for byte), so only plain ids and Hive account names are accepted.
         guard (action == .workout && gadgetId == workoutId)
@@ -180,7 +191,7 @@ enum GadgetService {
                 message = dropUnreadable(k)   // a HIVE payment record we can't read: report it, don't pay
             } else if let op = op {
                 message = signSendConfirm(key: action.rawValue + "|" + user + "|" + gadgetId, action: action, op: op,
-                                          url: url, activeKey: activeKey)
+                                          url: url, activeKey: activeKey, ownedBefore: ownedCopies)
             } else {
                 message = GadgetText.failed   // nothing left to settle
             }
@@ -190,10 +201,12 @@ enum GadgetService {
     }
 
     /// A fresh action. Blocking; nil on success, else a user-facing message.
-    private static func signSendConfirm(key: String, action: Action, op: HiveOp, url: String, activeKey: String?) -> String? {
+    private static func signSendConfirm(key: String, action: Action, op: HiveOp, url: String, activeKey: String?,
+                                        ownedBefore: Int?) -> String? {
         let r = HiveBroadcaster.signAndSend([op], role: action.role, explicitKey: activeKey) { signed in
             // Saved BEFORE sending: if the reply is lost or the app dies, it is settled later.
-            save(key, Pending(signed: signed, url: url, created: signed.expiresAt.addingTimeInterval(-120), sent: false))
+            save(key, Pending(signed: signed, url: url, created: signed.expiresAt.addingTimeInterval(-120), sent: false,
+                              ownedBefore: ownedBefore))
         }
         guard r.ok else {
             if !r.ambiguous {
@@ -317,6 +330,9 @@ enum GadgetService {
         let url: String
         let created: Date
         var sent: Bool
+        /// Bought copies of the gadget when a purchase was signed; nil for other actions and for
+        /// records saved before it was kept.
+        var ownedBefore: Int?
     }
 
     private static func all() -> [String: Data] {

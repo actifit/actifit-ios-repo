@@ -33,8 +33,19 @@ final class SettingsVC: UIViewController {
   /// changed them); nil until they load. Updated by a successful save.
   private var serverNotificationsActive: Bool?
   private var serverPostToBlurt: Bool?
+  /// The whole settings document on the server (the website and Android keep their own keys in
+  /// it). The server replaces it on every save, so a save sends it back with our changes on top.
+  /// nil until it loads.
+  private var serverDoc: [String: Any]?
+  /// Edited on screen since it appeared: a late server reply must not undo it.
+  private var blurtEdited = false
+  private var notificationsEdited = false
+  /// Notification types ticked or unticked on screen since it opened: a late server reply keeps them.
+  private var editedTypes = Set<String>()
+  /// Bumped by each successful save, so a load reply that started before it can't roll it back.
+  private var serverGeneration = 0
 
-  private enum Payout { case half, fullPower, liquid, decline }
+  private typealias Payout = SettingsLogic.Payout
 
   static let languages = ["English", "Portuguesa", "한국어", "العربية", "Yoruba", "Nederlands", "हिंदी", "Italiano", "Deutsche"]
   private static let localeCodes = ["en", "pt-PT", "ko", "ar", "yo", "nl", "hi", "it", "de"]
@@ -71,6 +82,9 @@ final class SettingsVC: UIViewController {
   override func viewWillAppear(_ animated: Bool) {
     super.viewWillAppear(animated)
     // Kept alive in the More tab: what's on screen must match what was saved, not an unsaved edit.
+    blurtEdited = false
+    notificationsEdited = false
+    editedTypes = []
     readSavedState()
     render()
     backButton.isHidden = (navigationController?.viewControllers.first === self) || navigationController == nil
@@ -87,10 +101,7 @@ final class SettingsVC: UIViewController {
     charityDisplayName = settings?.charityDisplayName ?? ""
     postToBlurt = serverPostToBlurt ?? (settings?.blurtChain == "Blurt")
     notificationsActive = serverNotificationsActive ?? settings?.notificationSelected ?? false
-    if settings?.is100SPSelected == true { payout = .fullPower }
-    else if settings?.isLiquidHBDSelected == true { payout = .liquid }
-    else if settings?.isDeclinePayoutSelected == true { payout = .decline }
-    else { payout = .half }
+    payout = SettingsVC.payout(settings)
     reminderOn = settings?.isReminderSelected ?? UserDefaults.standard.bool(forKey: "isReminderSelected")
     if let saved = UserDefaults.standard.string(forKey: "ReminderDate") {
       let f = DateFormatter()
@@ -100,6 +111,13 @@ final class SettingsVC: UIViewController {
     let language = UserDefaults.standard.string(forKey: "SelectedLanguage") ?? "English"
     languageIndex = SettingsVC.languages.firstIndex(of: language) ?? 0
     activeKeyField.text = UserDefaults.standard.activeKey
+  }
+
+  /// No settings yet: 50/50. Otherwise as the report poster reads them (SettingsLogic.payout).
+  private static func payout(_ s: Settings?) -> Payout {
+    guard let s = s else { return .half }
+    return SettingsLogic.payout(fullPower: s.is100SPSelected, liquid: s.isLiquidHBDSelected,
+                                decline: s.isDeclinePayoutSelected, half: s.isSbdSPPaySystemSelected)
   }
 
   // MARK: - Layout
@@ -132,6 +150,7 @@ final class SettingsVC: UIViewController {
     timePicker.datePickerMode = .time
     timePicker.preferredDatePickerStyle = .compact
     timePicker.tintColor = brandRed
+    timePicker.addTarget(self, action: #selector(timeChanged), for: .valueChanged)
     notificationList.axis = .vertical
     notificationList.spacing = 2
     charityRows.axis = .vertical
@@ -201,7 +220,10 @@ final class SettingsVC: UIViewController {
     hive.isUserInteractionEnabled = false   // reports always go to Hive
     content.addArrangedSubview(card(text("post_target_bchain", "Post To"), [
       hive,
-      checkbox(text("post_blurt", "Blurt"), checked: postToBlurt) { [weak self] on in self?.postToBlurt = on },
+      checkbox(text("post_blurt", "Blurt"), checked: postToBlurt) { [weak self] on in
+        self?.postToBlurt = on
+        self?.blurtEdited = true
+      },
       sectionLabel(text("steem_post_payout", "Post Payout")),
       radio("payout", text("pay_option_50_50", "50% HBD - 50% HP"), selected: payout == .half) { [weak self] in self?.payout = .half },
       radio("payout", text("pay_option_full_sp", "100% HP"), selected: payout == .fullPower) { [weak self] in self?.payout = .fullPower },
@@ -286,7 +308,10 @@ final class SettingsVC: UIViewController {
   private func fillNotificationList() {
     notificationList.arrangedSubviews.forEach { $0.removeFromSuperview() }
     for n in notificationTypes {
-      notificationList.addArrangedSubview(checkbox(n.name, checked: n.isSelected, size: 15) { on in n.changeSelection(selected: on) })
+      notificationList.addArrangedSubview(checkbox(n.name, checked: n.isSelected, size: 15) { [weak self] on in
+        n.changeSelection(selected: on)
+        self?.editedTypes.insert(n.category)
+      })
     }
     notificationList.isHidden = !notificationsActive || notificationTypes.isEmpty
   }
@@ -317,6 +342,7 @@ final class SettingsVC: UIViewController {
       return render()
     }
     notificationsActive = on
+    notificationsEdited = true
     notificationList.isHidden = !on || notificationTypes.isEmpty
   }
 
@@ -471,6 +497,11 @@ final class SettingsVC: UIViewController {
     UIApplication.shared.open(url)
   }
 
+  /// Kept in state as it changes, so a re-render (language, server reply) keeps a picked time.
+  @objc private func timeChanged() {
+    reminderTime = timePicker.date
+  }
+
   @objc private func backTapped() {
     navigationController?.popViewController(animated: true)
   }
@@ -505,20 +536,33 @@ final class SettingsVC: UIViewController {
     guard let username = User.current()?.steemit_username, !username.isEmpty else {
       return showToast(message: SettingsText.saved)
     }
-    var json: [String: Any] = ["post_target_bchain": postToBlurt ? "HIVE|Blurt" : "HIVE",
-                               "notifications_active": notificationsActive]
-    for n in notificationTypes where n.isSelected { json[n.category] = true }
-    let sentActive = notificationsActive, sentBlurt = postToBlurt
     saveButton.isEnabled = false
-    APIMaster.updateUserSettings(username: username, settings: json, completion: { [weak self] info, _ in
-      var ok = false
-      if let s = info as? String, let json = (try? JSONSerialization.jsonObject(with: s.utf8Data())) as? [String: Any] {
-        ok = json["success"] != nil
+    // The server replaces the whole document: never send one built without the current copy.
+    if let doc = serverDoc { return sendServerSettings(username, base: doc) }
+    fetchServerDoc(username) { [weak self] doc in
+      guard let self = self else { return }
+      guard let doc = doc else {
+        self.saveButton.isEnabled = true
+        return self.showToast(message: SettingsText.saveFailed)
       }
+      self.applyServerDoc(doc)
+      self.sendServerSettings(username, base: doc)
+    }
+  }
+
+  private func sendServerSettings(_ username: String, base: [String: Any]) {
+    let types = notificationTypes.map { ($0.category, $0.isSelected) }
+    let doc = SettingsLogic.mergedServerSettings(base, blurt: postToBlurt, notificationsActive: notificationsActive, types: types)
+    let sentActive = notificationsActive, sentBlurt = postToBlurt
+    APIMaster.updateUserSettings(username: username, settings: doc, completion: { [weak self] info, _ in
+      let ok = (info as? String).flatMap { (try? JSONSerialization.jsonObject(with: $0.utf8Data())) as? [String: Any] }
+        .map(SettingsLogic.saveSucceeded) ?? false
       DispatchQueue.main.async {
         guard let self = self else { return }
         self.saveButton.isEnabled = true
         if ok {
+          self.serverGeneration += 1
+          self.serverDoc = doc
           self.serverNotificationsActive = sentActive
           self.serverPostToBlurt = sentBlurt
         }
@@ -534,6 +578,8 @@ final class SettingsVC: UIViewController {
 
   /// Everything kept on the phone. The server copy (chains, notifications) is sent by saveTapped.
   private func saveLocally() {
+    // Read first: a language change re-renders the screen, which resets the picker.
+    reminderTime = timePicker.date
     // The dashboard switches source (and syncs Apple Health) when it next appears.
     ActivityTrackingViewModel.storedTrackingMode = trackingMode
     let languageChanged = UserDefaults.standard.string(forKey: "SelectedLanguage") != SettingsVC.languages[languageIndex]
@@ -555,18 +601,18 @@ final class SettingsVC: UIViewController {
                       blurtChainSelected: blurt, isLiquidHBDSelected: payout == .liquid,
                       isDeclinePayoutSelected: payout == .decline, is100PSelected: payout == .fullPower)
     } else {
-      Settings.saveWith(info: [SettingsKeys.measurementSystem: (isMetric ? MeasurementSystem.metric : MeasurementSystem.us).rawValue,
-                               SettingsKeys.isDonatingCharity: donateToCharity, SettingsKeys.charityName: charityName,
-                               SettingsKeys.charityDisplayName: charityDisplayName, SettingsKeys.datasource: true,
-                               SettingsKeys.postpayout: payout == .half, SettingsKeys.reminder: reminderOn,
-                               SettingsKeys.fitBitMeasurement: false, SettingsKeys.AppVersion: UIApplication.appVersion ?? "",
-                               SettingsKeys.notifications: notificationsActive, SettingsKeys.hiveChain: "HIVE",
-                               SettingsKeys.steemChain: "", SettingsKeys.blurtChain: blurt,
-                               SettingsKeys.isLiquidHBD: payout == .liquid, SettingsKeys.isDeclinePayment: payout == .decline,
-                               SettingsKeys.is100SP: payout == .fullPower])
+      // Realm reads the dictionary by property name (the old SettingsKeys names were ignored, so
+      // the first save lost the payout, reminder, Blurt and notification choices).
+      Settings.saveWith(info: ["measurementSystem": (isMetric ? MeasurementSystem.metric : MeasurementSystem.us).rawValue,
+                               "isDonatingCharity": donateToCharity, "charityName": charityName,
+                               "charityDisplayName": charityDisplayName, "isDeviceSensorSystemSelected": true,
+                               "isSbdSPPaySystemSelected": payout == .half, "isReminderSelected": reminderOn,
+                               "fitBitMeasurement": false, "appVersion": UIApplication.appVersion ?? "",
+                               "notificationSelected": notificationsActive, "hiveChain": "HIVE", "blurtChain": blurt,
+                               "isLiquidHBDSelected": payout == .liquid, "isDeclinePayoutSelected": payout == .decline,
+                               "is100SPSelected": payout == .fullPower])
     }
 
-    reminderTime = timePicker.date
     UIApplication.shared.cancelAllLocalNotifications()
     if reminderOn { scheduleReminder(at: reminderTime) }
   }
@@ -618,21 +664,40 @@ final class SettingsVC: UIViewController {
 
   private func loadServerSettings() {
     guard let username = User.current()?.steemit_username, !username.isEmpty else { return }
-    APIMaster.getUserSettings(params: username, completion: { [weak self] info, _ in
-      guard let s = info as? String,
-            let json = (try? JSONSerialization.jsonObject(with: s.utf8Data())) as? [String: Any],
-            let settings = json["settings"] as? [String: Any] else { return }
-      DispatchQueue.main.async {
-        guard let self = self else { return }
-        for n in self.notificationTypes {
-          if let on = settings[n.category] as? Bool { n.changeSelection(selected: on) }
-        }
-        if let active = settings["notifications_active"] as? Bool { self.serverNotificationsActive = active }
-        if let target = settings["post_target_bchain"] as? String { self.serverPostToBlurt = target.contains("Blurt") }
-        self.readSavedState()
-        self.render()
-      }
-    }, failure: nil)
+    let generation = serverGeneration
+    fetchServerDoc(username) { [weak self] settings in
+      guard let self = self, let settings = settings, generation == self.serverGeneration else { return }
+      self.applyServerDoc(settings)
+    }
+  }
+
+  /// The account's server document onto the screen. Only the server-backed choices the user hasn't
+  /// changed here move: other edits (a typed active key, a picked time or language) stay.
+  private func applyServerDoc(_ settings: [String: Any]) {
+    serverDoc = settings
+    for n in notificationTypes where !editedTypes.contains(n.category) {
+      n.changeSelection(selected: SettingsLogic.isOn(settings, n.category))
+    }
+    let active = SettingsLogic.isOn(settings, "notifications_active")
+    serverNotificationsActive = active
+    if !notificationsEdited { notificationsActive = active }
+    // Foreground pushes follow the account's setting without waiting for a save.
+    UserDefaults.standard.set(active, forKey: "notifications")
+    if let blurt = SettingsLogic.postsToBlurt(settings["post_target_bchain"]) {
+      serverPostToBlurt = blurt
+      if !blurtEdited { postToBlurt = blurt }
+    }
+    render()
+  }
+
+  /// GET /userSettings/:user: the "settings" document, [:] when the account has none yet, nil
+  /// when it couldn't be read (SettingsLogic.serverDoc). Main queue.
+  private func fetchServerDoc(_ username: String, done: @escaping ([String: Any]?) -> Void) {
+    APIMaster.getUserSettings(params: username, completion: { info, status in
+      let json = (info as? String).flatMap { (try? JSONSerialization.jsonObject(with: $0.utf8Data())) as? [String: Any] }
+      let doc = (status == nil || status == 200) ? json.flatMap(SettingsLogic.serverDoc) : nil
+      DispatchQueue.main.async { done(doc) }
+    }, failure: { _ in DispatchQueue.main.async { done(nil) } })
   }
 }
 

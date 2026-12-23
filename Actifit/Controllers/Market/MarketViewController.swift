@@ -71,6 +71,10 @@ final class MarketProduct {
         return GadgetDisplay.needsFriend(friendRewarding: isFriendRewarding, giftPair: giftPair, hasOwnIdleCopy: hasOwnIdleCopy)
     }
     var totalBought: Int = 0
+    /// Copies the user paid for, used up or not (received gifts excluded): grows only when a
+    /// purchase goes through, which is what settles a purchase still on record. nil when the
+    /// owned-gadget lists didn't load, so the count can't be trusted.
+    var boughtCopies: Int?
     var totalConsumed: Int = 0
     var remainingBoosts: Int = 0
     var onSale = true
@@ -162,6 +166,9 @@ final class MarketViewController: UIViewController {
     private var userRank: Double = 0
     private var nonConsumed: [[String: Any]] = []
     private var consumed: [[String: Any]] = []
+    /// Both owned-gadget lists loaded in this round (boughtCopies is only counted then).
+    private var nonConsumedLoaded = false
+    private var consumedLoaded = false
 
     private var username: String {
         return User.current()?.steemit_username.byTrimming(string: "@").lowercased() ?? ""
@@ -373,10 +380,13 @@ final class MarketViewController: UIViewController {
     }
 
     private func loadNonConsumed() {
+        nonConsumedLoaded = false
+        consumedLoaded = false
         API().getNonConsumedGadgets(username: username, completion: { [weak self] info, _ in
             if let s = info as? String,
                let arr = (try? JSONSerialization.jsonObject(with: s.utf8Data())) as? [[String: Any]] {
                 self?.nonConsumed = arr
+                self?.nonConsumedLoaded = true
             }
             self?.loadConsumed()
         }, failure: { [weak self] _ in self?.loadConsumed() })
@@ -387,6 +397,7 @@ final class MarketViewController: UIViewController {
             if let s = info as? String,
                let arr = (try? JSONSerialization.jsonObject(with: s.utf8Data())) as? [[String: Any]] {
                 self?.consumed = arr
+                self?.consumedLoaded = true
             }
             self?.loadProducts()
         }, failure: { [weak self] _ in self?.loadProducts() })
@@ -421,9 +432,10 @@ final class MarketViewController: UIViewController {
                 let saleOn = GadgetDisplay.holidaySaleOn(parsed.map { ($0.specialEvent, $0.saleStart, $0.saleEnd) }, now: now)
                 if saleOn && self.holidaySnow.isHidden { self.holidaySnow.start() }
                 self.holidaySnow.isHidden = !saleOn
-                // A gadget shown as owned has no purchase left to confirm.
-                for product in parsed where product.ownershipState >= 1 {
-                    GadgetService.clearSettledPurchase(user: self.username, gadgetId: product.id)
+                // A purchase on record has gone through once the bought count has grown past it.
+                for product in parsed {
+                    guard let owned = product.boughtCopies else { continue }
+                    GadgetService.clearSettledPurchase(user: self.username, gadgetId: product.id, ownedCopies: owned)
                 }
                 self.tableView.reloadData()
                 self.resumePendingActions()
@@ -447,6 +459,8 @@ final class MarketViewController: UIViewController {
             product.remainingBoosts = product.validityVal - consumedCount
         }
         product.totalBought = bought
+        product.boughtCopies = !(nonConsumedLoaded && consumedLoaded) ? nil
+            : GadgetPurchase.boughtCopies(nonConsumed + consumed, gadgetId: product.id)
         // Consumed count for this gadget
         product.totalConsumed = consumed.filter { ($0["gadget"] as? String) == product.id }.count
 
@@ -545,9 +559,30 @@ final class MarketViewController: UIViewController {
 
     private func payAfit(_ product: MarketProduct) {
         showLoader(true)
-        GadgetService.buyWithAfit(user: username, gadgetId: product.id) { [weak self] ok, message in
-            self?.finish(product, ok: ok, message: message, newState: nil, success: "Gadget purchased. You can now activate it.")
+        boughtCopiesNow(product) { [weak self] owned in
+            guard let self = self else { return }
+            GadgetService.buyWithAfit(user: self.username, gadgetId: product.id, ownedCopies: owned) { [weak self] ok, message in
+                self?.finish(product, ok: ok, message: message, newState: nil, success: "Gadget purchased. You can now activate it.")
+            }
         }
+    }
+
+    /// The bought count read just before signing, not from the last Market load: a copy bought
+    /// since (here, on the web or another phone) would make the record look settled. Unknown
+    /// (never settled by the count) if either list fails to load.
+    private func boughtCopiesNow(_ product: MarketProduct, then go: @escaping (Int) -> Void) {
+        func rows(_ info: Any?) -> [[String: Any]]? {
+            return (info as? String).flatMap { (try? JSONSerialization.jsonObject(with: $0.utf8Data())) as? [[String: Any]] }
+        }
+        let done: (Int) -> Void = { owned in DispatchQueue.main.async { go(owned) } }
+        let unknown: (NSError) -> Void = { _ in done(GadgetPurchase.unknownCount) }
+        API().getNonConsumedGadgets(username: username, completion: { [weak self] info, _ in
+            guard let self = self, let live = rows(info) else { return done(GadgetPurchase.unknownCount) }
+            API().getConsumedGadgets(username: self.username, completion: { info, _ in
+                guard let used = rows(info) else { return done(GadgetPurchase.unknownCount) }
+                done(GadgetPurchase.boughtCopies(live + used, gadgetId: product.id))
+            }, failure: unknown)
+        }, failure: unknown)
     }
 
     private func buyWithHive(_ product: MarketProduct) {
@@ -556,7 +591,8 @@ final class MarketViewController: UIViewController {
         // An earlier HIVE payment that isn't confirmed yet is settled, never paid again.
         if GadgetService.hasUnresolvedPurchase(user: username, gadgetId: product.id) {
             showLoader(true)
-            GadgetService.buyWithHive(user: username, gadgetId: product.id, amount: nil, activeKey: activeKey) { [weak self] ok, message in
+            GadgetService.buyWithHive(user: username, gadgetId: product.id, amount: nil, activeKey: activeKey,
+                                      ownedCopies: product.boughtCopies ?? GadgetPurchase.unknownCount) { [weak self] ok, message in
                 self?.finish(product, ok: ok, message: message, newState: nil, success: "Gadget purchased. You can now activate it.")
             }
             return
@@ -594,8 +630,12 @@ final class MarketViewController: UIViewController {
         alert.addAction(UIAlertAction(title: GadgetText.hiveConfirmPay, style: .default) { [weak self] _ in
             guard let self = self else { return }
             self.showLoader(true)
-            GadgetService.buyWithHive(user: self.username, gadgetId: product.id, amount: amount, activeKey: activeKey) { [weak self] ok, message in
-                self?.finish(product, ok: ok, message: message, newState: nil, success: "Gadget purchased. You can now activate it.")
+            self.boughtCopiesNow(product) { [weak self] owned in
+                guard let self = self else { return }
+                GadgetService.buyWithHive(user: self.username, gadgetId: product.id, amount: amount, activeKey: activeKey,
+                                          ownedCopies: owned) { [weak self] ok, message in
+                    self?.finish(product, ok: ok, message: message, newState: nil, success: "Gadget purchased. You can now activate it.")
+                }
             }
         })
         present(alert, animated: true)
@@ -607,7 +647,9 @@ final class MarketViewController: UIViewController {
             showToast(message: product.giftPair ? GadgetText.needsFriend : "Please enter a friend to reward"); return
         }
         showLoader(true)
-        GadgetService.activate(user: username, gadgetId: product.id, benefic: benefic ?? "") { [weak self] ok, message in
+        // Only a copy that needs a friend sends one: a name typed into a field that is now hidden
+        // must never be signed into another activation.
+        GadgetService.activate(user: username, gadgetId: product.id, benefic: product.needsFriend ? friend : "") { [weak self] ok, message in
             self?.finish(product, ok: ok, message: message, newState: 2, success: "Gadget activated")
         }
     }
@@ -772,6 +814,12 @@ final class MarketProductCell: UITableViewCell {
             sep.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
             sep.bottomAnchor.constraint(equalTo: contentView.bottomAnchor)
         ])
+    }
+
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        // A reused cell must not carry one gadget's friend name into another's activation.
+        beneficiaryField.text = nil
     }
 
     func configure(with product: MarketProduct) {

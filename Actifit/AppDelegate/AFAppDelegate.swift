@@ -24,10 +24,14 @@ class AFAppDelegate: UIResponder, UIApplicationDelegate {
     let notificationCenter = UNUserNotificationCenter.current()
     
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplicationLaunchOptionsKey: Any]?) -> Bool {
+        UserDefaults.standard.secureActiveKeyAtLaunch()
 
         //Enabling IBKeyboardManager to handle keyboard for textfields and textviews
         //Fabric.with([Crashlytics.self])
         setGoogleAdMobs()
+        // The funds password is retired on the backend and must be treated as leaked: never keep
+        // a saved copy (the old Settings screen wiped it when opened; now every launch does).
+        UserDefaults.standard.removeObject(forKey: UserDefaultKeys.fundsPassword.rawValue)
         if UserDefaults.standard.string(forKey: "SelectedLanguage") == nil {
             Localizr.update(locale: "en")
         }
@@ -300,7 +304,10 @@ extension AFAppDelegate: UNUserNotificationCenterDelegate {
     
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification, withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
         
-        if UserDefaults.standard.bool(forKey: "notifications") == false{
+        // Not saved on this phone yet: follow the stored settings (on by default), not "off".
+        let on = UserDefaults.standard.object(forKey: "notifications") as? Bool
+            ?? Settings.current()?.notificationSelected ?? true
+        if !on {
             completionHandler([])
         }
         else{

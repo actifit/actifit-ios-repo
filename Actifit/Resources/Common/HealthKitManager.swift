@@ -33,12 +33,19 @@ class HealthKitManager {
         }
     }
 
+    /// Steps typed into the Health app by hand don't count (as Android skips Health Connect's
+    /// manual entries): only what a phone or watch recorded earns rewards.
+    static func recordedOnly(_ predicate: NSPredicate) -> NSPredicate {
+        let notTyped = NSPredicate(format: "metadata.%K != YES", HKMetadataKeyWasUserEntered)
+        return NSCompoundPredicate(andPredicateWithSubpredicates: [predicate, notTyped])
+    }
+
     func retrieveStepCount(completion: @escaping (Double) -> Void) {
         let stepsCount = HKObjectType.quantityType(forIdentifier: HKQuantityTypeIdentifier.stepCount)!
         let now = Date()
         let startOfDay = Calendar.current.startOfDay(for: now)
 
-        let predicate = HKQuery.predicateForSamples(withStart: startOfDay, end: now, options: .strictStartDate)
+        let predicate = HealthKitManager.recordedOnly(HKQuery.predicateForSamples(withStart: startOfDay, end: now, options: .strictStartDate))
         let query = HKStatisticsQuery(quantityType: stepsCount, quantitySamplePredicate: predicate, options: .cumulativeSum) { (_, result, error) in
             var resultCount = 0.0
 
@@ -64,7 +71,7 @@ class HealthKitManager {
     func retrieveTodayMetrics(completion: @escaping (_ steps: Double, _ distanceMeters: Double, _ kcal: Double) -> Void) {
         let now = Date()
         let startOfDay = Calendar.current.startOfDay(for: now)
-        let predicate = HKQuery.predicateForSamples(withStart: startOfDay, end: now, options: .strictStartDate)
+        let predicate = HealthKitManager.recordedOnly(HKQuery.predicateForSamples(withStart: startOfDay, end: now, options: .strictStartDate))
 
         var steps = 0.0, distanceMeters = -1.0, kcal = -1.0
         let group = DispatchGroup()

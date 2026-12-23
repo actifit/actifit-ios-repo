@@ -108,6 +108,7 @@ class LoginViewModel {
         switch loginEndPoint {
         case .success(let user):
          User.saveWith(info: [UserKeys.steemit_username : username, UserKeys.private_posting_key : privatePostingKey, UserKeys.last_post_date : Date().yesterday])
+          if UserDefaults.standard.username != user.userdata.name { UserDefaults.standard.activeKey = "" }
           UserDefaults.standard.username = user.userdata.name
           UserDefaults.standard.privatePostingKey = privatePostingKey
           UserDefaults.standard.authToken = user.token
