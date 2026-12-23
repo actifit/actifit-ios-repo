@@ -97,6 +97,39 @@ final class GadgetDisplayTests: XCTestCase {
         XCTAssertEqual(GadgetDisplay.boost(amount: "<null>", type: "x", unit: "", toFriend: true), "Rewards per report to a friend")
     }
 
+    /// The whole line is translated (boost_match_note, to_you, to_friend), as on Android.
+    func testBoostLineTemplate() {
+        let de = "+ _AMOUNT_ _TYPE_ _UNIT_ Belohnungen pro Bericht _RECIPIENT_"
+        XCTAssertEqual(GadgetDisplay.boostLine(template: de, amount: "10", type: "percent_reward", unit: "AFIT", recipient: "an dich"),
+                       "+ 10 % AFIT Belohnungen pro Bericht an dich")
+        XCTAssertEqual(GadgetDisplay.boostLine(template: de, amount: "", type: "x", unit: "AFIT", recipient: "an dich"),
+                       "AFIT Belohnungen pro Bericht an dich")
+        XCTAssertEqual(GadgetDisplay.boostLine(template: de, amount: "<null>", type: "x", unit: "", recipient: "an dich"),
+                       "Belohnungen pro Bericht an dich")
+        XCTAssertEqual(GadgetDisplay.boost(amount: "null", type: "x", unit: "AFIT", toFriend: false), "AFIT rewards per report to you")
+        XCTAssertEqual(GadgetDisplay.bundleLine(["Snowshoes", "Skis"]), "Includes: Snowshoes, Skis")
+    }
+
+    /// Every translation starts with "+ _AMOUNT_" (dropped when there's no amount) and leaves
+    /// no placeholder behind, whatever the boost.
+    func testBoostLineInEveryLanguage() throws {
+        let dir = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Actifit/Controllers")
+        for l in ["ar", "de", "hi", "it", "ko", "nl", "pt-PT", "yo"] {
+            let url = dir.appendingPathComponent("\(l).lproj/Localizable.strings")
+            let s = try XCTUnwrap(NSDictionary(contentsOf: url) as? [String: String], l)
+            let t = try XCTUnwrap(s["boost_match_note"], l)
+            XCTAssertTrue(t.hasPrefix("+ _AMOUNT_"), l)
+            XCTAssertNotNil(s["to_you"], l)
+            XCTAssertNotNil(s["to_friend"], l)
+            XCTAssertTrue(s["gadget_bundle_includes"]?.contains("%1$@") == true, l)
+            for amount in ["", "5"] {
+                let line = GadgetDisplay.boostLine(template: t, amount: amount, type: "percent_reward", unit: "AFIT", recipient: "R")
+                XCTAssertFalse(line.contains("_"), l + ": " + line)
+            }
+        }
+    }
+
     private func utc(_ s: String) -> Date { return GadgetDisplay.date(s)! }
 
     func testDates() {

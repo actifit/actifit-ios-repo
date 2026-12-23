@@ -176,20 +176,35 @@ enum GadgetDisplay {
         }
     }
 
+    /// The line comes from boost_match_note, the template Android uses in every language.
     private static func boostLine(amount: String, type: String, unit: String, toFriend: Bool) -> String {
-        let recipient = toFriend ? "to a friend" : "to you"
+        let template = Copy.text("boost_match_note", "+ _AMOUNT_ _TYPE_ _UNIT_ rewards per report _RECIPIENT_")
+        let recipient = toFriend ? Copy.text("to_friend", "to a friend") : Copy.text("to_you", "to you")
+        return boostLine(template: template, amount: amount, type: type, unit: unit, recipient: recipient)
+    }
+
+    /// Fills in one template as Android's SingleProductModel.boostLine does: the known percent types
+    /// add "%", any other type adds nothing, and without an amount "+ _AMOUNT_" is dropped
+    /// ("AFIT rewards per report to you").
+    static func boostLine(template: String, amount: String, type: String, unit: String, recipient: String) -> String {
         let value = amount.trimmingCharacters(in: .whitespaces)
+        let hasValue = !value.isEmpty && value != "<null>" && value != "null"
+        let figure = !hasValue ? "" : (type == "percent_reward" || type == "percent") ? value + " %" : value
         let what = unit.trimmingCharacters(in: .whitespaces)
-        guard !value.isEmpty, value != "<null>" else {
-            // Without an amount, as Android: "AFIT rewards per report to you".
-            return (what.isEmpty ? "Rewards" : what + " rewards") + " per report " + recipient
-        }
-        let figure: String
-        switch type {
-        case "percent_reward", "percent": figure = value + " %"
-        default: figure = value
-        }
-        return ["+", figure, what, "rewards per report", recipient].filter { !$0.isEmpty }.joined(separator: " ")
+        let line = (hasValue ? template : template.replacingOccurrences(of: "+ _AMOUNT_", with: ""))
+            .replacingOccurrences(of: "_AMOUNT_", with: figure)
+            .replacingOccurrences(of: "_TYPE_", with: "")
+            .replacingOccurrences(of: "_UNIT_", with: what)
+            .replacingOccurrences(of: "_RECIPIENT_", with: recipient)
+            .split(separator: " ").joined(separator: " ")
+        // With neither amount nor unit the line starts on a word: "Rewards per report to you".
+        guard !hasValue, what.isEmpty, let first = line.first else { return line }
+        return String(first).uppercased() + String(line.dropFirst())
+    }
+
+    /// "Includes: Snowshoes, Skis" under a bundle (Android's gadget_bundle_includes).
+    static func bundleLine(_ names: [String]) -> String {
+        return Copy.format("gadget_bundle_includes", "Includes: %1$@", names.joined(separator: ", "))
     }
 
     /// Requirements the app can't evaluate itself (only the server knows), e.g. the Hold Strong

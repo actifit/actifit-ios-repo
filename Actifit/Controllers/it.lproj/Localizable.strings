@@ -610,6 +610,10 @@
 "gadget_max_per_user" = "Limite: %1$ld a persona";
 "gadget_reward_only" = "Ricompensa, non in vendita";
 "gadget_boost_arena_checkin_day" = "solo nei giorni in cui fai il check-in nell'Arena";
+"boost_match_note" = "+ _AMOUNT_ _TYPE_ _UNIT_ ricompense per report _RECIPIENT_";
+"to_friend" = "ad un amico";
+"gadget_bundle_includes" = "Include: %1$@";
+"to_you" = "a te";
 "gadget_gift_pair_note" = "Regalo: quando attivi una copia che hai comprato, l'amico che indichi riceve una sua copia";
 "gadget_grants_badge" = "Include il badge limitato %1$@";
 

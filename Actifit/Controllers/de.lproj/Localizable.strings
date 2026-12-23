@@ -605,6 +605,10 @@
 "gadget_max_per_user" = "Limit: %1$ld pro Person";
 "gadget_reward_only" = "Belohnung, nicht käuflich";
 "gadget_boost_arena_checkin_day" = "nur an Tagen, an denen du in der Arena eincheckst";
+"boost_match_note" = "+ _AMOUNT_ _TYPE_ _UNIT_ Belohnungen pro Bericht _RECIPIENT_";
+"to_friend" = "an einen Freund";
+"gadget_bundle_includes" = "Enthält: %1$@";
+"to_you" = "an dich";
 "gadget_gift_pair_note" = "Geschenk: Wenn du eine gekaufte Kopie aktivierst, bekommt der genannte Freund eine eigene Kopie";
 "gadget_grants_badge" = "Mit dem limitierten Abzeichen %1$@";
 
