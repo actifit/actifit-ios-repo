@@ -243,7 +243,13 @@ enum BadgeLogic {
     /// reached and nothing claimed holds two of the dashboard's count.
     static func readyLevels(_ family: BadgeFamily, _ progress: FamilyProgress?) -> [Int] {
         guard let p = progress, p.nextClaimable else { return [] }
-        let reached = family.tiers.filter { $0.level > p.claimedLevel && $0.target <= p.value }.map { $0.level }
+        // As the bot counts them (badge_claims.js familyClaimable): up from the claimed tier,
+        // stopping at the first one not reached.
+        var reached: [Int] = []
+        for t in family.tiers where t.level > p.claimedLevel {
+            guard t.target <= p.value else { break }
+            reached.append(t.level)
+        }
         // The server said the next tier is claimable: it counts even if the catalog disagrees.
         return reached.isEmpty ? (p.nextLevel.map { [$0] } ?? []) : reached
     }

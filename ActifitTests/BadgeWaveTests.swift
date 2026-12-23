@@ -258,6 +258,18 @@ final class BadgeWaveTests: XCTestCase {
         XCTAssertEqual(BadgeLogic.readyLevels(explorer, p.families["explorer"]), [1, 2])
     }
 
+    /// Parity with the bot and Android: counting stops at the first tier not reached, even if a
+    /// later tier's target is lower (no live family has one today).
+    func testReadyLevelsStopAtTheFirstTierNotReached() {
+        let odd = BadgeCatalog(json: json("""
+        {"families":[{"id":"odd","name":"Odd","tiers":[
+          {"level":1,"badge":"odd_lev_1","target":5},{"level":2,"badge":"odd_lev_2","target":30},
+          {"level":3,"badge":"odd_lev_3","target":8}]}],"limited":[]}
+        """))!.families[0]
+        let p = progress(#"[{"id":"odd","value":10,"claimedLevel":0,"next":{"level":1,"badge":"odd_lev_1","target":5,"claimable":true}}]"#)!
+        XCTAssertEqual(BadgeLogic.readyLevels(odd, p.families["odd"]), [1])
+    }
+
     func testCardCopy() {
         let saved = UserDefaults.standard.string(forKey: "Localizr_current_locale")
         defer { UserDefaults.standard.set(saved, forKey: "Localizr_current_locale") }
