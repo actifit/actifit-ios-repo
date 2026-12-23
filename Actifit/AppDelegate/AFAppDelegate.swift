@@ -115,14 +115,6 @@ class AFAppDelegate: UIResponder, UIApplicationDelegate {
         }
     }
     
-    func application(_ app: UIApplication, open url: URL, options: [UIApplicationOpenURLOptionsKey : Any]) -> Bool {
-        let notification = Notification(
-            name: Notification.Name(rawValue: "ACTIFIT"),
-            object:nil,
-            userInfo:[UIApplicationLaunchOptionsKey.url:url])
-        NotificationCenter.default.post(notification)
-        return true
-    }
     func applicationWillResignActive(_ application: UIApplication) {
         // Sent when the application is about to move from active to inactive state. This can occur for certain types of temporary interruptions (such as an incoming phone call or SMS message) or when the user quits the application and it begins the transition to the background state.
         // Use this method to pause ongoing tasks, disable timers, and invalidate graphics rendering callbacks. Games should use this method to pause the game.
@@ -386,8 +378,9 @@ extension AFAppDelegate {
 // MARK: - Scene life cycle
 
 /// Apps built with the iOS 27 SDK must use the UIScene life cycle, or they quit at launch on
-/// iOS 27. The app has one scene. UIKit then sends URL opens and foreground events here
-/// instead of to the app delegate, so this forwards them to AFAppDelegate unchanged.
+/// iOS 27. The app has one scene. UIKit then sends foreground events here instead of to the
+/// app delegate, so this forwards them to AFAppDelegate unchanged. The app registers no URL
+/// scheme, so there are no URL opens to handle.
 final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     var window: UIWindow?
@@ -404,12 +397,6 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         let window = UIWindow(windowScene: windowScene)
         self.window = window
         appDelegate?.attachWindow(window)
-        // A URL that launched the app arrives here, not in application(_:open:options:).
-        openURLs(connectionOptions.urlContexts)
-    }
-
-    func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
-        openURLs(URLContexts)
     }
 
     func sceneWillEnterForeground(_ scene: UIScene) {
@@ -418,13 +405,6 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             return
         }
         appDelegate?.applicationWillEnterForeground(UIApplication.shared)
-    }
-
-    private func openURLs(_ contexts: Set<UIOpenURLContext>) {
-        guard let appDelegate = appDelegate else { return }
-        for context in contexts {
-            _ = appDelegate.application(UIApplication.shared, open: context.url, options: [:])
-        }
     }
 }
 
