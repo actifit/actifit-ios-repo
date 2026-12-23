@@ -167,7 +167,8 @@ enum GadgetDisplay {
         let value = amount.trimmingCharacters(in: .whitespaces)
         let what = unit.trimmingCharacters(in: .whitespaces)
         guard !value.isEmpty, value != "<null>" else {
-            return (what.isEmpty ? "Bonus" : what + " bonus") + " rewards per report " + recipient
+            // Without an amount, as Android: "AFIT rewards per report to you".
+            return (what.isEmpty ? "Rewards" : what + " rewards") + " per report " + recipient
         }
         let figure: String
         switch type {

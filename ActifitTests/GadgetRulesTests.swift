@@ -93,8 +93,8 @@ final class GadgetDisplayTests: XCTestCase {
     }
 
     func testMissingAmount() {
-        XCTAssertEqual(GadgetDisplay.boost(amount: "", type: "x", unit: "AFIT", toFriend: false), "AFIT bonus rewards per report to you")
-        XCTAssertEqual(GadgetDisplay.boost(amount: "<null>", type: "x", unit: "", toFriend: true), "Bonus rewards per report to a friend")
+        XCTAssertEqual(GadgetDisplay.boost(amount: "", type: "x", unit: "AFIT", toFriend: false), "AFIT rewards per report to you")
+        XCTAssertEqual(GadgetDisplay.boost(amount: "<null>", type: "x", unit: "", toFriend: true), "Rewards per report to a friend")
     }
 
     private func utc(_ s: String) -> Date { return GadgetDisplay.date(s)! }
