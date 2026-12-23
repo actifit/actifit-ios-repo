@@ -2103,7 +2103,24 @@ extension ActivityTrackingVC {
         let walletBtn = revampIconButton(system: "creditcard.fill", action: #selector(walletTapped(_:)))
         let settingsBtn = revampIconButton(system: "gearshape.fill", action: #selector(settingstapped(_:)))
 
-        let header = UIStackView(arrangedSubviews: [avatar, nameStack, bell, walletBtn, settingsBtn])
+        // A guest has no name or rank to show, and the storyboard's guest header (with its Login
+        // button) sits under this header, out of reach. Offer Login here instead.
+        let identity: UIView
+        if viewModel.isLoggedIn {
+            identity = nameStack
+        } else {
+            let login = UIButton(type: .system)
+            login.setTitle(Copy.text("login", "Login"), for: .normal)
+            login.setTitleColor(revampRed, for: .normal)
+            login.titleLabel?.font = .systemFont(ofSize: 20, weight: .bold)
+            login.contentHorizontalAlignment = .leading
+            login.setContentHuggingPriority(.defaultLow, for: .horizontal)
+            login.accessibilityIdentifier = "dashboardGuestLogin"
+            login.addTarget(self, action: #selector(loginBtnTapped(_:)), for: .touchUpInside)
+            identity = login
+        }
+
+        let header = UIStackView(arrangedSubviews: [avatar, identity, bell, walletBtn, settingsBtn])
         header.axis = .horizontal
         header.spacing = 12
         header.alignment = .center
