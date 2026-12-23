@@ -279,3 +279,9 @@ Power (HP)
 //VoiceOver labels
 "a11y_back"  = "Back";
 "a11y_profile"  = "Profile";
+
+/* Share screen */
+"share_screen_title" = "Share Your Success!";
+"share_close" = "Close";
+"share_card_note" = "This card will be shared as an image.";
+"share_card_button" = "Share";

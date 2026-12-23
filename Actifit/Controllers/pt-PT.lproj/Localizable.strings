@@ -667,3 +667,9 @@
 "signup_links_reason_unused" = "Usa os teus links de registo atuais antes de pedir novos.";
 "signup_links_reason_closed" = "Os registos gratuitos estão fechados de momento. Tenta mais tarde.";
 "signup_links_reason_account" = "Esta conta não pode pedir links de registo.";
+
+/* Share screen */
+"share_screen_title" = "Partilhe o seu sucesso!";
+"share_close" = "Fechar";
+"share_card_note" = "Este cartão será partilhado como imagem.";
+"share_card_button" = "Partilhar";

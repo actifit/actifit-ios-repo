@@ -21,19 +21,30 @@ final class ShareCardViewController: UIViewController {
     private let snow = HolidaySnowView()
     private let shareButton = UIButton(type: .system)
 
-    init(user: String, steps: Int, rank: String, avatar: UIImage?) {
-        self.user = user
+    /// `holiday` is (seasonal gadget active, Snow Globe showing) when the caller already knows it,
+    /// so the right card shows at once; nil checks it here first, with Share off until then.
+    private var holidayKnown: Bool
+
+    init(user: String, steps: Int, rank: String, avatar: UIImage?, holiday: (Bool, Bool)? = nil) {
+        self.user = user.byTrimming(string: "@")
         self.steps = steps
-        self.rank = rank
+        self.rank = rank.isEmpty ? "—" : rank
         self.avatar = avatar
+        holidayKnown = holiday != nil
+        if let (seasonal, globe) = holiday {
+            festive = seasonal || globe
+            self.globe = globe
+        }
         super.init(nibName: nil, bundle: nil)
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
     /// Opens the screen over `from`, with its own bar and a Close button.
-    static func present(from: UIViewController, user: String, steps: Int, rank: String, avatar: UIImage?) {
-        let nav = UINavigationController(rootViewController: ShareCardViewController(user: user, steps: steps, rank: rank, avatar: avatar))
+    static func present(from: UIViewController, user: String, steps: Int, rank: String, avatar: UIImage?,
+                        holiday: (Bool, Bool)? = nil) {
+        let nav = UINavigationController(rootViewController: ShareCardViewController(user: user, steps: steps, rank: rank,
+                                                                                      avatar: avatar, holiday: holiday))
         nav.modalPresentationStyle = .fullScreen
         from.present(nav, animated: true)
     }
@@ -42,7 +53,7 @@ final class ShareCardViewController: UIViewController {
         super.viewDidLoad()
         title = Copy.text("share_screen_title", "Share Your Success!")
         view.backgroundColor = UIColor(white: 0.96, alpha: 1)
-        navigationItem.leftBarButtonItem = UIBarButtonItem(title: Copy.text("close", "Close"), style: .plain,
+        navigationItem.leftBarButtonItem = UIBarButtonItem(title: Copy.text("share_close", "Close"), style: .plain,
                                                            target: self, action: #selector(closeTapped))
 
         for v in [cardView, snow] as [UIView] {
@@ -102,25 +113,40 @@ final class ShareCardViewController: UIViewController {
         ])
 
         render()
-        HolidaySnow.status(user: user) { [weak self] seasonal, globe in
-            guard let self = self else { return }
-            self.festive = seasonal || globe
-            self.globe = globe
-            self.render()
-            self.snow.isHidden = !self.festive
-            if self.festive { self.snow.start() }
+        showSnow()
+        if !holidayKnown {
+            shareButton.isEnabled = false
+            shareButton.alpha = 0.5
+            HolidaySnow.status(user: user) { [weak self] seasonal, globe in
+                guard let self = self else { return }
+                self.festive = seasonal || globe
+                self.globe = globe
+                self.render()
+                self.showSnow()
+                self.shareButton.isEnabled = true
+                self.shareButton.alpha = 1
+            }
         }
         if avatar == nil { loadAvatar() }
     }
 
+    private var stepsText: String {
+        return NumberFormatter.localizedString(from: NSNumber(value: steps), number: .decimal)
+    }
+
+    private func showSnow() {
+        snow.isHidden = !festive
+        if festive { snow.start() }
+    }
+
     private func render() {
         cardView.image = HolidaySnowView.card(user: user, steps: steps, rank: rank, avatar: avatar, globe: globe, festive: festive)
-        let n = NumberFormatter.localizedString(from: NSNumber(value: steps), number: .decimal)
-        cardView.accessibilityLabel = "@\(user), \(n) steps today, rank \(rank)"
+        cardView.accessibilityLabel = "@\(user), \(stepsText) steps today, rank \(rank)"
     }
 
     private func loadAvatar() {
-        guard let url = URL(string: "https://images.hive.blog/u/\(HiveURL.component(user))/avatar") else { return }
+        guard HiveURL.isAccountName(user),
+              let url = URL(string: "https://images.hive.blog/u/\(user)/avatar") else { return }
         URLSession.shared.dataTask(with: url) { [weak self] data, _, _ in
             guard let image = data.flatMap(UIImage.init(data:)) else { return }
             DispatchQueue.main.async {
@@ -133,9 +159,10 @@ final class ShareCardViewController: UIViewController {
 
     @objc private func shareTapped() {
         guard let image = cardView.image else { return }
-        let text = "I've done \(steps) steps today on Actifit! 🏃 Rank \(rank)."
+        let text = "I've done \(stepsText) steps today on Actifit! 🏃 Rank \(rank)."
         let vc = UIActivityViewController(activityItems: [image, text], applicationActivities: nil)
         vc.popoverPresentationController?.sourceView = shareButton
+        vc.popoverPresentationController?.sourceRect = shareButton.bounds
         present(vc, animated: true)
     }
 

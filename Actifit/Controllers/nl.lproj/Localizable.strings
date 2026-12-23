@@ -628,3 +628,9 @@
 "signup_links_reason_unused" = "Gebruik eerst je huidige aanmeldlinks voordat je nieuwe ophaalt.";
 "signup_links_reason_closed" = "Gratis aanmeldingen zijn nu gesloten. Probeer het later opnieuw.";
 "signup_links_reason_account" = "Dit account kan geen aanmeldlinks ophalen.";
+
+/* Share screen */
+"share_screen_title" = "Deel je succes!";
+"share_close" = "Sluiten";
+"share_card_note" = "Deze kaart wordt als afbeelding gedeeld.";
+"share_card_button" = "Delen";

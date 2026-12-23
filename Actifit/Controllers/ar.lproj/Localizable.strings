@@ -644,3 +644,9 @@
 "signup_links_reason_unused" = "استخدم روابط التسجيل الحالية قبل المطالبة بروابط جديدة.";
 "signup_links_reason_closed" = "التسجيل المجاني مغلق حاليًا. حاول لاحقًا.";
 "signup_links_reason_account" = "لا يمكن لهذا الحساب المطالبة بروابط التسجيل.";
+
+/* Share screen */
+"share_screen_title" = "شارك إنجازك!";
+"share_close" = "إغلاق";
+"share_card_note" = "ستتم مشاركة هذه البطاقة كصورة.";
+"share_card_button" = "مشاركة";

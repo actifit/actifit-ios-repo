@@ -38,6 +38,8 @@ final class ProfileViewController: UIViewController {
     /// Snow while this athlete has an active holiday gadget; the glass globe too with a Snow Globe.
     private let snowGlobe = HolidaySnowView()
     private var hasHolidayGadget = false
+    /// Whether loadSnowGlobe has answered, so the share screen can start on the right card.
+    private var holidayChecked = false
     private let avatarView = UIImageView()
     private let metricsLegend = UILabel()
     private let tierLabel = UILabel()
@@ -684,6 +686,7 @@ final class ProfileViewController: UIViewController {
         HolidaySnow.status(user: username) { [weak self] seasonal, globe in
             guard let self = self else { return }
             self.hasHolidayGadget = seasonal || globe
+            self.holidayChecked = true
             self.snowGlobe.globe = globe
             self.snowGlobe.isHidden = !self.hasHolidayGadget
             if self.hasHolidayGadget { self.snowGlobe.start() }
@@ -763,7 +766,8 @@ final class ProfileViewController: UIViewController {
     }
 
     @objc private func shareCard() {
-        ShareCardViewController.present(from: self, user: username, steps: todaySteps, rank: rankValue, avatar: avatarView.image)
+        ShareCardViewController.present(from: self, user: username, steps: todaySteps, rank: rankValue, avatar: avatarView.image,
+                                        holiday: holidayChecked ? (hasHolidayGadget, snowGlobe.globe) : nil)
     }
 
     @objc private func pickCompanion() {
@@ -1020,6 +1024,7 @@ enum HolidaySnow {
 
     /// (seasonal gadget active, Snow Globe showing) for `user`, on the main queue.
     static func status(user: String, done: @escaping (Bool, Bool) -> Void) {
+        guard HiveURL.isAccountName(user) else { return DispatchQueue.main.async { done(false, false) } }
         let group = DispatchGroup()
         var globe = false
         var seasonal = false

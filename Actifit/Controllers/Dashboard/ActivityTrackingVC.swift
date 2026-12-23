@@ -2899,7 +2899,7 @@ extension ActivityTrackingVC {
     @objc func revampShareTapped() {
         if let user = User.current()?.steemit_username, !user.isEmpty {
             return ShareCardViewController.present(from: self, user: user, steps: initialStepCount,
-                                                   rank: rank?.text ?? "—", avatar: userImage?.image)
+                                                   rank: rank?.text ?? "", avatar: userImage?.image)
         }
         let text = "I've done \(initialStepCount) steps today on Actifit! 🏃"
         let vc = UIActivityViewController(activityItems: [text], applicationActivities: nil)
