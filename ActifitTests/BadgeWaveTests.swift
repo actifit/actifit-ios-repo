@@ -55,7 +55,9 @@ final class BadgeWaveTests: XCTestCase {
                     family("gap", [tier(1), tier(3)]),
                     family("from2", [tier(2)]),
                     family("notarget", [tier(1), tier(2, "null")]),
-                    family("textarget", [tier(1, "\"5\"")])]
+                    family("textarget", [tier(1, "\"5\"")]),
+                    family("zerotarget", [tier(1, "0")]),
+                    family("negtarget", [tier(1, "-5")])]
         let c = BadgeCatalog(json: json("{\"families\":[\(fams.joined(separator: ","))]}"))!
         XCTAssertEqual(c.families.map { $0.id }, ["ok"])
         XCTAssertEqual(c.families[0].tiers.map { $0.target }, [5, 10])
