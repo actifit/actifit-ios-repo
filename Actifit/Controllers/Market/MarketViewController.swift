@@ -74,8 +74,8 @@ final class MarketProduct {
         return GadgetDisplay.needsFriend(friendRewarding: isFriendRewarding, giftPair: giftPair, hasOwnIdleCopy: hasOwnIdleCopy)
     }
     var totalBought: Int = 0
-    /// Copies the user paid for, used up or not (received gifts excluded): grows only when a
-    /// purchase goes through, which is what settles a purchase still on record. nil when the
+    /// Copies the user paid for, used up or not (received gifts and granted rewards excluded):
+    /// grows only when a purchase goes through, which is what settles a purchase still on record. nil when the
     /// owned-gadget lists didn't load, so the count can't be trusted.
     var boughtCopies: Int?
     var totalConsumed: Int = 0
@@ -102,7 +102,7 @@ final class MarketProduct {
         self.bundleItems = dict["bundle_items"] as? [String] ?? []
         self.grantsBadge = !((dict["grants_badge"] as? String) ?? "").isEmpty
         self.maxPerUser = GadgetDisplay.maxPerUser(dict["max_per_user"])
-        self.rewardOnly = (dict["reward_only"] as? Bool) ?? false
+        self.rewardOnly = GadgetDisplay.flag(dict["reward_only"])
 
         // Price: find the AFIT entry
         var afit = 0.0
@@ -127,7 +127,7 @@ final class MarketProduct {
             validityValue = Int(span) ?? 0
             if let boosts = benefits["boosts"] as? [[String: Any]] {
                 for b in boosts {
-                    let amount = "\(b["boost_amount"] ?? b["boost_min_amount"] ?? "")"
+                    let amount = GadgetDisplay.boostAmount(b)
                     let btype = b["boost_type"] as? String ?? ""
                     let bunit = b["boost_unit"] as? String ?? ""
                     let toFriend = (b["boost_beneficiary"] as? String) == "friend"
@@ -829,7 +829,8 @@ final class MarketProductCell: UITableViewCell {
 
     func configure(with product: MarketProduct) {
         nameLabel.text = product.name
-        limitedLabel.isHidden = !product.specialEvent
+        // As Android: no "Limited" line on a seasonal gadget that isn't on sale (a reward, or a kept copy).
+        limitedLabel.isHidden = !product.specialEvent || !product.onSale
         limitedLabel.text = GadgetDisplay.limitedLine(lastDay: product.saleEnd.map { MarketProductCell.day.string(from: GadgetDisplay.lastSaleMoment($0)) })
         starsLabel.text = String(repeating: "★", count: max(product.level, 0))
         validityLabel.text = product.validity.trimmingCharacters(in: .whitespaces).isEmpty ? nil : "Valid: \(product.validity)"

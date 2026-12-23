@@ -418,6 +418,8 @@
 "badges_unit_contender" = "desafios da Arena em que participou";
 "badges_unit_director" = "relatórios com vídeo";
 "badges_unit_endorphin_rush" = "dias com relatório";
+"badges_desc_new_year_resolution_2027" = "Edição limitada: publique relatórios em 7 dias diferentes de 1 a 10 de janeiro de 2027. Pode ser reclamada até uma semana depois.";
+"badges_unit_new_year_resolution_2027" = "dias com relatório";
 "badges_unit_explorer" = "tipos de atividade";
 "badges_unit_million_stepper" = "passos no total";
 "badges_unit_on_fire" = "dias seguidos";
@@ -644,7 +646,7 @@
 "gadget_limited_until" = "Edição limitada, até %1$@";
 "gadget_max_per_user" = "Limite: %1$ld por pessoa";
 "gadget_reward_only" = "Recompensa, não está à venda";
-"gadget_boost_arena_checkin_day" = "só nos dias em que fazes check-in na Arena";
+"gadget_boost_arena_checkin_day" = "só nos dias em que faz check-in na Arena";
 "gadget_gift_pair_note" = "Presente: ao ativar uma cópia que você comprou, o amigo que você indicar recebe a própria cópia";
 "gadget_grants_badge" = "Inclui o distintivo limitado %1$@";
 

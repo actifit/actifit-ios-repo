@@ -351,6 +351,8 @@
 "badges_unit_contender" = "참가한 Arena 챌린지";
 "badges_unit_director" = "동영상 리포트";
 "badges_unit_endorphin_rush" = "리포트한 날";
+"badges_desc_new_year_resolution_2027" = "한정판: 2027년 1월 1일부터 10일까지 서로 다른 7일 동안 리포트를 게시하세요. 그 후 일주일까지 받을 수 있습니다.";
+"badges_unit_new_year_resolution_2027" = "리포트한 날";
 "badges_unit_explorer" = "활동 종류";
 "badges_unit_million_stepper" = "누적 걸음 수";
 "badges_unit_on_fire" = "연속 일수";

@@ -388,6 +388,8 @@
 "badges_unit_contender" = "تحديات Arena المنضم إليها";
 "badges_unit_director" = "تقارير بالفيديو";
 "badges_unit_endorphin_rush" = "أيام تقارير";
+"badges_desc_new_year_resolution_2027" = "إصدار محدود: انشر تقارير في 7 أيام مختلفة من 1 إلى 10 يناير 2027. يمكن استلامها حتى أسبوع بعد ذلك.";
+"badges_unit_new_year_resolution_2027" = "أيام تقارير";
 "badges_unit_explorer" = "أنواع نشاط";
 "badges_unit_million_stepper" = "خطوات إجمالية";
 "badges_unit_on_fire" = "أيام متتالية";

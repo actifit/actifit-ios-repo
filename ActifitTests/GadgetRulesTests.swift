@@ -383,4 +383,20 @@ final class GadgetDisplayTests: XCTestCase {
                                      ["_id": "3", "gadget": "g", "source": "gift"]]
         XCTAssertEqual(GadgetPurchase.boughtCopies(rows, gadgetId: "g"), 1)
     }
+
+    func testFlagAndBoostAmount() {
+        XCTAssertTrue(GadgetDisplay.flag(true))
+        XCTAssertTrue(GadgetDisplay.flag(NSNumber(value: 1)))
+        XCTAssertTrue(GadgetDisplay.flag("true"))
+        XCTAssertTrue(GadgetDisplay.flag("1"))
+        XCTAssertFalse(GadgetDisplay.flag(nil))
+        XCTAssertFalse(GadgetDisplay.flag(false))
+        XCTAssertFalse(GadgetDisplay.flag("no"))
+        XCTAssertFalse(GadgetDisplay.flag(NSNull()))
+        XCTAssertEqual(GadgetDisplay.boostAmount(["boost_amount": 15]), "15")
+        XCTAssertEqual(GadgetDisplay.boostAmount(["boost_amount": NSNull(), "boost_min_amount": 5]), "5")
+        XCTAssertEqual(GadgetDisplay.boostAmount(["boost_amount": "", "boost_min_amount": "5"]), "5")
+        XCTAssertEqual(GadgetDisplay.boostAmount(["boost_min_amount": 2.5]), "2.5")
+        XCTAssertEqual(GadgetDisplay.boostAmount([:]), "")
+    }
 }

@@ -380,6 +380,8 @@
 "badges_unit_contender" = "Arena-challenges meegedaan";
 "badges_unit_director" = "videorapporten";
 "badges_unit_endorphin_rush" = "rapportdagen";
+"badges_desc_new_year_resolution_2027" = "Beperkte editie: plaats van 1 tot en met 10 januari 2027 rapporten op 7 verschillende dagen. Tot een week daarna te claimen.";
+"badges_unit_new_year_resolution_2027" = "rapportdagen";
 "badges_unit_explorer" = "activiteitstypen";
 "badges_unit_million_stepper" = "stappen in totaal";
 "badges_unit_on_fire" = "dagen op rij";

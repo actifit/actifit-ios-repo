@@ -47,8 +47,8 @@ enum GadgetPurchase {
     /// The bought count to record when it couldn't be read.
     static let unknownCount = -1
 
-    /// Copies of gadgetId the user bought (received gifts don't count), from the bot's non-consumed
-    /// and consumed lists. Fetched one after the other, a copy used up in between is in both, so
+    /// Copies of gadgetId the user bought (received gifts and granted rewards don't count), from
+    /// the bot's non-consumed and consumed lists. Fetched one after the other, a copy used up in between is in both, so
     /// each row counts once by its _id.
     static func boughtCopies(_ rows: [[String: Any]], gadgetId: String) -> Int {
         var seen = Set<String>()
@@ -371,6 +371,24 @@ enum GadgetDisplay {
     /// reward_only products (Sleigh Bell, Spotlight Star) are given, never sold: no buy button.
     static func rewardOnlyLine() -> String {
         return "🎁 " + Copy.text("gadget_reward_only", "Reward, not sold")
+    }
+
+    /// A JSON flag sent as true/1, or as the text "true"/"1".
+    static func flag(_ value: Any?) -> Bool {
+        if let b = value as? Bool { return b }
+        if let s = value as? String { return ["true", "1"].contains(s.trimmingCharacters(in: .whitespaces).lowercased()) }
+        return false
+    }
+
+    /// A boost's figure: boost_amount, else boost_min_amount when the amount is missing, null or
+    /// empty (as Android); "" when neither has one.
+    static func boostAmount(_ boost: [String: Any]) -> String {
+        for key in ["boost_amount", "boost_min_amount"] {
+            guard let v = boost[key], !(v is NSNull) else { continue }
+            let s = "\(v)".trimmingCharacters(in: .whitespaces)
+            if !s.isEmpty { return s }
+        }
+        return ""
     }
 
     /// A copy the user didn't pay for: a received gift (source "gift") or a granted reward
