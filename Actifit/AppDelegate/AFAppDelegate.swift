@@ -20,6 +20,8 @@ import AVFoundation
 @UIApplicationMain
 class AFAppDelegate: UIResponder, UIApplicationDelegate {
     
+    /// The scene's window, handed over by SceneDelegate. Screens that swap the root controller
+    /// (login, logout) still reach for it here.
     var window: UIWindow?
     let notificationCenter = UNUserNotificationCenter.current()
     
@@ -81,12 +83,7 @@ class AFAppDelegate: UIResponder, UIApplicationDelegate {
             }
         }
 
-        // Branded animated splash (Android parity), then hand off to login / dashboard.
-        let splash = AnimatedSplashViewController()
-        splash.onFinish = { [weak self] in self?.swapToMainRoot() }
-        window = UIWindow(frame: UIScreen.main.bounds)
-        window?.rootViewController = splash
-        window?.makeKeyAndVisible()
+        // The window and the splash come from SceneDelegate (attachWindow) once the scene connects.
         TokenManager.shared.refreshToken()
       configureAudioSession()
        // UITabBar.appearance().barTintColor = .gray
@@ -367,12 +364,66 @@ extension AFAppDelegate {
         }
     }
 
+    /// Takes the scene's window and shows the branded animated splash (Android parity) in it,
+    /// then hands off to login / dashboard.
+    func attachWindow(_ window: UIWindow) {
+        self.window = window
+        let splash = AnimatedSplashViewController()
+        splash.onFinish = { [weak self] in self?.swapToMainRoot() }
+        window.rootViewController = splash
+        window.makeKeyAndVisible()
+    }
+
     func swapToMainRoot() {
         guard let window = window else { return }
         let root = makeMainRootViewController()
         UIView.transition(with: window, duration: 0.3, options: .transitionCrossDissolve, animations: {
             window.rootViewController = root
         }, completion: nil)
+    }
+}
+
+// MARK: - Scene life cycle
+
+/// Apps built with the iOS 27 SDK must use the UIScene life cycle, or they quit at launch on
+/// iOS 27. The app has one scene. UIKit then sends URL opens and foreground events here
+/// instead of to the app delegate, so this forwards them to AFAppDelegate unchanged.
+final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+
+    var window: UIWindow?
+    /// sceneWillEnterForeground also fires at launch, which applicationWillEnterForeground never
+    /// did (launch already refreshes the token). Forward only returns from the background.
+    private var wasInBackground = false
+
+    private var appDelegate: AFAppDelegate? { return UIApplication.shared.delegate as? AFAppDelegate }
+
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
+        guard let windowScene = scene as? UIWindowScene else { return }
+        let window = UIWindow(windowScene: windowScene)
+        self.window = window
+        appDelegate?.attachWindow(window)
+        // A URL that launched the app arrives here, not in application(_:open:options:).
+        openURLs(connectionOptions.urlContexts)
+    }
+
+    func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+        openURLs(URLContexts)
+    }
+
+    func sceneDidEnterBackground(_ scene: UIScene) {
+        wasInBackground = true
+    }
+
+    func sceneWillEnterForeground(_ scene: UIScene) {
+        guard wasInBackground else { return }
+        appDelegate?.applicationWillEnterForeground(UIApplication.shared)
+    }
+
+    private func openURLs(_ contexts: Set<UIOpenURLContext>) {
+        guard let appDelegate = appDelegate else { return }
+        for context in contexts {
+            _ = appDelegate.application(UIApplication.shared, open: context.url, options: [:])
+        }
     }
 }
 
