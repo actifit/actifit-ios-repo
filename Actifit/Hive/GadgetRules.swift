@@ -53,7 +53,7 @@ enum GadgetPurchase {
     static func boughtCopies(_ rows: [[String: Any]], gadgetId: String) -> Int {
         var seen = Set<String>()
         return rows.filter { row in
-            guard (row["gadget"] as? String) == gadgetId, (row["source"] as? String) != "gift" else { return false }
+            guard (row["gadget"] as? String) == gadgetId, !GadgetDisplay.isGivenCopy(row) else { return false }
             guard let id = row["_id"] else { return true }
             return seen.insert("\(id)").inserted
         }.count
@@ -162,7 +162,21 @@ enum GadgetDisplay {
 
     /// One boost line, e.g. "+ 10 % AFIT rewards per report to you". A boost type this app
     /// doesn't know (a new seasonal one) shows without its type, never as raw text.
-    static func boost(amount: String, type: String, unit: String, toFriend: Bool) -> String {
+    static func boost(amount: String, type: String, unit: String, toFriend: Bool, condition: String? = nil) -> String {
+        let line = boostLine(amount: amount, type: type, unit: unit, toFriend: toFriend)
+        return conditionText(condition).map { line + ", " + $0 } ?? line
+    }
+
+    /// A boost's boost_condition as words (Ember Streak, holiday phase 3). An unknown condition
+    /// shows nothing rather than its raw value.
+    static func conditionText(_ condition: String?) -> String? {
+        switch condition {
+        case "arena_checkin_day"?: return Copy.text("gadget_boost_arena_checkin_day", "only on days you check in to the Arena")
+        default: return nil
+        }
+    }
+
+    private static func boostLine(amount: String, type: String, unit: String, toFriend: Bool) -> String {
         let recipient = toFriend ? "to a friend" : "to you"
         let value = amount.trimmingCharacters(in: .whitespaces)
         let what = unit.trimmingCharacters(in: .whitespaces)
@@ -352,6 +366,18 @@ enum GadgetDisplay {
 
     static func giftLine() -> String {
         return "🎁 " + Copy.text("gadget_gift_pair_note", "Gift: when you activate a copy you bought, the friend you name gets their own copy")
+    }
+
+    /// reward_only products (Sleigh Bell, Spotlight Star) are given, never sold: no buy button.
+    static func rewardOnlyLine() -> String {
+        return "🎁 " + Copy.text("gadget_reward_only", "Reward, not sold")
+    }
+
+    /// A copy the user didn't pay for: a received gift (source "gift") or a granted reward
+    /// (source "reward"). It doesn't count as bought and is never given on to a friend.
+    static func isGivenCopy(_ row: [String: Any]) -> Bool {
+        let source = row["source"] as? String
+        return source == "gift" || source == "reward"
     }
 
     static func badgeLine(_ productName: String) -> String {

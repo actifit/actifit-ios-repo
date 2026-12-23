@@ -601,6 +601,8 @@
 /* Market card lines (same keys as Android) */
 "gadget_limited_until" = "सीमित, %1$@ तक";
 "gadget_max_per_user" = "सीमा: प्रति व्यक्ति %1$ld";
+"gadget_reward_only" = "इनाम, बिक्री के लिए नहीं";
+"gadget_boost_arena_checkin_day" = "सिर्फ़ उन दिनों जब आप एरीना में चेक-इन करते हैं";
 "gadget_gift_pair_note" = "उपहार: जब आप खरीदी हुई कॉपी सक्रिय करते हैं, तो आपके बताए दोस्त को अपनी कॉपी मिलती है";
 "gadget_grants_badge" = "सीमित %1$@ बैज के साथ आता है";
 

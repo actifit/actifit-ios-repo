@@ -357,4 +357,30 @@ final class GadgetDisplayTests: XCTestCase {
         XCTAssertTrue(GadgetDisplay.onSale(specialEvent: false, start: start, end: nil, now: start))
         XCTAssertTrue(GadgetDisplay.onSale(specialEvent: true, start: start, end: utc("2027-02-01T00:00:00Z"), now: start))
     }
+
+    /// Ember Streak (holiday phase 3): boost_condition "arena_checkin_day" reads as words; an
+    /// unknown condition adds nothing, never its raw value.
+    func testBoostCondition() {
+        XCTAssertEqual(GadgetDisplay.boost(amount: "15", type: "percent_reward", unit: "AFIT", toFriend: false,
+                                           condition: "arena_checkin_day"),
+                       "+ 15 % AFIT rewards per report to you, only on days you check in to the Arena")
+        let unknown = GadgetDisplay.boost(amount: "15", type: "percent_reward", unit: "AFIT", toFriend: false,
+                                          condition: "moon_phase_full")
+        XCTAssertEqual(unknown, "+ 15 % AFIT rewards per report to you")
+        XCTAssertNil(GadgetDisplay.conditionText(nil))
+        XCTAssertNil(GadgetDisplay.conditionText(""))
+    }
+
+    /// Sleigh Bell and Spotlight Star: reward_only, and granted copies (source "reward") are not
+    /// purchases, like received gifts.
+    func testRewardCopies() {
+        XCTAssertEqual(GadgetDisplay.rewardOnlyLine(), "\u{1F381} Reward, not sold")
+        XCTAssertTrue(GadgetDisplay.isGivenCopy(["source": "reward", "reward": "sleigh_bell"]))
+        XCTAssertTrue(GadgetDisplay.isGivenCopy(["source": "gift"]))
+        XCTAssertFalse(GadgetDisplay.isGivenCopy(["gadget": "g"]))
+        let rows: [[String: Any]] = [["_id": "1", "gadget": "g"],
+                                     ["_id": "2", "gadget": "g", "source": "reward", "reward_ref": "invitee:bob"],
+                                     ["_id": "3", "gadget": "g", "source": "gift"]]
+        XCTAssertEqual(GadgetPurchase.boughtCopies(rows, gadgetId: "g"), 1)
+    }
 }

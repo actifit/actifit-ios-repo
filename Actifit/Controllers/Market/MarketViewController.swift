@@ -26,9 +26,10 @@ struct MarketBoost {
     let type: String
     let unit: String
     let toFriend: Bool
+    let condition: String?
 
     var displayText: String {
-        return GadgetDisplay.boost(amount: amount, type: type, unit: unit, toFriend: toFriend)
+        return GadgetDisplay.boost(amount: amount, type: type, unit: unit, toFriend: toFriend, condition: condition)
     }
 }
 
@@ -57,6 +58,8 @@ final class MarketProduct {
     let grantsBadge: Bool
     /// Per-person buy limit (max_per_user), 0 = none.
     let maxPerUser: Int
+    /// Given as a reward (Sleigh Bell, Spotlight Star), never sold.
+    let rewardOnly: Bool
     let boosts: [MarketBoost]
     var requirements: [MarketRequirement]
     let isFriendRewarding: Bool
@@ -64,8 +67,8 @@ final class MarketProduct {
     // Runtime state
     var allReqtsMet: Bool = true
     var ownershipState: Int = 0   // 0 = none, 1 = bought, 2 = active
-    /// An owned copy that isn't active and wasn't received as a gift (source "gift" can't be
-    /// given on): only that one can be activated for a friend.
+    /// An owned copy that isn't active and was bought (a received gift or a granted reward can't
+    /// be given on): only that one can be activated for a friend.
     var hasOwnIdleCopy = false
     var needsFriend: Bool {
         return GadgetDisplay.needsFriend(friendRewarding: isFriendRewarding, giftPair: giftPair, hasOwnIdleCopy: hasOwnIdleCopy)
@@ -99,6 +102,7 @@ final class MarketProduct {
         self.bundleItems = dict["bundle_items"] as? [String] ?? []
         self.grantsBadge = !((dict["grants_badge"] as? String) ?? "").isEmpty
         self.maxPerUser = GadgetDisplay.maxPerUser(dict["max_per_user"])
+        self.rewardOnly = (dict["reward_only"] as? Bool) ?? false
 
         // Price: find the AFIT entry
         var afit = 0.0
@@ -128,7 +132,8 @@ final class MarketProduct {
                     let bunit = b["boost_unit"] as? String ?? ""
                     let toFriend = (b["boost_beneficiary"] as? String) == "friend"
                     if toFriend { friendRewarding = true }
-                    boostList.append(MarketBoost(amount: amount, type: btype, unit: bunit, toFriend: toFriend))
+                    boostList.append(MarketBoost(amount: amount, type: btype, unit: bunit, toFriend: toFriend,
+                                                 condition: b["boost_condition"] as? String))
                 }
             }
         }
@@ -454,7 +459,7 @@ final class MarketViewController: UIViewController {
             bought += 1
             let status = entry["status"] as? String ?? ""
             product.ownershipState = (status == "active") ? 2 : max(product.ownershipState, 1)
-            if status != "active" && (entry["source"] as? String) != "gift" { product.hasOwnIdleCopy = true }
+            if status != "active" && !GadgetDisplay.isGivenCopy(entry) { product.hasOwnIdleCopy = true }
             let consumedCount = (entry["posts_consumed"] as? [Any])?.count ?? 0
             product.remainingBoosts = product.validityVal - consumedCount
         }
@@ -843,6 +848,7 @@ final class MarketProductCell: UITableViewCell {
         }
 
         var boostLines: [String] = []
+        if product.rewardOnly { boostLines.append(GadgetDisplay.rewardOnlyLine()) }
         if let limit = GadgetDisplay.limitLine(product.maxPerUser) { boostLines.append(limit) }
         boostLines += product.boosts.map { $0.displayText }
         if product.giftPair { boostLines.append(GadgetDisplay.giftLine()) }
@@ -866,8 +872,9 @@ final class MarketProductCell: UITableViewCell {
         let bought = product.ownershipState == 1
         let active = product.ownershipState == 2
         // Owning a copy doesn't hide Buy: /productBuyCheck decides at the tap.
-        buyAfitBtn.isHidden = !product.onSale
-        buyHiveBtn.isHidden = !product.onSale || product.priceHive <= 0
+        let sold = product.onSale && !product.rewardOnly
+        buyAfitBtn.isHidden = !sold
+        buyHiveBtn.isHidden = !sold || product.priceHive <= 0
         activateBtn.isHidden = !bought
         deactivateBtn.isHidden = !active
         beneficiaryField.isHidden = !(bought && product.needsFriend)
