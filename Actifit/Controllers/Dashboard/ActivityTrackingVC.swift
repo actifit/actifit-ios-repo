@@ -343,7 +343,7 @@ class ActivityTrackingVC: UIViewController, UIImagePickerControllerDelegate,UINa
   }
 
   @IBAction func rankBtnAction(_ sender: Any) {
-    if rank.text ?? "" != ""{
+    if rank?.text ?? "" != ""{
       guard let url = URL(string: "https://actifit.io/userrank") else { return }
       UIApplication.shared.open(url)
     }
@@ -1061,7 +1061,7 @@ class ActivityTrackingVC: UIViewController, UIImagePickerControllerDelegate,UINa
       fetchNewRankVal = true
     }
     if fetchNewRankVal == false {
-      self.rank.text = UserDefaults.standard.string(forKey: "rank")
+      self.rank?.text = UserDefaults.standard.string(forKey: "rank")
         if viewModel.user != nil {
         username.isHidden = false
         self.username.text = viewModel.userName
@@ -1084,9 +1084,9 @@ class ActivityTrackingVC: UIViewController, UIImagePickerControllerDelegate,UINa
               if let rank =  jsonInfo["user_rank"] {
                 DispatchQueue.main.async(execute: {
                   // let totalRanks = "/100";
-                  self.rank.text = "\(rank)"
+                  self.rank?.text = "\(rank)"
                   self.username.text = "@\(currentUser.steemit_username)"
-                  UserDefaults.standard.set(self.rank.text, forKey: "rank")
+                  UserDefaults.standard.set(self.rank?.text, forKey: "rank")
                   UserDefaults.standard.set(self.username.text, forKey: "username")
                 })
               }
@@ -2086,7 +2086,6 @@ extension ActivityTrackingVC {
         rankLabel.font = .systemFont(ofSize: 16, weight: .semibold)
         rankLabel.textColor = revampRed
         rankLabel.text = rank?.text
-        rank = rankLabel   // re-point so rank binding updates it
         let rankRow = UIStackView(arrangedSubviews: [trophy, rankLabel])
         rankRow.axis = .horizontal
         rankRow.spacing = 5
@@ -2104,9 +2103,11 @@ extension ActivityTrackingVC {
         let settingsBtn = revampIconButton(system: "gearshape.fill", action: #selector(settingstapped(_:)))
 
         // A guest has no name or rank to show, and the storyboard's guest header (with its Login
-        // button) sits under this header, out of reach. Offer Login here instead.
+        // button) sits under this header, out of reach. Offer Login here instead. `rank` is weak, so
+        // it keeps the storyboard label for a guest: rankLabel is never added and would be freed.
         let identity: UIView
         if viewModel.isLoggedIn {
+            rank = rankLabel   // re-point so rank binding updates it
             identity = nameStack
         } else {
             let login = UIButton(type: .system)
