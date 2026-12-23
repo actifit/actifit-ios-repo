@@ -42,11 +42,13 @@ struct BadgeTierInfo {
     let art: String
 
     init?(json: [String: Any]) {
+        // A tier with no target would count as reached at once.
         guard let badge = json["badge"] as? String, !badge.isEmpty,
-              let level = (json["level"] as? NSNumber)?.intValue else { return nil }
+              let level = (json["level"] as? NSNumber)?.intValue,
+              let target = (json["target"] as? NSNumber)?.doubleValue, target.isFinite else { return nil }
         self.level = level
         self.badge = badge
-        self.target = (json["target"] as? NSNumber)?.doubleValue ?? 0
+        self.target = target
         self.tier = BadgeTier(rawValue: (json["tier"] as? String ?? "").lowercased()) ?? .bronze
         self.art = json["art"] as? String ?? ""
     }
@@ -62,8 +64,12 @@ struct BadgeFamily {
 
     init?(json: [String: Any]) {
         guard let id = json["id"] as? String, !id.isEmpty else { return nil }
-        let tiers = (json["tiers"] as? [[String: Any]] ?? []).compactMap(BadgeTierInfo.init).sorted { $0.level < $1.level }
-        guard !tiers.isEmpty else { return nil }
+        let raw = json["tiers"] as? [[String: Any]] ?? []
+        let tiers = raw.compactMap(BadgeTierInfo.init).sorted { $0.level < $1.level }
+        // As Android does: skip the family unless every tier is valid and the levels run 1, 2, 3...
+        // with no repeat or gap, or the claimed level could not be trusted to mean a tier.
+        guard !tiers.isEmpty, tiers.count == raw.count,
+              tiers.map({ $0.level }) == Array(1...tiers.count) else { return nil }
         self.id = id
         self.name = json["name"] as? String ?? id
         self.desc = json["desc"] as? String ?? ""

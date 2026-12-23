@@ -43,6 +43,24 @@ final class BadgeWaveTests: XCTestCase {
         XCTAssertNotNil(rush.claimUntil)   // fractional seconds
     }
 
+    func testFamiliesWithRepeatedOrMissingLevelsOrNoTargetAreSkipped() {
+        func tier(_ level: Int, _ target: String = "1") -> String {
+            return "{\"level\":\(level),\"badge\":\"b\(level)\",\"target\":\(target),\"art\":\"/img/badges/b.png\"}"
+        }
+        func family(_ id: String, _ tiers: [String]) -> String {
+            return "{\"id\":\"\(id)\",\"tiers\":[\(tiers.joined(separator: ","))]}"
+        }
+        let fams = [family("ok", [tier(2, "10"), tier(1, "5")]),
+                    family("repeat", [tier(1), tier(1)]),
+                    family("gap", [tier(1), tier(3)]),
+                    family("from2", [tier(2)]),
+                    family("notarget", [tier(1), tier(2, "null")]),
+                    family("textarget", [tier(1, "\"5\"")])]
+        let c = BadgeCatalog(json: json("{\"families\":[\(fams.joined(separator: ","))]}"))!
+        XCTAssertEqual(c.families.map { $0.id }, ["ok"])
+        XCTAssertEqual(c.families[0].tiers.map { $0.target }, [5, 10])
+    }
+
     func testErrorReplyIsNotProgress() {
         XCTAssertNil(BadgeProgress(json: ["status": "error"]))
     }
