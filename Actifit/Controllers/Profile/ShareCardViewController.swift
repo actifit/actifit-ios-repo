@@ -76,7 +76,10 @@ final class ShareCardViewController: UIViewController {
 
         let guide = view.safeAreaLayoutGuide
         let fullWidth = cardView.widthAnchor.constraint(equalTo: guide.widthAnchor, constant: -40)
-        fullWidth.priority = .defaultHigh
+        // Above the image view's own size (the 1080 pt card), which would widen it past the screen.
+        fullWidth.priority = UILayoutPriority(999)
+        cardView.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        cardView.setContentCompressionResistancePriority(.defaultLow, for: .vertical)
         NSLayoutConstraint.activate([
             cardView.topAnchor.constraint(equalTo: guide.topAnchor, constant: 24),
             cardView.centerXAnchor.constraint(equalTo: guide.centerXAnchor),
