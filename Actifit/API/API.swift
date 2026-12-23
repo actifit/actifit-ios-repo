@@ -476,10 +476,12 @@ public class API : NSObject{
 
 
     do {
-      let data1 =  try JSONSerialization.data(withJSONObject: settings, options: JSONSerialization.WritingOptions.prettyPrinted) // first of all convert json to the data
+      let data1 =  try JSONSerialization.data(withJSONObject: settings, options: []) // first of all convert json to the data
       let convertedString = String(data: data1, encoding: .utf8) // the data will be converted to the string
       print(convertedString!) // <-- here is ur string
-      let urlEncodedJson = convertedString!.addingPercentEncoding(withAllowedCharacters: .urlFragmentAllowed)
+      // A query value: "&", "+", "=" and "#" inside the JSON must be escaped too.
+      let urlEncodedJson = convertedString!.addingPercentEncoding(withAllowedCharacters:
+        CharacterSet.urlQueryAllowed.subtracting(CharacterSet(charactersIn: "&+=?#")))
 
 
       let urlStr = "\(ApiUrls.updateUserSetting)/?user=" + "\(username)&settings=" + "\(urlEncodedJson!)"

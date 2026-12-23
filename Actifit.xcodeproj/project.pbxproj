@@ -291,6 +291,7 @@
 		BE272639211452940020E32D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BE272638211452940020E32D /* Assets.xcassets */; };
 		BE27263C211452940020E32D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = BE27263A211452940020E32D /* LaunchScreen.storyboard */; };
 		BE3D8FE0212B3B9A00178152 /* SettingsVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE3D8FDF212B3B9A00178152 /* SettingsVC.swift */; };
+		12015035B7847170C4FE2721 /* SettingsLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C1E3E06B0E85F49116EA4FA /* SettingsLogic.swift */; };
 		BE3D8FE2212B403100178152 /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE3D8FE1212B403100178152 /* Settings.swift */; };
 		BE3D8FE5212C81BA00178152 /* Charity.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE3D8FE4212C81BA00178152 /* Charity.swift */; };
 		BE925D8D2125E6D800C87803 /* DailyLeaderBoardBVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE925D8C2125E6D800C87803 /* DailyLeaderBoardBVC.swift */; };
@@ -616,6 +617,7 @@
 		BE27263B211452940020E32D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		BE27263D211452940020E32D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		BE3D8FDF212B3B9A00178152 /* SettingsVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsVC.swift; sourceTree = "<group>"; };
+		0C1E3E06B0E85F49116EA4FA /* SettingsLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsLogic.swift; sourceTree = "<group>"; };
 		BE3D8FE1212B403100178152 /* Settings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Settings.swift; sourceTree = "<group>"; };
 		BE3D8FE4212C81BA00178152 /* Charity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Charity.swift; sourceTree = "<group>"; };
 		BE3D8FF4212F569200178152 /* HealthKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = HealthKit.framework; path = System/Library/Frameworks/HealthKit.framework; sourceTree = SDKROOT; };
@@ -1032,6 +1034,7 @@
 			isa = PBXGroup;
 			children = (
 				BE3D8FDF212B3B9A00178152 /* SettingsVC.swift */,
+				0C1E3E06B0E85F49116EA4FA /* SettingsLogic.swift */,
 				4E7122C62C78D10F00018CE2 /* Settings.storyboard */,
 			);
 			path = Settings;
@@ -2219,6 +2222,7 @@
 				4E79E51A2A706033000F2458 /* NotificationsViewController.swift in Sources */,
 				4E68D18A2C18F57F009C9F80 /* GetProductsEndPoint.swift in Sources */,
 				BE3D8FE0212B3B9A00178152 /* SettingsVC.swift in Sources */,
+				12015035B7847170C4FE2721 /* SettingsLogic.swift in Sources */,
 				4E7C54C82A6A497B00C023FF /* ActivityTrackingViewModel.swift in Sources */,
 				4E5D92E22CB87C3F00A87CB5 /* NetworkImage.swift in Sources */,
 				4E5B31F42C175D3E00B9E81E /* LoginEndpoint.swift in Sources */,
