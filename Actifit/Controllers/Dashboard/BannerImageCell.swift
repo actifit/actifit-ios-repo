@@ -8,9 +8,12 @@
 import UIKit
 import Combine
 class BannerImageCell: UICollectionViewCell {
-    var titleLabel = UILabel()
     @IBOutlet weak var containerView: UIView!
     @IBOutlet weak var bannerImageView: UIImageView!
+    // One shade and one title per cell. Cells are reused, so making these on every image load
+    // stacked a new shade each time (darker and darker) and left cached images with none.
+    private let shade = GradientView(frame: .zero)
+    private let titleLabel = UILabel()
     private var cancellable: AnyCancellable?
     private static let imageCache = NSCache<NSString, UIImage>()
     var onGradientTap: ((String?)->())?
@@ -24,70 +27,56 @@ class BannerImageCell: UICollectionViewCell {
         let gesture = UITapGestureRecognizer(target: self, action: #selector(openLink))
         bannerImageView.addGestureRecognizer(gesture)
         bannerImageView.isUserInteractionEnabled = true
-        // Initialization code
+
+        shade.frame = bannerImageView.bounds
+        shade.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        shade.isHidden = true
+        bannerImageView.addSubview(shade)
+
+        titleLabel.frame = CGRect(x: 16, y: 16, width: containerView.bounds.width - 32, height: 100)
+        titleLabel.autoresizingMask = [.flexibleWidth]
+        titleLabel.textColor = .white
+        titleLabel.numberOfLines = 0
+        containerView.addSubview(titleLabel)
     }
-    
+
     private func setUI() {
-        titleLabel.text = ""
+        cancellable?.cancel()
+        titleLabel.attributedText = nil
+        shade.isHidden = true
         bannerImageView.image = nil
         guard let banner = bannerObject else { return }
         getImage(url: banner.featuredImageUrl ?? "")
     }
-    
+
     private func getImage(url: String) {
-        
-        let imgURL = URL(string: url)
         if let cachedImage = BannerImageCell.imageCache.object(forKey: url as NSString) {
-            // If the image is cached, use it directly
             bannerImageView.image = cachedImage
-            setLabel()
-        } else {
-          guard imgURL != nil else { return }
-            // cancellable =
-            cancellable = URLSession.shared.dataTaskPublisher(for: imgURL!)
-                .map {data, _ -> UIImage? in
-                    UIImage(data: data)
-                }.receive(on: DispatchQueue.main)
-                .replaceError(with: nil)
-                .sink{[weak self ] image in
-                    self?.bannerImageView.image = image
-                    self?.addRedLayer()
-                    guard let isImage = image else { return}
-                    BannerImageCell.imageCache.setObject(isImage, forKey: url as NSString)
-                    // self?.imageSubject.send(image)
-                    //  self?.imageLoaderVisibilitySubject.send(false)
-                }
-            
+            showTitle()
+            return
         }
+        guard let imgURL = URL(string: url) else { return }
+        cancellable = URLSession.shared.dataTaskPublisher(for: imgURL)
+            .map { data, _ -> UIImage? in UIImage(data: data) }
+            .receive(on: DispatchQueue.main)
+            .replaceError(with: nil)
+            .sink { [weak self] image in
+                guard let self = self, self.bannerObject?.featuredImageUrl == url else { return }
+                self.bannerImageView.image = image
+                self.showTitle()
+                guard let image = image else { return }
+                BannerImageCell.imageCache.setObject(image, forKey: url as NSString)
+            }
     }
-    
+
     @objc func openLink() {
         onGradientTap?(bannerObject?.linkUrl)
     }
-    
-    private func addRedLayer() {
-        let gradient = GradientView(frame: bannerImageView.frame)
-        gradient.center = bannerImageView.center
-        bannerImageView.addSubview(gradient)
-        //containerView.insertSubview(gradient, at: 0)
-       setLabel()
-       
-    }
-    
-    private func setLabel() {
-        titleLabel.text = ""
-        titleLabel = UILabel(frame: CGRect(x: 16, y: 16, width: containerView.frame.width - 32, height: 100))
-        titleLabel.font = UIFont.italicSystemFont(ofSize: 26)
-        titleLabel.text = bannerObject?.newsTitle
-        titleLabel.textColor = .white
-        titleLabel.numberOfLines = 0
-        let attributes: [NSAttributedString.Key: Any] = [
-                   .font: UIFont.systemFont(ofSize: 26).italicBold // Apply italic bold font
-               ]
-        let attributedText = NSAttributedString(string: bannerObject?.newsTitle ?? "", attributes: attributes)
-        titleLabel.attributedText = attributedText
-        containerView.addSubview(titleLabel)
-    }
-    
 
+    private func showTitle() {
+        shade.isHidden = false
+        titleLabel.attributedText = NSAttributedString(string: bannerObject?.newsTitle ?? "", attributes: [
+            .font: UIFont.systemFont(ofSize: 26).italicBold
+        ])
+    }
 }
