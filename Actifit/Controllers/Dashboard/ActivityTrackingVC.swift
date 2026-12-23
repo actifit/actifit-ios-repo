@@ -537,8 +537,14 @@ class ActivityTrackingVC: UIViewController, UIImagePickerControllerDelegate,UINa
 
   }
 
+  /// A guest's dashboard is the window's root (nothing presented it), so dismissing does nothing:
+  /// put the login screen back as the root, as logging out does.
   @IBAction func loginBtnTapped(_ sender: Any) {
-    dismiss(animated: true)
+    guard let window = (UIApplication.shared.delegate as? AFAppDelegate)?.window else { return }
+    let loginVC = UIStoryboard(name: "Login", bundle: nil).instantiateViewController(withIdentifier: "LoginViewController")
+    UIView.transition(with: window, duration: 0.3, options: .transitionCrossDissolve, animations: {
+      window.rootViewController = loginVC
+    }, completion: nil)
   }
 
   @IBAction func signupBtnTapped(_ sender: Any) {
