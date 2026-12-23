@@ -399,4 +399,9 @@ final class GadgetDisplayTests: XCTestCase {
         XCTAssertEqual(GadgetDisplay.boostAmount(["boost_min_amount": 2.5]), "2.5")
         XCTAssertEqual(GadgetDisplay.boostAmount([:]), "")
     }
+
+    /// The Snow Globe flakes' outline reaches 1 pt (dp on Android) past the white stroke each side.
+    func testCrystalOutline() {
+        XCTAssertEqual(GadgetDisplay.crystalOutline, 1)
+    }
 }

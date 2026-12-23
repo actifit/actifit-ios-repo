@@ -300,6 +300,9 @@ enum GadgetDisplay {
 
     static func crystalStroke(r: CGFloat) -> CGFloat { return max(1, 0.16 * r) }
 
+    /// How far the Snow Globe flakes' outline reaches past the white stroke, each side (pt, dp on Android).
+    static let crystalOutline: CGFloat = 1
+
     /// Flake i of n: one per column slice (jitter 0..<1 inside it), so neither side is bare.
     static func columnX(_ i: Int, of n: Int, jitter: CGFloat, width: CGFloat) -> CGFloat {
         return (CGFloat(i) + min(max(jitter, 0), 0.999)) / CGFloat(max(n, 1)) * width
