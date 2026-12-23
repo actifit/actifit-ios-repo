@@ -239,6 +239,7 @@
 		AF5EC0DE0000000000000002 /* Secrets.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF5EC0DE0000000000000001 /* Secrets.swift */; };
 		B79A56C9D011D84F3DCEEBAB /* 1f98d.json in Resources */ = {isa = PBXBuildFile; fileRef = EF8BE1BF06EDC8230774E3BD /* 1f98d.json */; };
 		BA44DDE833EC3CA733B8587E /* ProfileViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69DA7A973191ED7518B29C0F /* ProfileViewController.swift */; };
+		5C4A7E1D2B8F4C6A9D3E0F12 /* ShareCardViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C4A7E1D2B8F4C6A9D3E0F13 /* ShareCardViewController.swift */; };
 		E667FBD6D86994182B322D88 /* GadgetRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = F31DF0294CF9825F701EA70F /* GadgetRules.swift */; };
 		9103AF70BD44349EDED1013C /* GadgetService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40A0DB9D1FA433190E63D93A /* GadgetService.swift */; };
 		F668ADDF1ED7381CAAACA507 /* HiveTx.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B600DE78A68D6520AD41C52 /* HiveTx.swift */; };
@@ -532,6 +533,7 @@
 		65D6CA58CD49BC50CE8898B3 /* RouteMapViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = RouteMapViewController.swift; path = Actifit/Controllers/Route/RouteMapViewController.swift; sourceTree = "<group>"; };
 		68417E18D1B82AAF4BD9338F /* 1f981.json */ = {isa = PBXFileReference; includeInIndex = 1; name = 1f981.json; path = Actifit/Resources/animals/1f981.json; sourceTree = "<group>"; };
 		69DA7A973191ED7518B29C0F /* ProfileViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ProfileViewController.swift; path = Actifit/Controllers/Profile/ProfileViewController.swift; sourceTree = "<group>"; };
+		5C4A7E1D2B8F4C6A9D3E0F13 /* ShareCardViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ShareCardViewController.swift; path = Actifit/Controllers/Profile/ShareCardViewController.swift; sourceTree = "<group>"; };
 		F31DF0294CF9825F701EA70F /* GadgetRules.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = GadgetRules.swift; path = Actifit/Hive/GadgetRules.swift; sourceTree = "<group>"; };
 		40A0DB9D1FA433190E63D93A /* GadgetService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = GadgetService.swift; path = Actifit/Hive/GadgetService.swift; sourceTree = "<group>"; };
 		4B600DE78A68D6520AD41C52 /* HiveTx.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = HiveTx.swift; path = Actifit/Hive/HiveTx.swift; sourceTree = "<group>"; };
@@ -1719,6 +1721,7 @@
 				3EA5502112EADAE0051E2F8E /* RouteRecordingManager.swift */,
 				65D6CA58CD49BC50CE8898B3 /* RouteMapViewController.swift */,
 				69DA7A973191ED7518B29C0F /* ProfileViewController.swift */,
+				5C4A7E1D2B8F4C6A9D3E0F13 /* ShareCardViewController.swift */,
 				F31DF0294CF9825F701EA70F /* GadgetRules.swift */,
 				40A0DB9D1FA433190E63D93A /* GadgetService.swift */,
 				4B600DE78A68D6520AD41C52 /* HiveTx.swift */,
@@ -2254,6 +2257,7 @@
 				3A817624B56D1A083266AB0F /* RouteRecordingManager.swift in Sources */,
 				FF2A9FCA34A7E073E0619784 /* RouteMapViewController.swift in Sources */,
 				BA44DDE833EC3CA733B8587E /* ProfileViewController.swift in Sources */,
+				5C4A7E1D2B8F4C6A9D3E0F12 /* ShareCardViewController.swift in Sources */,
 				E667FBD6D86994182B322D88 /* GadgetRules.swift in Sources */,
 				9103AF70BD44349EDED1013C /* GadgetService.swift in Sources */,
 				F668ADDF1ED7381CAAACA507 /* HiveTx.swift in Sources */,
