@@ -626,6 +626,7 @@
 "gadget_boost_arena_checkin_day" = "فقط في الأيام التي تسجّل فيها حضورك في الساحة";
 "boost_match_note" = "+ _AMOUNT_ _TYPE_ _UNIT_ مكافآت لكل تقرير _RECIPIENT_";
 "to_friend" = "إلى صديق";
+"gadget_bundle_includes" = "يتضمن: %1$@";
 "to_you" = "إليك";
 "gadget_gift_pair_note" = "هدية: عند تفعيل نسخة اشتريتها، يحصل الصديق الذي تكتب اسمه على نسخته الخاصة";
 "gadget_grants_badge" = "يأتي مع شارة %1$@ المحدودة";

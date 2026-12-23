@@ -607,6 +607,7 @@
 "gadget_boost_arena_checkin_day" = "सिर्फ़ उन दिनों जब आप एरीना में चेक-इन करते हैं";
 "boost_match_note" = "+ _AMOUNT_ _TYPE_ _UNIT_ इनाम प्रति रिपोर्ट _RECIPIENT_";
 "to_friend" = "एक दोस्त को";
+"gadget_bundle_includes" = "शामिल: %1$@";
 "to_you" = "आपको";
 "gadget_gift_pair_note" = "उपहार: जब आप खरीदी हुई कॉपी सक्रिय करते हैं, तो आपके बताए दोस्त को अपनी कॉपी मिलती है";
 "gadget_grants_badge" = "सीमित %1$@ बैज के साथ आता है";

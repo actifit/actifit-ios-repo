@@ -188,7 +188,7 @@ enum GadgetDisplay {
     /// ("AFIT rewards per report to you").
     static func boostLine(template: String, amount: String, type: String, unit: String, recipient: String) -> String {
         let value = amount.trimmingCharacters(in: .whitespaces)
-        let hasValue = !value.isEmpty && value != "<null>"
+        let hasValue = !value.isEmpty && value != "<null>" && value != "null"
         let figure = !hasValue ? "" : (type == "percent_reward" || type == "percent") ? value + " %" : value
         let what = unit.trimmingCharacters(in: .whitespaces)
         let line = (hasValue ? template : template.replacingOccurrences(of: "+ _AMOUNT_", with: ""))
@@ -200,6 +200,11 @@ enum GadgetDisplay {
         // With neither amount nor unit the line starts on a word: "Rewards per report to you".
         guard !hasValue, what.isEmpty, let first = line.first else { return line }
         return String(first).uppercased() + String(line.dropFirst())
+    }
+
+    /// "Includes: Snowshoes, Skis" under a bundle (Android's gadget_bundle_includes).
+    static func bundleLine(_ names: [String]) -> String {
+        return Copy.format("gadget_bundle_includes", "Includes: %1$@", names.joined(separator: ", "))
     }
 
     /// Requirements the app can't evaluate itself (only the server knows), e.g. the Hold Strong

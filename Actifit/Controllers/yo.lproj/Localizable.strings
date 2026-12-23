@@ -597,6 +597,7 @@
 "gadget_boost_arena_checkin_day" = "ní àwọn ọjọ́ tí o bá wọlé sí Arena nìkan";
 "boost_match_note" = "+ _AMOUNT_ _TYPE_ _UNIT_ awọn ere fun iroyin _RECIPIENT_";
 "to_friend" = "si ọrẹ kan";
+"gadget_bundle_includes" = "Ó ní: %1$@";
 "to_you" = "si iwọ";
 "gadget_gift_pair_note" = "Ẹ̀bùn: nígbà tí o bá mú ẹ̀dà tí o rà ṣiṣẹ́, ọ̀rẹ́ tí o dárúkọ yóò gba ẹ̀dà tirẹ̀";
 "gadget_grants_badge" = "Ó wá pẹ̀lú àmì-ẹ̀yẹ %1$@ tó lópin";

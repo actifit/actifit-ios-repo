@@ -577,6 +577,7 @@
 "gadget_boost_arena_checkin_day" = "아레나에 체크인한 날에만";
 "boost_match_note" = "+ _AMOUNT_ _TYPE_ _UNIT_ 보상 보고서별 _RECIPIENT_";
 "to_friend" = "친구에게";
+"gadget_bundle_includes" = "포함: %1$@";
 "to_you" = "당신에게";
 "gadget_gift_pair_note" = "선물: 구매한 사본을 활성화하면 입력한 친구도 자신의 사본을 받습니다";
 "gadget_grants_badge" = "한정 %1$@ 배지가 함께 제공됩니다";

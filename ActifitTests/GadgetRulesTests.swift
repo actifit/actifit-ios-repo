@@ -106,6 +106,8 @@ final class GadgetDisplayTests: XCTestCase {
                        "AFIT Belohnungen pro Bericht an dich")
         XCTAssertEqual(GadgetDisplay.boostLine(template: de, amount: "<null>", type: "x", unit: "", recipient: "an dich"),
                        "Belohnungen pro Bericht an dich")
+        XCTAssertEqual(GadgetDisplay.boost(amount: "null", type: "x", unit: "AFIT", toFriend: false), "AFIT rewards per report to you")
+        XCTAssertEqual(GadgetDisplay.bundleLine(["Snowshoes", "Skis"]), "Includes: Snowshoes, Skis")
     }
 
     /// Every translation starts with "+ _AMOUNT_" (dropped when there's no amount) and leaves
@@ -120,6 +122,7 @@ final class GadgetDisplayTests: XCTestCase {
             XCTAssertTrue(t.hasPrefix("+ _AMOUNT_"), l)
             XCTAssertNotNil(s["to_you"], l)
             XCTAssertNotNil(s["to_friend"], l)
+            XCTAssertTrue(s["gadget_bundle_includes"]?.contains("%1$@") == true, l)
             for amount in ["", "5"] {
                 let line = GadgetDisplay.boostLine(template: t, amount: amount, type: "percent_reward", unit: "AFIT", recipient: "R")
                 XCTAssertFalse(line.contains("_"), l + ": " + line)

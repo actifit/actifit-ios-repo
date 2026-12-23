@@ -649,6 +649,7 @@
 "gadget_boost_arena_checkin_day" = "só nos dias em que faz check-in na Arena";
 "boost_match_note" = "+ _AMOUNT_ _TYPE_ _UNIT_ recompensas por relatório _RECIPIENT_";
 "to_friend" = "para um amigo";
+"gadget_bundle_includes" = "Inclui: %1$@";
 "to_you" = "para si";
 "gadget_gift_pair_note" = "Presente: ao ativar uma cópia que você comprou, o amigo que você indicar recebe a própria cópia";
 "gadget_grants_badge" = "Inclui o distintivo limitado %1$@";

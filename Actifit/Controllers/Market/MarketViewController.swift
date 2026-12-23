@@ -856,7 +856,7 @@ final class MarketProductCell: UITableViewCell {
         boostLines += product.boosts.map { $0.displayText }
         if product.giftPair { boostLines.append(GadgetDisplay.giftLine()) }
         if product.grantsBadge { boostLines.append(GadgetDisplay.badgeLine(product.name)) }
-        if !product.bundleNames.isEmpty { boostLines.append("Includes: " + product.bundleNames.joined(separator: ", ")) }
+        if !product.bundleNames.isEmpty { boostLines.append(GadgetDisplay.bundleLine(product.bundleNames)) }
         boostsLabel.text = boostLines.joined(separator: "\n")
         boostsLabel.isHidden = boostLines.isEmpty
 
