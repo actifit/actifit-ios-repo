@@ -25,11 +25,6 @@ class AFAppDelegate: UIResponder, UIApplicationDelegate {
     
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplicationLaunchOptionsKey: Any]?) -> Bool {
         UserDefaults.standard.secureActiveKeyAtLaunch()
-        // Before the first unlock after a restart the plist can't be read (the install marker would
-        // look unset and drop a good key), so move the posting key only once data is readable.
-        if application.isProtectedDataAvailable {
-            UserDefaults.standard.securePostingKeyAtLaunch()
-        }
 
         //Enabling IBKeyboardManager to handle keyboard for textfields and textviews
         //Fabric.with([Crashlytics.self])
@@ -76,6 +71,12 @@ class AFAppDelegate: UIResponder, UIApplicationDelegate {
             print(realm)
         } catch {
             print("error")
+        }
+        // After the launch config has opened (and migrated) Realm, and before the token refresh.
+        // Before the first unlock after a restart the plist can't be read (the install marker would
+        // look unset and drop a good key), so move the posting key only once data is readable.
+        if application.isProtectedDataAvailable {
+            UserDefaults.standard.securePostingKeyAtLaunch()
         }
         
         
