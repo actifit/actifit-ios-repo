@@ -25,6 +25,11 @@ class AFAppDelegate: UIResponder, UIApplicationDelegate {
     
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplicationLaunchOptionsKey: Any]?) -> Bool {
         UserDefaults.standard.secureActiveKeyAtLaunch()
+        // Before the first unlock after a restart the plist can't be read (the install marker would
+        // look unset and drop a good key), so move the posting key only once data is readable.
+        if application.isProtectedDataAvailable {
+            UserDefaults.standard.securePostingKeyAtLaunch()
+        }
 
         //Enabling IBKeyboardManager to handle keyboard for textfields and textviews
         //Fabric.with([Crashlytics.self])
@@ -174,12 +179,20 @@ class AFAppDelegate: UIResponder, UIApplicationDelegate {
                 }
 
             }
+            // Once the posting key has moved out of Realm, compact the file on its first open of a
+            // launch, so the old plain-text bytes don't stay behind in its free space.
+            var compacting = false
+            config.shouldCompactOnLaunch = { _, _ in
+                compacting = UserDefaults.standard.bool(forKey: User.compactRealmKey)
+                return compacting
+            }
             do {
                 Realm.Configuration.defaultConfiguration = config
                 // lazy var realm:Realm = {
                 //     return try! Realm()
                 // }()
                 let realm =  try Realm.init(configuration: config)
+                if compacting { UserDefaults.standard.removeObject(forKey: User.compactRealmKey) }
                 return realm
             } catch let error {
                 print(error.localizedDescription)

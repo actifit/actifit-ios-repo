@@ -13,6 +13,8 @@ import Realm
 class User : Object {
     
     @objc dynamic var steemit_username: String = "vevita"
+    /// Older builds kept the posting key here in plain text. It now lives in the Keychain
+    /// (`UserDefaults.privatePostingKey`); this stays "" and is kept only so the schema doesn't change.
     @objc dynamic var private_posting_key: String = ""
     @objc dynamic var last_post_date: Date = Date()
 
@@ -47,10 +49,40 @@ class User : Object {
         return nil
     }
 
+    /// The logged-in user's posting key ("" when logged out). It comes from the Keychain; the Realm
+    /// copy is only a fallback while an older copy could not be moved there yet.
+    class var postingKey: String {
+        guard let user = current() else { return "" }
+        let key = UserDefaults.standard.privatePostingKey
+        return key.isEmpty ? user.private_posting_key : key
+    }
+
+    /// The first posting key an older build left in a Realm user ("" when there is none).
+    class func legacyPostingKey() -> String {
+        guard let realm = AppDelegate.defaultRealm() else { return "" }
+        return realm.objects(User.self).first(where: { !$0.private_posting_key.isEmpty })?.private_posting_key ?? ""
+    }
+
+    /// Blanks every Realm copy of the posting key once the Keychain holds it, and asks for the
+    /// Realm file to be compacted on the next launch so the old bytes leave the file too.
+    class func eraseLegacyPostingKeys() {
+        guard let realm = AppDelegate.defaultRealm() else { return }
+        let users = realm.objects(User.self)
+        guard users.contains(where: { !$0.private_posting_key.isEmpty }) else { return }
+        do {
+            try realm.write { users.setValue("", forKey: "private_posting_key") }
+            UserDefaults.standard.set(true, forKey: User.compactRealmKey)
+        } catch {
+            print(error.localizedDescription)
+        }
+    }
+    static let compactRealmKey = "compactRealmAfterKeyMove"
+
     //delete current user credentials
     class func deleteCurrentUser() {
-        // Logging out: the next account must not find this one's active key filled in.
+        // Logging out: the next account must not find this one's keys filled in.
         UserDefaults.standard.activeKey = ""
+        UserDefaults.standard.privatePostingKey = ""
         var config = Realm.Configuration.defaultConfiguration
         config.schemaVersion = CurrentRealmSchemaVersion //increase schemaversion if properties changed
         config.migrationBlock = { (migration, oldSchemaVersion) in

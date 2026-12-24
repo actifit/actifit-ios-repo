@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import Security
 //
 //  UserDefaultHelper.swift
 //  My Secrete Box
@@ -78,11 +79,39 @@ extension UserDefaults {
     }
   }
 
+  /// The Hive posting key, kept in one Keychain item on this device. It stays readable after the
+  /// first unlock, as the plist copy was, so token refresh still works in the background. Older
+  /// builds kept it in plain text here and in Realm; `securePostingKeyAtLaunch` moves it over.
   var privatePostingKey : String {
-    get {
-      return string(forKey: UserDefaultKeys.ppkey.rawValue) ?? ""
-    } set {
-      set(newValue, forKey: UserDefaultKeys.ppkey.rawValue)
+    get { return postingKeySecret.read() }
+    set { postingKeySecret.write(newValue) }
+  }
+  static let postingKeyService = "io.actifit.postingKey"
+
+  private var postingKeySecret: StoredSecret {
+    let key = UserDefaultKeys.ppkey.rawValue
+    return StoredSecret(
+      keychainGet: { KeychainSecret.string(UserDefaults.postingKeyService) },
+      keychainSet: { KeychainSecret.set($0, UserDefaults.postingKeyService,
+                                        accessible: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly) },
+      plistGet: { self.string(forKey: key) },
+      plistSet: {
+        if let value = $0 { self.set(value, forKey: key) } else { self.removeObject(forKey: key) }
+      })
+  }
+
+  /// Keychain items outlive a deleted app; the plist doesn't. On the first launch of an install,
+  /// drop a key left by an earlier install. Then move the plist copy, or a copy only the Realm user
+  /// still holds, into the Keychain, and blank the Realm copies once the Keychain has the key.
+  func securePostingKeyAtLaunch() {
+    let marker = "postingKeyInstallMarker"
+    if !bool(forKey: marker) {
+      KeychainSecret.set("", UserDefaults.postingKeyService)
+      set(true, forKey: marker)
+    }
+    let legacy = User.legacyPostingKey()
+    if postingKeySecret.adopt(legacy: legacy), !legacy.isEmpty {
+      User.eraseLegacyPostingKeys()
     }
   }
 

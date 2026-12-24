@@ -123,8 +123,8 @@ extension ChatViewController: WKNavigationDelegate {
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         guard isChatPage(webView.url),
-              let user = User.current()?.steemit_username, let privateKey = User.current()?.private_posting_key,
-              let userArg = jsString(user), let keyArg = jsString(privateKey) else { return }
+              let user = User.current()?.steemit_username,
+              let userArg = jsString(user), let keyArg = jsString(User.postingKey) else { return }
         webView.evaluateJavaScript("setUser(\(userArg));") { (_, error) in
             if let error = error { print("Error calling setUser: \(error)") }
         }

@@ -55,7 +55,6 @@ class TokenManager {
         case .success(let user):
           User.saveWith(info: [
             UserKeys.steemit_username : username,
-            UserKeys.private_posting_key :  ppKey,
             UserKeys.last_post_date : Date().yesterday
           ])
           UserDefaults.standard.username = user.userdata.name
