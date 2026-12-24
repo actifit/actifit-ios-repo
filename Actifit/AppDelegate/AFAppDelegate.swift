@@ -180,11 +180,14 @@ class AFAppDelegate: UIResponder, UIApplicationDelegate {
 
             }
             // Once the posting key has moved out of Realm, compact the file on its first open of a
-            // launch, so the old plain-text bytes don't stay behind in its free space.
+            // launch, so the old plain-text bytes don't stay behind in its free space. The flag is
+            // cleared first: a compaction that fails (a full disk) is not tried on every open.
             var compacting = false
             config.shouldCompactOnLaunch = { _, _ in
-                compacting = UserDefaults.standard.bool(forKey: User.compactRealmKey)
-                return compacting
+                guard UserDefaults.standard.bool(forKey: User.compactRealmKey) else { return false }
+                UserDefaults.standard.removeObject(forKey: User.compactRealmKey)
+                compacting = true
+                return true
             }
             do {
                 Realm.Configuration.defaultConfiguration = config
@@ -192,10 +195,11 @@ class AFAppDelegate: UIResponder, UIApplicationDelegate {
                 //     return try! Realm()
                 // }()
                 let realm =  try Realm.init(configuration: config)
-                if compacting { UserDefaults.standard.removeObject(forKey: User.compactRealmKey) }
                 return realm
             } catch let error {
                 print(error.localizedDescription)
+                // A failed compaction must not leave the app without its data: open it as it is.
+                if compacting, let realm = try? Realm.init(configuration: config) { return realm }
             }
 
 

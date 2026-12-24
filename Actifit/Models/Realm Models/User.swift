@@ -57,6 +57,12 @@ class User : Object {
         return key.isEmpty ? user.private_posting_key : key
     }
 
+    /// Whether Realm holds any user; nil when Realm could not be opened.
+    class func anyStored() -> Bool? {
+        guard let realm = AppDelegate.defaultRealm() else { return nil }
+        return !realm.objects(User.self).isEmpty
+    }
+
     /// The first posting key an older build left in a Realm user ("" when there is none).
     class func legacyPostingKey() -> String {
         guard let realm = AppDelegate.defaultRealm() else { return "" }
