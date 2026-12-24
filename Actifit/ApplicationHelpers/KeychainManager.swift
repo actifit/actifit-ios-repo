@@ -107,8 +107,9 @@ class Keychain {
 }
     
 
-/// One secret string per service, kept on this device (not in backups or on another phone). By
-/// default it is readable only while the phone is unlocked; `accessible` can widen that.
+/// One secret string per service. By default it is readable only while the phone is unlocked and
+/// kept on this device (not in backups or on another phone); `accessible` can change that, as the
+/// posting key does so a backup restores it.
 enum KeychainSecret {
     static func string(_ service: String) -> String? {
         let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service,
