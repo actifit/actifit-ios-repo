@@ -91,9 +91,13 @@ class User : Object {
         do {
             let realm =  try Realm.init(configuration: config)
             let objs = realm.objects(User.self)
+            // A user an older build saved still holds the key; deleting it leaves the bytes in the
+            // file's free space until the next launch compacts it.
+            let heldKey = objs.contains(where: { !$0.private_posting_key.isEmpty })
             realm.beginWrite()
             realm.delete(objs)
             try! realm.commitWrite()
+            if heldKey { UserDefaults.standard.set(true, forKey: User.compactRealmKey) }
         } catch {
             print(error.localizedDescription)
         }
