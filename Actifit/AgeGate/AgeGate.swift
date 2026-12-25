@@ -432,8 +432,8 @@ final class AgeBlockedViewController: UIViewController {
     /// Opens a new email to support; with no mail app, copies the address and says so briefly.
     @objc private func emailTapped(_ sender: UIButton) {
         guard let url = URL(string: "mailto:\(Self.supportEmail)") else { return }
-        UIApplication.shared.open(url, options: [:]) { opened in
-            guard !opened else { return }
+        UIApplication.shared.open(url, options: [:]) { [weak sender] opened in
+            guard !opened, let sender = sender else { return }
             UIPasteboard.general.string = Self.supportEmail
             sender.setTitle(Copy.text("age_blocked_copied", "Email address copied"), for: .normal)
             DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak sender] in
