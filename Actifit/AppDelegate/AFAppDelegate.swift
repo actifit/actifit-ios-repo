@@ -379,7 +379,7 @@ extension AFAppDelegate {
         let root = makeMainRootViewController()
         UIView.transition(with: window, duration: 0.3, options: .transitionCrossDissolve, animations: {
             window.rootViewController = root
-        }, completion: nil)
+        }, completion: { _ in AgeGate.atLaunch(on: root) })
     }
 }
 

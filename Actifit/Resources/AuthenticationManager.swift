@@ -53,6 +53,11 @@ class TokenManager {
         let loginEndPoint = await networkManager.loginAPI(username: username, ppKey: ppKey)
         switch loginEndPoint {
         case .success(let user):
+          // flagged under 18 on this device: stay signed out
+          if AgeGate.isBlocked {
+            DispatchQueue.main.async { completion?(false) }
+            return
+          }
           User.saveWith(info: [
             UserKeys.steemit_username : username,
             UserKeys.private_posting_key :  ppKey,
