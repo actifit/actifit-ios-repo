@@ -610,3 +610,5 @@
 "share_card_note" = "이 카드는 이미지로 공유됩니다.";
 "share_card_button" = "공유";
 "age_blocked_message" = "Actifit은 18세 이상 사용자를 위한 앱입니다";
+"age_blocked_contact" = "실수로 차단되었나요? 문의하기:";
+"age_blocked_copied" = "이메일 주소가 복사되었습니다";

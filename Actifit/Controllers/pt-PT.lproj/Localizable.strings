@@ -682,3 +682,5 @@
 "share_card_note" = "Este cartão será partilhado como imagem.";
 "share_card_button" = "Partilhar";
 "age_blocked_message" = "O Actifit é para utilizadores com 18 anos ou mais";
+"age_blocked_contact" = "Bloqueado por engano? Contacte-nos:";
+"age_blocked_copied" = "Endereço de email copiado";

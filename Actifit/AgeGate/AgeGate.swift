@@ -385,8 +385,11 @@ enum AgeSignalEndpoint: Endpoint {
     var baseURLType: BaseURLTypes { return .appURL }
 }
 
-/// The one screen an under-18 user sees: a neutral line, no age field, no retry, no appeal.
+/// The one screen an under-18 user sees: a neutral line, no age field, no retry. Someone blocked
+/// by mistake gets the support address, which opens a new email (or is copied without a mail app).
 final class AgeBlockedViewController: UIViewController {
+    static let supportEmail = "info@actifit.io"
+
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .systemBackground
@@ -398,10 +401,23 @@ final class AgeBlockedViewController: UIViewController {
         message.textColor = .label
         message.textAlignment = .center
         message.numberOfLines = 0
-        let stack = UIStackView(arrangedSubviews: [logo, message])
+        let contact = UILabel()
+        contact.text = Copy.text("age_blocked_contact", "Blocked by mistake? Contact us:")
+        contact.font = UIFont.preferredFont(forTextStyle: .subheadline)
+        contact.adjustsFontForContentSizeCategory = true
+        contact.textColor = .secondaryLabel
+        contact.textAlignment = .center
+        contact.numberOfLines = 0
+        let email = UIButton(type: .system)
+        email.setTitle(Self.supportEmail, for: .normal)
+        email.titleLabel?.font = UIFont.preferredFont(forTextStyle: .headline)
+        email.titleLabel?.adjustsFontForContentSizeCategory = true
+        email.addTarget(self, action: #selector(emailTapped(_:)), for: .touchUpInside)
+        let stack = UIStackView(arrangedSubviews: [logo, message, contact, email])
         stack.axis = .vertical
         stack.alignment = .center
         stack.spacing = 24
+        stack.setCustomSpacing(8, after: contact)
         stack.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(stack)
         NSLayoutConstraint.activate([
@@ -411,5 +427,18 @@ final class AgeBlockedViewController: UIViewController {
             stack.leadingAnchor.constraint(equalTo: view.layoutMarginsGuide.leadingAnchor, constant: 16),
             stack.trailingAnchor.constraint(equalTo: view.layoutMarginsGuide.trailingAnchor, constant: -16)
         ])
+    }
+
+    /// Opens a new email to support; with no mail app, copies the address and says so briefly.
+    @objc private func emailTapped(_ sender: UIButton) {
+        guard let url = URL(string: "mailto:\(Self.supportEmail)") else { return }
+        UIApplication.shared.open(url, options: [:]) { opened in
+            guard !opened else { return }
+            UIPasteboard.general.string = Self.supportEmail
+            sender.setTitle(Copy.text("age_blocked_copied", "Email address copied"), for: .normal)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak sender] in
+                sender?.setTitle(Self.supportEmail, for: .normal)
+            }
+        }
     }
 }
