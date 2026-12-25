@@ -8,9 +8,11 @@
 //  signal (iOS before 26, declined, not available, an error) means carry on as before. The app
 //  never asks for an age.
 //
-//  Kept on the device: an under-18 flag with the date it was first seen, and which kind of
-//  bracket (adult / under 18) was last reported to the server for which build. The raw OS
-//  values are never stored or sent; this run's bracket is kept in memory only.
+//  Kept on the device: an under-18 flag with the date it was first seen (in a file left out
+//  of backups, so it never follows the user to a new iPhone; deleting the app removes it), and
+//  which kind of bracket (adult / under 18) was last reported to the server for which build, so
+//  the report is sent once per build. The raw OS values are never stored or sent; this run's
+//  bracket is kept in memory only.
 //
 
 import UIKit
@@ -29,8 +31,6 @@ enum AgeGate {
     /// Apple's sheet may be open, so the full check gets longer.
     private static let promptTimeout: TimeInterval = 30
 
-    private static let flagKey = "ageUnder18"
-    private static let seenKey = "ageUnder18Seen"
     private static let reportedKindKey = "ageReportedKind"
     private static let reportedBuildKey = "ageReportedBuild"
 
@@ -44,7 +44,8 @@ enum AgeGate {
     private static weak var latestHost: UIViewController?
     /// The server is told once per run even when several screens hear the same answer.
     private static var underAgeHandled = false
-    private static var blockedShown = false
+    /// The server refused this account this run (no device flag for that).
+    private static var refusedThisRun = false
 
     /// This run's bracket, or nil for no signal (or not checked yet).
     static var bracket: String? {
@@ -52,8 +53,21 @@ enum AgeGate {
         return current
     }
 
+    /// The device flag: iOS said under 18 on this phone.
     static var isBlocked: Bool {
-        return UserDefaults.standard.bool(forKey: flagKey)
+        guard let file = flagFile else { return false }
+        return FileManager.default.fileExists(atPath: file.path)
+    }
+
+    /// Whether the block screen must be up: the device flag, or a server refusal this run.
+    /// Anything that sets the window's root checks this first.
+    static var mustBlock: Bool {
+        return isBlocked || refusedThisRun
+    }
+
+    private static var flagFile: URL? {
+        return FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
+            .appendingPathComponent("ageUnder18")
     }
 
     // MARK: - The check
@@ -137,10 +151,12 @@ enum AgeGate {
 
     /// The newest caller if it is still on screen, else the one that started the check, else
     /// nil (no screen for Apple's sheet: no signal).
+    /// The sheet opens on the topmost screen it shows, since UIKit won't present from a screen
+    /// that is already presenting (a launch popup, for example).
     private static func promptHost(first: UIViewController?) -> UIViewController? {
-        if let vc = latestHost, vc.viewIfLoaded?.window != nil { return vc }
-        if let vc = first, vc.viewIfLoaded?.window != nil { return vc }
-        return nil
+        guard var vc = [latestHost, first].compactMap({ $0 }).first(where: { $0.viewIfLoaded?.window != nil }) else { return nil }
+        while let shown = vc.presentedViewController, !shown.isBeingDismissed { vc = shown }
+        return vc
     }
 
     private static func answer(_ found: String?) {
@@ -159,31 +175,38 @@ enum AgeGate {
         }
         if AgeBracket.isUnder18(found) {
             markUnder18()
-        } else if found == AgeBracket.adult && isBlocked {
-            UserDefaults.standard.removeObject(forKey: flagKey)
-            UserDefaults.standard.removeObject(forKey: seenKey)
+        } else if found == AgeBracket.adult, isBlocked, let file = flagFile {
+            try? FileManager.default.removeItem(at: file)
         }
     }
 
     private static func markUnder18() {
-        guard !isBlocked else { return }
+        guard !isBlocked, var file = flagFile else { return }
         let day = DateFormatter()
         day.locale = Locale(identifier: "en_US_POSIX")
         day.dateFormat = "yyyy-MM-dd"
-        UserDefaults.standard.set(true, forKey: flagKey)
-        UserDefaults.standard.set(day.string(from: Date()), forKey: seenKey)
+        let data = Data(day.string(from: Date()).utf8) // the date first seen
+        try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        guard (try? data.write(to: file, options: .atomic)) != nil else { return }
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        try? file.setResourceValues(values)
     }
 
     // MARK: - Entry points
 
-    /// After the splash: a flagged device goes straight to the block screen; then this run's
+    /// After the splash (which shows the block screen instead when `mustBlock`): this run's
     /// check runs on the first screen (Apple's sheet, if any, opens there).
     static func atLaunch(on root: UIViewController) {
-        if isBlocked { showBlocked() }
         check(from: keyWindow()?.rootViewController ?? root) { found in
             if AgeBracket.isUnder18(found) {
                 underAgeFound()
-            } else if !isBlocked && User.current() != nil {
+            } else if mustBlock {
+                return
+            } else if keyWindow()?.rootViewController is AgeBlockedViewController {
+                // flagged on an earlier run, and iOS now says 18+ (the flag is cleared)
+                (UIApplication.shared.delegate as? AFAppDelegate)?.swapToMainRoot()
+            } else if User.current() != nil {
                 reportIfNeeded()
             }
         }
@@ -202,8 +225,8 @@ enum AgeGate {
             let spinner = showWaiting(on: vc)
             check(from: vc) { [weak vc] found in
                 spinner.removeFromSuperview()
-                guard let vc = vc, vc.viewIfLoaded?.window != nil else {
-                    // left meanwhile: still tell the server and block
+                // left meanwhile, or Apple's sheet still up after the timeout
+                guard let vc = vc, vc.viewIfLoaded?.window != nil, vc.presentedViewController == nil else {
                     if AgeBracket.isUnder18(found) { underAgeFound() }
                     return
                 }
@@ -237,6 +260,7 @@ enum AgeGate {
     /// so another account on the same phone (a parent's) can still log in.
     static func refuse() {
         onMain {
+            refusedThisRun = true
             signOut()
             showBlocked()
         }
@@ -256,34 +280,37 @@ enum AgeGate {
         }
     }
 
-    /// Sends the under-18 bracket before signing out; the reply does not matter.
+    /// Sends the under-18 bracket before signing out; the reply does not matter. A login
+    /// carrying the bracket comes first, since it needs no session (the saved one may have
+    /// expired); the session report is for when no posting key is saved.
     private static func tellServer() {
-        let token = UserDefaults.standard.authToken
         guard let found = bracket else { return }
-        if !token.isEmpty {
-            Task { _ = await HTTPClient().sendRequest(endpoint: AgeSignalEndpoint.report(token: token, body: [AgeBracket.field: found]), responseModel: AgeSignalReply.self) }
-            return
-        }
-        // not logged in this run: a login carrying the bracket lets the server flag the account
         let username = UserDefaults.standard.username
         let key = UserDefaults.standard.privatePostingKey
-        guard !username.isEmpty, !key.isEmpty else { return }
-        Task { _ = await HTTPClient().loginAPI(username: username, ppKey: key) }
+        let token = UserDefaults.standard.authToken
+        if !username.isEmpty, !key.isEmpty {
+            Task { _ = await HTTPClient().loginAPI(username: username, ppKey: key) }
+        } else if !token.isEmpty {
+            Task { _ = await HTTPClient().sendRequest(endpoint: AgeSignalEndpoint.report(token: token, body: [AgeBracket.field: found]), responseModel: AgeSignalReply.self) }
+        }
     }
 
-    /// The same as Settings > Logout, plus the saved login for Face ID.
+    /// The same as Settings > Logout, plus the saved login for Face ID, the active key and the
+    /// funds password (as Android's SessionReset).
     private static func signOut() {
         User.deleteCurrentUser()
         UserDefaults.standard.setXcstkn = nil
         UserDefaults.standard.username = ""
         UserDefaults.standard.authToken = ""
         UserDefaults.standard.privatePostingKey = ""
+        UserDefaults.standard.activeKey = ""
+        UserDefaults.standard.removeObject(forKey: UserDefaultKeys.fundsPassword.rawValue)
         Keychain.clearUser()
     }
 
+    /// Shown every time it is asked for and isn't already up, so a later root swap can't hide it.
     static func showBlocked() {
-        guard !blockedShown, let window = keyWindow() else { return }
-        blockedShown = true
+        guard let window = keyWindow(), !(window.rootViewController is AgeBlockedViewController) else { return }
         window.rootViewController = AgeBlockedViewController()
         window.makeKeyAndVisible()
     }
@@ -326,7 +353,8 @@ enum AgeGate {
         Task {
             let reply = await HTTPClient().sendRequest(endpoint: AgeSignalEndpoint.report(token: token, body: [AgeBracket.field: sent]),
                                                        responseModel: AgeSignalReply.self)
-            if case .success = reply {
+            // the server answers 200 {success:false} for an expired session: not reported
+            if case .success(let answer) = reply, answer.ok == true {
                 defaults.set(build, forKey: reportedBuildKey)
                 defaults.set(AgeBracket.kind(sent), forKey: reportedKindKey)
             }

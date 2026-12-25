@@ -53,8 +53,8 @@ class TokenManager {
         let loginEndPoint = await networkManager.loginAPI(username: username, ppKey: ppKey)
         switch loginEndPoint {
         case .success(let user):
-          // flagged under 18 on this device: stay signed out
-          if AgeGate.isBlocked {
+          // blocked for age (device flag or a refusal this run): stay signed out
+          if AgeGate.mustBlock {
             DispatchQueue.main.async { completion?(false) }
             return
           }

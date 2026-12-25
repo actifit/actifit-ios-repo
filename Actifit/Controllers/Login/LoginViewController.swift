@@ -359,6 +359,8 @@ class LoginViewController: UIViewController {
 //    }
 
     private func goToActivities() {
+        // an under-18 found or refused while this login was in flight
+        if AgeGate.mustBlock { return AgeGate.showBlocked() }
         if let appDelegate = UIApplication.shared.delegate as? AFAppDelegate {
 //                guard let delegate = scene.delegate as? SceneDelegate else {
 //                    print("Scene delegate not found.")
