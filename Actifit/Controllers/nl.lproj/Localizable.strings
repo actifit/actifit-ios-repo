@@ -655,3 +655,14 @@
 "age_blocked_message" = "Actifit is voor gebruikers van 18 jaar en ouder";
 "age_blocked_contact" = "Per vergissing geblokkeerd? Neem contact op:";
 "age_blocked_copied" = "E-mailadres gekopieerd";
+
+/* Market card labels and messages */
+"market_title" = "Markt";
+"activate_gadget" = "Gadget activeren";
+"deactivate_gadget" = "Gadget deactiveren";
+"buy_now" = "Nu kopen";
+"remaining_boosts" = "Overgebleven boosts";
+"user_rank_reqt_short" = "Gebruikersrang > _VAL_";
+"user_afit_balance" = "AFIT-saldo >= _VAL_ AFIT";
+"activ_key_error" = "Stel uw actieve sleutel in onder instellingen";
+"gadget_no_requirements" = "Geen vereisten";

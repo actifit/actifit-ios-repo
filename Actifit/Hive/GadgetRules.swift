@@ -216,14 +216,16 @@ enum GadgetDisplay {
 
     /// One requirement line, never a raw item name for the server-checked kinds.
     static func requirement(item: String, level: String, count: String, isAfit: Bool) -> String {
-        if MarketAvailability.isRankRequirement(item) { return "User Rank > \(level)" }
-        if isAfit { return "AFIT balance >= \(count) AFIT" }
+        if MarketAvailability.isRankRequirement(item) {
+            return Copy.text("user_rank_reqt_short", "User Rank > _VAL_").replacingOccurrences(of: "_VAL_", with: level)
+        }
+        if isAfit { return Copy.text("user_afit_balance", "AFIT balance >= _VAL_ AFIT").replacingOccurrences(of: "_VAL_", with: count) }
         if MarketAvailability.isArenaRequirement(item) {
             let n = max(Int(count) ?? 1, 1)
             return n == 1 ? Copy.text("gadget_req_arena_one", "Finish 1 Arena challenge")
                           : Copy.format("gadget_req_arena_many", "Finish %1$ld Arena challenges", n)
         }
-        return "At least \(count) \(item) - L\(level) Consumed"
+        return Copy.format("gadget_req_consumed", "At least %1$@ %2$@ - L%3$@ Consumed", count, item, level)
     }
 
     /// A product's image field: a bare file name under actifit.io/img/gadgets/, or (the

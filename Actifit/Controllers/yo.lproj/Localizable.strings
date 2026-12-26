@@ -643,3 +643,14 @@
 "age_blocked_message" = "Actifit wà fún àwọn olùlò tí wọ́n ti pé ọmọ ọdún 18 sókè";
 "age_blocked_contact" = "Ṣé a dí ọ lọ́wọ́ nípa àṣìṣe? Kàn sí wa:";
 "age_blocked_copied" = "A ti daakọ àdírẹ́sì ímeèlì";
+
+/* Market card labels and messages */
+"market_title" = "Awọn ọja";
+"activate_gadget" = "Mu ṣiṣẹ";
+"deactivate_gadget" = "Mu ma ṣiṣẹ";
+"buy_now" = "Ra bayi";
+"remaining_boosts" = "Awọn pọsi ti o ku";
+"user_rank_reqt_short" = "Ipo Olumulo > _VAL_";
+"user_afit_balance" = "Iwọn AFIT >= _VAL_ AFIT";
+"activ_key_error" = "Jọwọ rii daju lati ṣeto bọtini nṣiṣe lọwọ rẹ labẹ awọn eto";
+"gadget_no_requirements" = "Ko si Awọn ibeere";

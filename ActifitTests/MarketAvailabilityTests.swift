@@ -339,8 +339,8 @@ final class MarketAvailabilityTests: XCTestCase {
         XCTAssertEqual(cache.answer(user: "u", gadgetId: "g", now: t0.addingTimeInterval(299)), false)
         XCTAssertNil(cache.answer(user: "v", gadgetId: "g", now: t0))
         XCTAssertNil(cache.answer(user: "u", gadgetId: "g", now: t0.addingTimeInterval(300)))
-        cache.store(user: "u", gadgetId: "g", buyable: nil, now: t0)
-        XCTAssertNil(cache.answer(user: "u", gadgetId: "g", now: t0))
+        cache.store(user: "u", gadgetId: "g", buyable: nil, now: t0.addingTimeInterval(300))
+        XCTAssertNil(cache.answer(user: "u", gadgetId: "g", now: t0.addingTimeInterval(300)))
         cache.store(user: "u", gadgetId: "g", buyable: true, now: t0)
         cache.forget(user: "u", gadgetId: "g")
         XCTAssertNil(cache.answer(user: "u", gadgetId: "g", now: t0))
@@ -376,6 +376,31 @@ final class MarketAvailabilityTests: XCTestCase {
             }
         }
         XCTAssertEqual(asked, 7)
+    }
+
+    /// A buy tap answered with no verdict (429, no reply) keeps a fresh "no": the gadget stays
+    /// hidden instead of coming back for a minute. A later verdict still replaces it.
+    func testNoVerdictKeepsFreshVerdict() {
+        let cache = MarketBuyCheckCache()
+        let t0 = boxingDay
+        cache.store(user: "u", gadgetId: "g", buyable: false, now: t0)
+        cache.store(user: "u", gadgetId: "g", buyable: nil, now: t0.addingTimeInterval(10))
+        XCTAssertEqual(cache.answer(user: "u", gadgetId: "g", now: t0.addingTimeInterval(10)), false)
+        XCTAssertFalse(available(arenaGadget(), context(), server: cache.answer(user: "u", gadgetId: "g", now: t0.addingTimeInterval(10))))
+        XCTAssertNil(cache.answer(user: "u", gadgetId: "g", now: t0.addingTimeInterval(300)))
+        cache.store(user: "u", gadgetId: "g", buyable: false, now: t0)
+        cache.store(user: "u", gadgetId: "g", buyable: true, now: t0.addingTimeInterval(20))
+        XCTAssertEqual(cache.answer(user: "u", gadgetId: "g", now: t0.addingTimeInterval(20)), true)
+    }
+
+    /// A 429 pauses all background asking for a minute (the limit is per IP, not per gadget).
+    func testRateLimitPausesAllAsking() {
+        let cache = MarketBuyCheckCache()
+        let t0 = boxingDay
+        XCTAssertFalse(cache.isPaused(now: t0))
+        cache.noteRateLimited(now: t0)
+        XCTAssertTrue(cache.isPaused(now: t0.addingTimeInterval(59)))
+        XCTAssertFalse(cache.isPaused(now: t0.addingTimeInterval(60)))
     }
 
     func testRequirementLinesReadNamesLoosely() {

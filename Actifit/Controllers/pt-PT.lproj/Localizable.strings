@@ -694,3 +694,14 @@
 "age_blocked_message" = "O Actifit é para utilizadores com 18 anos ou mais";
 "age_blocked_contact" = "Bloqueado por engano? Contacte-nos:";
 "age_blocked_copied" = "Endereço de e-mail copiado";
+
+/* Market card labels and messages */
+"market_title" = "Mercado";
+"activate_gadget" = "Ativar";
+"deactivate_gadget" = "Desativar";
+"buy_now" = "Comprar Agora";
+"remaining_boosts" = "Aumentos Restantes";
+"user_rank_reqt_short" = "Classificação do Usuário > _VAL_";
+"user_afit_balance" = "Saldo de AFIT >= _VAL_ AFIT";
+"activ_key_error" = "Por favor, configure sua chave ativa nas configurações";
+"gadget_no_requirements" = "Sem Requisitos";

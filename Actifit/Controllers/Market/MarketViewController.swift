@@ -275,7 +275,7 @@ final class MarketViewController: UIViewController {
 
         let titleLabel = UILabel()
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
-        titleLabel.text = "Market"
+        titleLabel.text = Copy.text("market_title", "Market")
         titleLabel.font = .systemFont(ofSize: 18, weight: .bold)
         titleLabel.textColor = .white
         headerBar.addSubview(titleLabel)
@@ -285,7 +285,9 @@ final class MarketViewController: UIViewController {
             headerBar.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             headerBar.trailingAnchor.constraint(equalTo: view.trailingAnchor),
 
-            titleLabel.leadingAnchor.constraint(equalTo: headerBar.leadingAnchor, constant: 15),
+            // Title, close button and chips stay inside the safe area: on an iPhone with the status bar
+            // and camera in a side column (iPhone Duo) they sat under the camera.
+            titleLabel.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 15),
             titleLabel.topAnchor.constraint(equalTo: headerBar.topAnchor, constant: 8),
             titleLabel.bottomAnchor.constraint(equalTo: headerBar.bottomAnchor, constant: -5)
         ])
@@ -298,7 +300,7 @@ final class MarketViewController: UIViewController {
             closeButton.addTarget(self, action: #selector(closeTapped), for: .touchUpInside)
             headerBar.addSubview(closeButton)
             NSLayoutConstraint.activate([
-                closeButton.trailingAnchor.constraint(equalTo: headerBar.trailingAnchor, constant: -15),
+                closeButton.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -15),
                 closeButton.centerYAnchor.constraint(equalTo: titleLabel.centerYAnchor)
             ])
         }
@@ -328,8 +330,8 @@ final class MarketViewController: UIViewController {
         }
         NSLayoutConstraint.activate([
             sortBar.topAnchor.constraint(equalTo: headerBar.bottomAnchor),
-            sortBar.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            sortBar.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            sortBar.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
+            sortBar.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
             sortBar.heightAnchor.constraint(equalToConstant: 48),
             row.leadingAnchor.constraint(equalTo: sortBar.contentLayoutGuide.leadingAnchor, constant: 12),
             row.trailingAnchor.constraint(equalTo: sortBar.contentLayoutGuide.trailingAnchor, constant: -12),
@@ -439,7 +441,7 @@ final class MarketViewController: UIViewController {
     /// minute, so a rate-limited gadget isn't asked again on every sort tap: MarketBuyCheckCache).
     private func askServer(_ context: MarketAvailability.Context) {
         let user = username
-        guard !user.isEmpty else { return }
+        guard !user.isEmpty, !MarketBuyCheckCache.shared.isPaused() else { return }
         for product in allProducts where MarketAvailability.shouldAskServer(product.raw, context: context) {
             let id = product.id
             guard MarketBuyCheckCache.shared.needsAsking(user: user, gadgetId: id), !askingServer.contains(id),
@@ -447,7 +449,8 @@ final class MarketViewController: UIViewController {
                                     + HiveURL.component(id)) else { continue }
             askingServer.insert(id)
             let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
-            URLSession.shared.dataTask(with: request) { data, _, _ in
+            URLSession.shared.dataTask(with: request) { data, response, _ in
+                MarketBuyCheckCache.shared.noteRateLimited(if: response)
                 let json = data.flatMap { (try? JSONSerialization.jsonObject(with: $0)) as? [String: Any] }
                 let answer = MarketAvailability.buyCheckAnswer(json)
                 MarketBuyCheckCache.shared.store(user: user, gadgetId: id, buyable: answer)
@@ -684,7 +687,7 @@ final class MarketViewController: UIViewController {
             // A buy (nil) never downgrades an active gadget: Buy now shows on owned ones too.
             product.ownershipState = newState ?? max(product.ownershipState, 1)
             tableView.reloadData()
-            showAlertWith(title: "Success", message: success)
+            showAlertWith(title: Copy.text("gadget_success_title", "Success"), message: success)
             loadEverything()   // balances, boosts and states as the server now sees them
         } else {
             tableView.reloadData()
@@ -702,7 +705,8 @@ final class MarketViewController: UIViewController {
         showLoader(true)
         let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
         let user = username
-        URLSession.shared.dataTask(with: request) { data, _, _ in
+        URLSession.shared.dataTask(with: request) { data, response, _ in
+            MarketBuyCheckCache.shared.noteRateLimited(if: response)
             let json = data.flatMap { (try? JSONSerialization.jsonObject(with: $0)) as? [String: Any] }
             // The filter reuses this answer rather than asking again (shared 60-a-minute limit).
             MarketBuyCheckCache.shared.store(user: user, gadgetId: product.id, buyable: MarketAvailability.buyCheckAnswer(json))
@@ -723,7 +727,7 @@ final class MarketViewController: UIViewController {
 
     private func buyWithAfit(_ product: MarketProduct) {
         let settling = GadgetService.hasUnresolvedPurchase(user: username, gadgetId: product.id)
-        guard settling || product.priceAfit <= afitBalance else { showToast(message: "You don't have enough AFIT"); return }
+        guard settling || product.priceAfit <= afitBalance else { showToast(message: Copy.text("gadget_not_enough_afit", "You don't have enough AFIT")); return }
         if !settling {
             return confirmIfOwned(product) { [weak self] in self?.checkBuyable(product) { self?.payAfit(product) } }
         }
@@ -735,8 +739,8 @@ final class MarketViewController: UIViewController {
     private func confirmIfOwned(_ product: MarketProduct, then go: @escaping () -> Void) {
         guard product.ownershipState != 0 else { return go() }
         let alert = UIAlertController(title: product.name, message: GadgetText.buyAnother, preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
-        alert.addAction(UIAlertAction(title: "Buy", style: .default) { _ in go() })
+        alert.addAction(UIAlertAction(title: Copy.text("gadget_cancel", "Cancel"), style: .cancel))
+        alert.addAction(UIAlertAction(title: Copy.text("gadget_buy", "Buy"), style: .default) { _ in go() })
         present(alert, animated: true)
     }
 
@@ -745,7 +749,7 @@ final class MarketViewController: UIViewController {
         boughtCopiesNow(product) { [weak self] owned in
             guard let self = self else { return }
             GadgetService.buyWithAfit(user: self.username, gadgetId: product.id, ownedCopies: owned) { [weak self] ok, message in
-                self?.finish(product, ok: ok, message: message, newState: nil, success: "Gadget purchased. You can now activate it.")
+                self?.finish(product, ok: ok, message: message, newState: nil, success: GadgetText.purchased)
             }
         }
     }
@@ -770,13 +774,13 @@ final class MarketViewController: UIViewController {
 
     private func buyWithHive(_ product: MarketProduct) {
         let activeKey = UserDefaults.standard.activeKey
-        guard !activeKey.isEmpty else { showToast(message: "Please make sure to set your active key under settings"); return }
+        guard !activeKey.isEmpty else { showToast(message: Copy.text("activ_key_error", "Please make sure to set your active key under settings")); return }
         // An earlier HIVE payment that isn't confirmed yet is settled, never paid again.
         if GadgetService.hasUnresolvedPurchase(user: username, gadgetId: product.id) {
             showLoader(true)
             GadgetService.buyWithHive(user: username, gadgetId: product.id, amount: nil, activeKey: activeKey,
                                       ownedCopies: product.boughtCopies ?? GadgetPurchase.unknownCount) { [weak self] ok, message in
-                self?.finish(product, ok: ok, message: message, newState: nil, success: "Gadget purchased. You can now activate it.")
+                self?.finish(product, ok: ok, message: message, newState: nil, success: GadgetText.purchased)
             }
             return
         }
@@ -809,7 +813,7 @@ final class MarketViewController: UIViewController {
     private func confirmHivePayment(_ product: MarketProduct, amount: String, activeKey: String) {
         let alert = UIAlertController(title: GadgetText.hiveConfirmTitle,
                                       message: GadgetText.hiveConfirm(amount: amount, gadget: product.name), preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        alert.addAction(UIAlertAction(title: Copy.text("gadget_cancel", "Cancel"), style: .cancel))
         alert.addAction(UIAlertAction(title: GadgetText.hiveConfirmPay, style: .default) { [weak self] _ in
             guard let self = self else { return }
             self.showLoader(true)
@@ -817,7 +821,7 @@ final class MarketViewController: UIViewController {
                 guard let self = self else { return }
                 GadgetService.buyWithHive(user: self.username, gadgetId: product.id, amount: amount, activeKey: activeKey,
                                           ownedCopies: owned) { [weak self] ok, message in
-                    self?.finish(product, ok: ok, message: message, newState: nil, success: "Gadget purchased. You can now activate it.")
+                    self?.finish(product, ok: ok, message: message, newState: nil, success: GadgetText.purchased)
                 }
             }
         })
@@ -827,20 +831,20 @@ final class MarketViewController: UIViewController {
     private func activate(_ product: MarketProduct, benefic: String?) {
         let friend = (benefic ?? "").trimmingCharacters(in: .whitespaces)
         if product.needsFriend && friend.isEmpty {
-            showToast(message: product.giftPair ? GadgetText.needsFriend : "Please enter a friend to reward"); return
+            showToast(message: product.giftPair ? GadgetText.needsFriend : Copy.text("gadget_enter_friend", "Please enter a friend to reward")); return
         }
         showLoader(true)
         // Only a copy that needs a friend sends one: a name typed into a field that is now hidden
         // must never be signed into another activation.
         GadgetService.activate(user: username, gadgetId: product.id, benefic: product.needsFriend ? friend : "") { [weak self] ok, message in
-            self?.finish(product, ok: ok, message: message, newState: 2, success: "Gadget activated")
+            self?.finish(product, ok: ok, message: message, newState: 2, success: Copy.text("gadget_activated", "Gadget activated"))
         }
     }
 
     private func deactivate(_ product: MarketProduct) {
         showLoader(true)
         GadgetService.deactivate(user: username, gadgetId: product.id) { [weak self] ok, message in
-            self?.finish(product, ok: ok, message: message, newState: 1, success: "Gadget deactivated")
+            self?.finish(product, ok: ok, message: message, newState: 1, success: Copy.text("gadget_deactivated", "Gadget deactivated"))
         }
     }
 }
@@ -855,7 +859,7 @@ extension MarketViewController: UITableViewDataSource {
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         guard !products.isEmpty else {
             let cell = UITableViewCell(style: .default, reuseIdentifier: "empty")
-            cell.textLabel?.text = "No gadgets available"
+            cell.textLabel?.text = Copy.text("market_no_gadgets", "No gadgets available")
             cell.textLabel?.textAlignment = .center
             cell.selectionStyle = .none
             return cell
@@ -953,7 +957,7 @@ final class MarketProductCell: UITableViewCell {
         boostsLabel.textColor = .systemGreen
         infoLabel.textColor = .gray
 
-        beneficiaryField.placeholder = "Friend username to reward"
+        beneficiaryField.placeholder = GadgetText.friendToReward
         beneficiaryField.borderStyle = .roundedRect
         beneficiaryField.autocapitalizationType = .none
         beneficiaryField.autocorrectionType = .no
@@ -965,8 +969,8 @@ final class MarketProductCell: UITableViewCell {
         styleButton(buyHiveBtn, color: .primaryRedColor())
         styleButton(activateBtn, color: .systemGreen)
         styleButton(deactivateBtn, color: .systemRed)
-        activateBtn.setTitle("Activate", for: .normal)
-        deactivateBtn.setTitle("Deactivate", for: .normal)
+        activateBtn.setTitle(Copy.text("activate_gadget", "Activate"), for: .normal)
+        deactivateBtn.setTitle(Copy.text("deactivate_gadget", "Deactivate"), for: .normal)
         buyAfitBtn.addTarget(self, action: #selector(buyAfitTapped), for: .touchUpInside)
         buyHiveBtn.addTarget(self, action: #selector(buyHiveTapped), for: .touchUpInside)
         activateBtn.addTarget(self, action: #selector(activateTapped), for: .touchUpInside)
@@ -1013,11 +1017,11 @@ final class MarketProductCell: UITableViewCell {
         limitedLabel.isHidden = !product.specialEvent || !product.onSale
         limitedLabel.text = GadgetDisplay.limitedLine(lastDay: product.saleEnd.map { MarketProductCell.day.string(from: GadgetDisplay.lastSaleMoment($0)) })
         starsLabel.text = String(repeating: "★", count: max(product.level, 0))
-        validityLabel.text = product.validity.trimmingCharacters(in: .whitespaces).isEmpty ? nil : "Valid: \(product.validity)"
+        validityLabel.text = product.validity.trimmingCharacters(in: .whitespaces).isEmpty ? nil : Copy.format("gadget_valid", "Valid: %1$@", product.validity)
 
         // Requirements with check/cross
         if product.requirements.isEmpty {
-            requirementsLabel.text = "No Requirements"
+            requirementsLabel.text = Copy.text("gadget_no_requirements", "No Requirements")
             requirementsLabel.textColor = .darkGray
         } else {
             let lines = product.requirements.map {
@@ -1039,15 +1043,15 @@ final class MarketProductCell: UITableViewCell {
         boostsLabel.isHidden = boostLines.isEmpty
 
         var infoBits: [String] = []
-        if product.totalBought > 0 { infoBits.append("Owned: \(product.totalBought)") }
-        if product.totalConsumed > 0 { infoBits.append("Consumed: \(product.totalConsumed)") }
-        if product.ownershipState != 0 { infoBits.append("Remaining boosts: \(product.remainingBoosts)") }
+        if product.totalBought > 0 { infoBits.append(Copy.format("gadget_owned", "Owned: %1$ld", product.totalBought)) }
+        if product.totalConsumed > 0 { infoBits.append(Copy.format("gadget_consumed", "Consumed: %1$ld", product.totalConsumed)) }
+        if product.ownershipState != 0 { infoBits.append(Copy.text("remaining_boosts", "Remaining boosts") + ": \(product.remainingBoosts)") }
         infoLabel.text = infoBits.joined(separator: "   •   ")
         infoLabel.isHidden = infoBits.isEmpty
 
         // Prices
-        buyAfitBtn.setTitle("Buy Now\n\(formatted(product.priceAfit)) AFIT", for: .normal)
-        buyHiveBtn.setTitle("Buy Now\n\(formatted(product.priceHive)) HIVE", for: .normal)
+        buyAfitBtn.setTitle(Copy.text("buy_now", "Buy Now") + "\n\(formatted(product.priceAfit)) AFIT", for: .normal)
+        buyHiveBtn.setTitle(Copy.text("buy_now", "Buy Now") + "\n\(formatted(product.priceHive)) HIVE", for: .normal)
 
         // State-driven button visibility
         let bought = product.ownershipState == 1
@@ -1058,7 +1062,7 @@ final class MarketProductCell: UITableViewCell {
         activateBtn.isHidden = !bought
         deactivateBtn.isHidden = !active
         beneficiaryField.isHidden = !(bought && product.needsFriend)
-        beneficiaryField.placeholder = product.giftPair ? "Friend to gift a copy to" : "Friend username to reward"
+        beneficiaryField.placeholder = product.giftPair ? Copy.text("gadget_friend_gift_placeholder", "Friend to gift a copy to") : GadgetText.friendToReward
 
         // Eligibility gates the buy buttons
         let enabled = product.allReqtsMet
