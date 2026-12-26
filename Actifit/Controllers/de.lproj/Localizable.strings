@@ -241,6 +241,12 @@
 "arena_fair_play" = "Belohnungen sind verdiente AFIT und Sammelabzeichen — kostenlose Teilnahme, entschieden durch verifizierte Aktivität, niemals Pay-to-Win.";
 "arena_featured_join" = "Kostenlos dabei sein. Steig ein, bevor die Zeit abläuft.";
 "arena_featured_joined" = "Du bist dabei. Veröffentliche deinen heutigen Bericht, damit er zählt.";
+"arena_featured_live" = "Jetzt live";
+"arena_featured_prizes" = "Preise: %1$@";
+"arena_featured_join_upcoming" = "Kostenlos dabei sein. Tritt jetzt bei und sei ab dem ersten Tag dabei.";
+"arena_featured_joined_upcoming" = "Du bist dabei. Es geht bald los.";
+"arena_featured_joined_routine" = "Du bist dabei. Mach die Routine und check dann ein.";
+"arena_starts_in_clock" = "Beginnt in %1$@";
 "arena_featured_label" = "Endet bald";
 "arena_home_join_title" = "Tritt einer Challenge bei";
 "arena_home_no_score" = "Noch keine Punkte – veröffentliche deinen heutigen Bericht, um in die Tabelle zu kommen.";

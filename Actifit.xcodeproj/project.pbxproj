@@ -102,6 +102,7 @@
 		4E6034F02A9D2FB600FAEC84 /* ReferralsPopup.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 4E6034EF2A9D2FB600FAEC84 /* ReferralsPopup.storyboard */; };
 		4E6034F32A9D35E400FAEC84 /* ReferralsPopupViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E6034F22A9D35E400FAEC84 /* ReferralsPopupViewController.swift */; };
 		4E6557562ABB3EDA00AFBFC1 /* KeychainManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E6557552ABB3EDA00AFBFC1 /* KeychainManager.swift */; };
+		8B6E15087DEC6D15898D25D5 /* StoredSecret.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05B3CD61AB51AFCC7EC69FE1 /* StoredSecret.swift */; };
 		4E6557582ABB3F6200AFBFC1 /* FaceIdManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E6557572ABB3F6200AFBFC1 /* FaceIdManager.swift */; };
 		4E65575C2ABB41B100AFBFC1 /* KeychainUserModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E65575B2ABB41B100AFBFC1 /* KeychainUserModel.swift */; };
 		4E67D0F62AD8962700DCC709 /* ReadNotificationModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E67D0F52AD8962700DCC709 /* ReadNotificationModel.swift */; };
@@ -254,6 +255,8 @@
 		A3941955A649E655D1576DC1 /* ArenaRoutine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7327F226F109353EBA4C73C4 /* ArenaRoutine.swift */; };
 		0E4B9EF2DF60E8ABA6C0F147 /* ArenaSpotlightQuality.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09BB5872808F5BDFE22A2561 /* ArenaSpotlightQuality.swift */; };
 		A4D5876FD6D2BC6F53A0E9B1 /* ArenaShare.swift in Sources */ = {isa = PBXBuildFile; fileRef = 154E09C84E80D01BB3F8EC4C /* ArenaShare.swift */; };
+		FCFFF80ED1E84E61F7558CE6 /* ArenaFeaturedCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E845E6771662317D4CA354A /* ArenaFeaturedCardView.swift */; };
+		A463280B4D5313E957FF2C2B /* ArenaFeatured.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5C7513228691303942A41CF /* ArenaFeatured.swift */; };
 		3FFF623E55B5A44F95DB9A81 /* ArenaShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02646DF37DD4E2CF0B533AFB /* ArenaShareViewController.swift */; };
 		485C0E876E5860DB84BA811A /* ArenaRoutinePlayerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58E417874B6AFB45E158FB48 /* ArenaRoutinePlayerViewController.swift */; };
 		61D1915FD6E1724A1DB0F6A1 /* BadgeWave.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02B111180B0D1B095A12002C /* BadgeWave.swift */; };
@@ -409,6 +412,7 @@
 		4E6034EF2A9D2FB600FAEC84 /* ReferralsPopup.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = ReferralsPopup.storyboard; sourceTree = "<group>"; };
 		4E6034F22A9D35E400FAEC84 /* ReferralsPopupViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReferralsPopupViewController.swift; sourceTree = "<group>"; };
 		4E6557552ABB3EDA00AFBFC1 /* KeychainManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainManager.swift; sourceTree = "<group>"; };
+		05B3CD61AB51AFCC7EC69FE1 /* StoredSecret.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoredSecret.swift; sourceTree = "<group>"; };
 		4E6557572ABB3F6200AFBFC1 /* FaceIdManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FaceIdManager.swift; sourceTree = "<group>"; };
 		4E65575B2ABB41B100AFBFC1 /* KeychainUserModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainUserModel.swift; sourceTree = "<group>"; };
 		4E67D0F52AD8962700DCC709 /* ReadNotificationModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadNotificationModel.swift; sourceTree = "<group>"; };
@@ -550,6 +554,8 @@
 		7327F226F109353EBA4C73C4 /* ArenaRoutine.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ArenaRoutine.swift; path = Actifit/Controllers/Arena/ArenaRoutine.swift; sourceTree = "<group>"; };
 		09BB5872808F5BDFE22A2561 /* ArenaSpotlightQuality.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ArenaSpotlightQuality.swift; path = Actifit/Controllers/Arena/ArenaSpotlightQuality.swift; sourceTree = "<group>"; };
 		154E09C84E80D01BB3F8EC4C /* ArenaShare.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ArenaShare.swift; path = Actifit/Controllers/Arena/ArenaShare.swift; sourceTree = "<group>"; };
+		1E845E6771662317D4CA354A /* ArenaFeaturedCardView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ArenaFeaturedCardView.swift; path = Actifit/Controllers/Arena/ArenaFeaturedCardView.swift; sourceTree = "<group>"; };
+		F5C7513228691303942A41CF /* ArenaFeatured.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ArenaFeatured.swift; path = Actifit/Controllers/Arena/ArenaFeatured.swift; sourceTree = "<group>"; };
 		02646DF37DD4E2CF0B533AFB /* ArenaShareViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ArenaShareViewController.swift; path = Actifit/Controllers/Arena/ArenaShareViewController.swift; sourceTree = "<group>"; };
 		58E417874B6AFB45E158FB48 /* ArenaRoutinePlayerViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ArenaRoutinePlayerViewController.swift; path = Actifit/Controllers/Arena/ArenaRoutinePlayerViewController.swift; sourceTree = "<group>"; };
 		02B111180B0D1B095A12002C /* BadgeWave.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = BadgeWave.swift; path = Actifit/Controllers/Badges/BadgeWave.swift; sourceTree = "<group>"; };
@@ -1238,6 +1244,7 @@
 				4E352EE22A5477FC00EDE3AE /* AppConstants.swift */,
 				4E8C2A872A8C849000393142 /* ApplicationHelper.swift */,
 				4E6557552ABB3EDA00AFBFC1 /* KeychainManager.swift */,
+				05B3CD61AB51AFCC7EC69FE1 /* StoredSecret.swift */,
 				4E6557572ABB3F6200AFBFC1 /* FaceIdManager.swift */,
 				4E198B802BED5FC200991F4C /* VideoPickerManager.swift */,
 				4E962CCD2CE69F6D001F3E5F /* ImageUploadManager.swift */,
@@ -1740,6 +1747,8 @@
 				7327F226F109353EBA4C73C4 /* ArenaRoutine.swift */,
 				09BB5872808F5BDFE22A2561 /* ArenaSpotlightQuality.swift */,
 				154E09C84E80D01BB3F8EC4C /* ArenaShare.swift */,
+				1E845E6771662317D4CA354A /* ArenaFeaturedCardView.swift */,
+				F5C7513228691303942A41CF /* ArenaFeatured.swift */,
 				02646DF37DD4E2CF0B533AFB /* ArenaShareViewController.swift */,
 				58E417874B6AFB45E158FB48 /* ArenaRoutinePlayerViewController.swift */,
 				02B111180B0D1B095A12002C /* BadgeWave.swift */,
@@ -2172,6 +2181,7 @@
 				4E198B812BED5FC200991F4C /* VideoPickerManager.swift in Sources */,
 				BE222CEB2120C8E300AD025F /* String+Extension.swift in Sources */,
 				4E6557562ABB3EDA00AFBFC1 /* KeychainManager.swift in Sources */,
+				8B6E15087DEC6D15898D25D5 /* StoredSecret.swift in Sources */,
 				4E9621F22A56131300A8DEE6 /* UIImage+Extensions.swift in Sources */,
 				BE925D9821273E0800C87803 /* Transaction.swift in Sources */,
 				4E5B31EC2C1757FA00B9E81E /* Request.swift in Sources */,
@@ -2278,6 +2288,8 @@
 				A3941955A649E655D1576DC1 /* ArenaRoutine.swift in Sources */,
 				0E4B9EF2DF60E8ABA6C0F147 /* ArenaSpotlightQuality.swift in Sources */,
 				A4D5876FD6D2BC6F53A0E9B1 /* ArenaShare.swift in Sources */,
+				FCFFF80ED1E84E61F7558CE6 /* ArenaFeaturedCardView.swift in Sources */,
+				A463280B4D5313E957FF2C2B /* ArenaFeatured.swift in Sources */,
 				3FFF623E55B5A44F95DB9A81 /* ArenaShareViewController.swift in Sources */,
 				485C0E876E5860DB84BA811A /* ArenaRoutinePlayerViewController.swift in Sources */,
 				61D1915FD6E1724A1DB0F6A1 /* BadgeWave.swift in Sources */,

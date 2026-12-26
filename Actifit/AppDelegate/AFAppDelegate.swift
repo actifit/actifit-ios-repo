@@ -75,6 +75,12 @@ class AFAppDelegate: UIResponder, UIApplicationDelegate {
         } catch {
             print("error")
         }
+        // After the launch config has opened (and migrated) Realm, and before the token refresh.
+        // Before the first unlock after a restart the plist can't be read (the install marker would
+        // look unset and drop a good key), so move the posting key only once data is readable.
+        if application.isProtectedDataAvailable {
+            UserDefaults.standard.securePostingKeyAtLaunch()
+        }
         
         
         notificationCenter.delegate = self
@@ -166,6 +172,16 @@ class AFAppDelegate: UIResponder, UIApplicationDelegate {
                 }
 
             }
+            // Once the posting key has moved out of Realm, compact the file on its first open of a
+            // launch, so the old plain-text bytes don't stay behind in its free space. The flag is
+            // cleared first: a compaction that fails (a full disk) is not tried on every open.
+            var compacting = false
+            config.shouldCompactOnLaunch = { _, _ in
+                guard UserDefaults.standard.bool(forKey: User.compactRealmKey) else { return false }
+                UserDefaults.standard.removeObject(forKey: User.compactRealmKey)
+                compacting = true
+                return true
+            }
             do {
                 Realm.Configuration.defaultConfiguration = config
                 // lazy var realm:Realm = {
@@ -175,6 +191,8 @@ class AFAppDelegate: UIResponder, UIApplicationDelegate {
                 return realm
             } catch let error {
                 print(error.localizedDescription)
+                // A failed compaction must not leave the app without its data: open it as it is.
+                if compacting, let realm = try? Realm.init(configuration: config) { return realm }
             }
 
 

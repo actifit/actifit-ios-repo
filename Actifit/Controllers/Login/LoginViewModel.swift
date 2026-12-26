@@ -109,7 +109,7 @@ class LoginViewModel {
         case .success(let user):
           // an under-18 found while this login was in flight: keep it signed out
           if AgeGate.mustBlock { return }
-         User.saveWith(info: [UserKeys.steemit_username : username, UserKeys.private_posting_key : privatePostingKey, UserKeys.last_post_date : Date().yesterday])
+         User.saveWith(info: [UserKeys.steemit_username : username, UserKeys.last_post_date : Date().yesterday])
           if UserDefaults.standard.username != user.userdata.name { UserDefaults.standard.activeKey = "" }
           UserDefaults.standard.username = user.userdata.name
           UserDefaults.standard.privatePostingKey = privatePostingKey
