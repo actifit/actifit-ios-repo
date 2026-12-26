@@ -88,7 +88,19 @@ class TabbarController: UITabBarController {
         moreVC.tabBarItem = UITabBarItem(title: "More", image: UIImage(systemName: "ellipsis"), tag: 4)
 
         self.viewControllers = [homeNav, socialController, marketNav, arenaNav, moreVC]
-        self.tabBar.backgroundColor = .white
+        // White through the appearance API, not tabBar.backgroundColor: on iOS 27's side tab
+        // rail (unfolded iPhone) the view's background color is drawn over the items and hides
+        // them. Unselected items stay gray; the selected one follows tintColor (red, or green on
+        // More; see updateTabTint).
+        let appearance = UITabBarAppearance()
+        appearance.configureWithOpaqueBackground()
+        appearance.backgroundColor = .white
+        for item in [appearance.stackedLayoutAppearance, appearance.inlineLayoutAppearance, appearance.compactInlineLayoutAppearance] {
+            item.normal.iconColor = .gray
+            item.normal.titleTextAttributes = [.foregroundColor: UIColor.gray]
+        }
+        self.tabBar.standardAppearance = appearance
+        self.tabBar.scrollEdgeAppearance = appearance
         if let red = UIColor(named: "primaryRed") { self.tabBar.tintColor = red }
     }
 
