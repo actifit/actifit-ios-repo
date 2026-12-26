@@ -109,8 +109,10 @@ extension NotificationsViewController: UITableViewDataSource {
                 tabs.showArena(challengeId: id)
                 return
             }
-            // A gadget gift (Frosty Friend) links to the market: open the Market tab.
-            if let tabs = self?.tabBarController as? TabbarController, GadgetDisplay.isMarketLink(url) {
+            // A gadget gift (Frosty Friend) or a gadget reward (Sleigh Bell, Spotlight Star) opens
+            // the Market tab, as on Android: by its market link, or by type whatever the link.
+            if let tabs = self?.tabBarController as? TabbarController,
+               GadgetDisplay.isMarketLink(url) || notification.type == "gadget_reward" {
                 tabs.showMarket()
                 return
             }

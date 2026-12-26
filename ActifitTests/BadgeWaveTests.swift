@@ -302,4 +302,27 @@ final class BadgeWaveTests: XCTestCase {
         let copy = [BadgeText.cardTitle, BadgeText.cardBody(3), BadgeText.cardClaimNow].joined(separator: " ").lowercased()
         for word in ["afit", "reward", "prize"] { XCTAssertFalse(copy.contains(word), word) }
     }
+
+    /// Resolution 2027 (holiday phase 2), exactly as the live /badgeCatalog sends it: it needs
+    /// no new app code, only the limited card every build since Endorphin Rush has.
+    func testResolution2027FromTheLiveCatalog() {
+        let c = BadgeCatalog(json: json("""
+        {"families":[],"limited":[{"id":"new_year_resolution_2027","badge":"new_year_resolution_2027",
+          "name":"Resolution 2027","desc":"Limited edition: post reports on 7 different days from 1 to 10 January 2027. Claimable until a week after.",
+          "unit":"report days","target":7,"from":"2027-01-01T00:00:00Z","until":"2027-01-10T23:59:59Z",
+          "claim_until":"2027-01-17T23:59:59.000Z","art":"/img/badges/new_year_resolution_2027.png"}]}
+        """))!
+        let r = c.limited[0]
+        XCTAssertFalse(r.grantedOnPurchase)
+        XCTAssertFalse(BadgeLogic.showsLimited(r, now: date("2026-12-31T23:59:59Z")))
+        XCTAssertEqual(BadgeLogic.phase(r, now: date("2027-01-01T00:00:00Z")), .earning)
+        XCTAssertEqual(BadgeLogic.phase(r, now: date("2027-01-10T23:59:59Z")), .earning)
+        XCTAssertEqual(BadgeLogic.phase(r, now: date("2027-01-11T00:00:00Z")), .claimWindow)
+        XCTAssertTrue(BadgeLogic.showsLimited(r, now: date("2027-01-17T23:59:59Z")))
+        XCTAssertFalse(BadgeLogic.showsLimited(r, now: date("2027-01-18T00:00:00Z")))
+        let p = progress("[]", limited: """
+        [{"id":"new_year_resolution_2027","value":3,"target":7,"open":true,"claimed":false,"claimable":false}]
+        """)
+        XCTAssertEqual(p?.limited["new_year_resolution_2027"]?.claimable, false)
+    }
 }

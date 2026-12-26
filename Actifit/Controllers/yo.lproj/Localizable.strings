@@ -368,6 +368,8 @@
 "badges_unit_contender" = "ìdíje Arena tí o darapọ̀ mọ́";
 "badges_unit_director" = "ìròyìn fídíò";
 "badges_unit_endorphin_rush" = "ọjọ́ ìròyìn";
+"badges_desc_new_year_resolution_2027" = "Ẹ̀dà onígbà díẹ̀: fi ìròyìn ránṣẹ́ ní ọjọ́ 7 tó yàtọ̀ láàárín 1 sí 10 Oṣù Ṣẹ́rẹ́ 2027. O lè gbà á títí di ọ̀sẹ̀ kan lẹ́yìn náà.";
+"badges_unit_new_year_resolution_2027" = "ọjọ́ ìròyìn";
 "badges_unit_explorer" = "irú ìdárayá";
 "badges_unit_million_stepper" = "ìgbésẹ̀ lápapọ̀";
 "badges_unit_on_fire" = "ọjọ́ léraléra";
@@ -591,6 +593,12 @@
 /* Market card lines (same keys as Android) */
 "gadget_limited_until" = "Fún ìgbà díẹ̀, títí di %1$@";
 "gadget_max_per_user" = "Òpin: %1$ld fún ẹnì kọ̀ọ̀kan";
+"gadget_reward_only" = "Ẹ̀bùn, kò sí fún títà";
+"gadget_boost_arena_checkin_day" = "ní àwọn ọjọ́ tí o bá wọlé sí Arena nìkan";
+"boost_match_note" = "+ _AMOUNT_ _TYPE_ _UNIT_ awọn ere fun iroyin _RECIPIENT_";
+"to_friend" = "si ọrẹ kan";
+"gadget_bundle_includes" = "Ó ní: %1$@";
+"to_you" = "si iwọ";
 "gadget_gift_pair_note" = "Ẹ̀bùn: nígbà tí o bá mú ẹ̀dà tí o rà ṣiṣẹ́, ọ̀rẹ́ tí o dárúkọ yóò gba ẹ̀dà tirẹ̀";
 "gadget_grants_badge" = "Ó wá pẹ̀lú àmì-ẹ̀yẹ %1$@ tó lópin";
 
@@ -621,3 +629,4 @@
 "share_close" = "Pa á dé";
 "share_card_note" = "A ó pín káàdì yìí gẹ́gẹ́ bí àwòrán.";
 "share_card_button" = "Pín";
+"age_blocked_message" = "Actifit wà fún àwọn olùlò tí wọ́n ti pé ọmọ ọdún 18 sókè";

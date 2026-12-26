@@ -376,10 +376,15 @@ extension AFAppDelegate {
 
     func swapToMainRoot() {
         guard let window = window else { return }
+        // Actifit is for users 18 and over: a block this run (or the device flag) stays up
+        if AgeGate.mustBlock {
+            AgeGate.showBlocked()
+            return AgeGate.atLaunch(on: window.rootViewController ?? UIViewController())
+        }
         let root = makeMainRootViewController()
         UIView.transition(with: window, duration: 0.3, options: .transitionCrossDissolve, animations: {
             window.rootViewController = root
-        }, completion: nil)
+        }, completion: { _ in AgeGate.atLaunch(on: root) })
     }
 }
 

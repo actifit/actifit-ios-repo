@@ -13,6 +13,8 @@ case noResponse
 case decode
 case unathorized
 case notFound
+/// 403 age_restricted: the server refused this account or signup (Actifit is 18+).
+case ageRestricted
 case defaultCase
     var customMessage: String {
         //Add any message you want, this will be displayed to the user as an error message
