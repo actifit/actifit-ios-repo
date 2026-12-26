@@ -16,14 +16,27 @@ enum MarketAvailability {
     /// UserDefaults key for the toggle (off by default).
     static let defaultsKey = "market_available"
 
-    /// What the decision needs about the user. nil lists: they didn't load, so the per-person
-    /// count can't be trusted (the gadget is then never hidden for it; the server decides).
+    /// What the decision needs about the user. nil lists: they didn't load in this round, so the
+    /// per-person count can't be trusted (the gadget is then never hidden for it; the server decides).
     struct Context {
         var userRank: Double
         var afitBalance: Double
         var nonConsumed: [[String: Any]]?
         var consumed: [[String: Any]]?
         var now: Date
+        /// The copies the Market's cards show as owned: the last owned list that loaded, kept when a
+        /// reload fails, so an owned copy never hides because a reload failed. nonConsumed by default.
+        var owned: [[String: Any]]
+
+        init(userRank: Double, afitBalance: Double, nonConsumed: [[String: Any]]?, consumed: [[String: Any]]?,
+             now: Date, owned: [[String: Any]]? = nil) {
+            self.userRank = userRank
+            self.afitBalance = afitBalance
+            self.nonConsumed = nonConsumed
+            self.consumed = consumed
+            self.now = now
+            self.owned = owned ?? nonConsumed ?? []
+        }
     }
 
     // MARK: Requirement names
@@ -115,9 +128,10 @@ enum MarketAvailability {
     }
 
     /// The user holds a copy that isn't used up: the Market offers Activate or Deactivate for it.
+    /// Read from the cards' list (Context.owned), never from a list that failed to reload.
     static func ownsSwitchableCopy(_ product: [String: Any], context: Context) -> Bool {
         guard let id = product["_id"] as? String else { return false }
-        return (context.nonConsumed ?? []).contains { ($0["gadget"] as? String) == id }
+        return context.owned.contains { ($0["gadget"] as? String) == id }
     }
 
     /// Copies counted against max_per_user, as the bot's purchase check counts them: every copy in
@@ -175,28 +189,43 @@ enum MarketAvailability {
 }
 
 /// /productBuyCheck answers kept for five minutes: the route's 60-a-minute limit is shared with
-/// the HIVE price quote. Keyed by user and gadget; no answer is never kept.
+/// the HIVE price quote. Keyed by user and gadget. No verdict (a rate-limit page,
+/// "requirements_unavailable", no reply) is kept for a minute, so the gadget isn't asked again on
+/// every sort tap or reload; it reads as no answer, which keeps the gadget listed.
 final class MarketBuyCheckCache {
     static let shared = MarketBuyCheckCache()
     static let lifetime: TimeInterval = 5 * 60
+    static let unknownLifetime: TimeInterval = 60
 
-    private var answers: [String: (buyable: Bool, at: Date)] = [:]
+    private var answers: [String: (buyable: Bool?, at: Date)] = [:]
     private let lock = NSLock()
 
     private func key(_ user: String, _ gadgetId: String) -> String { return user + "|" + gadgetId }
 
-    func answer(user: String, gadgetId: String, now: Date = Date()) -> Bool? {
-        lock.lock(); defer { lock.unlock() }
-        guard let kept = answers[key(user, gadgetId)] else { return nil }
-        guard now.timeIntervalSince(kept.at) < MarketBuyCheckCache.lifetime else {
-            answers[key(user, gadgetId)] = nil
+    /// The kept reply if it's still fresh (an expired one is dropped). Call with the lock held.
+    private func fresh(_ k: String, now: Date) -> (buyable: Bool?, at: Date)? {
+        guard let kept = answers[k] else { return nil }
+        let life = kept.buyable == nil ? MarketBuyCheckCache.unknownLifetime : MarketBuyCheckCache.lifetime
+        guard now.timeIntervalSince(kept.at) < life else {
+            answers[k] = nil
             return nil
         }
-        return kept.buyable
+        return kept
+    }
+
+    /// The server's verdict; nil when there is none (not asked, expired, or no verdict).
+    func answer(user: String, gadgetId: String, now: Date = Date()) -> Bool? {
+        lock.lock(); defer { lock.unlock() }
+        return fresh(key(user, gadgetId), now: now)?.buyable ?? nil
+    }
+
+    /// Whether to ask the server: nothing fresh is kept, not even a recent "no verdict".
+    func needsAsking(user: String, gadgetId: String, now: Date = Date()) -> Bool {
+        lock.lock(); defer { lock.unlock() }
+        return fresh(key(user, gadgetId), now: now) == nil
     }
 
     func store(user: String, gadgetId: String, buyable: Bool?, now: Date = Date()) {
-        guard let buyable = buyable else { return }
         lock.lock(); defer { lock.unlock() }
         answers[key(user, gadgetId)] = (buyable, now)
     }

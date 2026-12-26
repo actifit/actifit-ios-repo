@@ -203,6 +203,8 @@ final class MarketViewController: UIViewController {
     /// Sort chips under the header; the last choice is remembered.
     private let sortBar = UIScrollView()
     private var sortButtons: [UIButton] = []
+    /// The sort row's content and frame widths when it was last scrolled to its leading edge.
+    private var sortBarAlignedWidths: (content: CGFloat, frame: CGFloat) = (0, 0)
     private static let sortDefaultsKey = "market_sort"
     private var sort = GadgetDisplay.MarketSort(rawValue: UserDefaults.standard.string(forKey: MarketViewController.sortDefaultsKey) ?? "") ?? .seasonal
 
@@ -215,6 +217,23 @@ final class MarketViewController: UIViewController {
         setupTable()
         setupEmptyFilterView()
         loadEverything()
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        showSortBarLeadingEdge()
+    }
+
+    /// A scroll view opens at offset 0, its left end. Right to left (Arabic) the row starts at the
+    /// right, so the "Available to me" chip would open off-screen: scroll to the leading edge once
+    /// the row is laid out (again only if its width or the screen's changes).
+    private func showSortBarLeadingEdge() {
+        guard sortBar.effectiveUserInterfaceLayoutDirection == .rightToLeft else { return }
+        sortBar.layoutIfNeeded()   // its content size is set in its own layout pass
+        let content = sortBar.contentSize.width, frame = sortBar.bounds.width
+        guard content > 0, frame > 0, content != sortBarAlignedWidths.content || frame != sortBarAlignedWidths.frame else { return }
+        sortBarAlignedWidths = (content, frame)
+        sortBar.setContentOffset(CGPoint(x: max(0, content - frame), y: 0), animated: false)
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -373,11 +392,13 @@ final class MarketViewController: UIViewController {
         if !products.isEmpty { tableView.setContentOffset(.zero, animated: false) }
     }
 
-    /// What the filter knows about the user, from this load.
+    /// What the filter knows about the user, from this load. Ownership comes from the same list
+    /// the cards use (kept when a reload fails), so an owned copy never hides for a failed reload.
     private func availabilityContext() -> MarketAvailability.Context {
         return MarketAvailability.Context(userRank: userRank, afitBalance: afitBalance,
                                           nonConsumed: nonConsumedLoaded ? nonConsumed : nil,
-                                          consumed: consumedLoaded ? consumed : nil, now: Date())
+                                          consumed: consumedLoaded ? consumed : nil, now: Date(),
+                                          owned: nonConsumed)
     }
 
     /// Rebuilds the shown list from every gadget: the filter, then the sort.
@@ -399,13 +420,14 @@ final class MarketViewController: UIViewController {
 
     /// An Arena Challenge requirement is known only from /productBuyCheck (60 calls a minute per
     /// IP, shared with the HIVE price quote): asked only with the filter on, only for a gadget that
-    /// would otherwise show as buyable, and kept for five minutes (MarketBuyCheckCache).
+    /// would otherwise show as buyable, and kept for five minutes (a reply with no verdict for one
+    /// minute, so a rate-limited gadget isn't asked again on every sort tap: MarketBuyCheckCache).
     private func askServer(_ context: MarketAvailability.Context) {
         let user = username
         guard !user.isEmpty else { return }
         for product in allProducts where MarketAvailability.shouldAskServer(product.raw, context: context) {
             let id = product.id
-            guard MarketBuyCheckCache.shared.answer(user: user, gadgetId: id) == nil, !askingServer.contains(id),
+            guard MarketBuyCheckCache.shared.needsAsking(user: user, gadgetId: id), !askingServer.contains(id),
                   let url = URL(string: "https://api.actifit.io/productBuyCheck/" + HiveURL.component(user) + "/"
                                     + HiveURL.component(id)) else { continue }
             askingServer.insert(id)
@@ -417,7 +439,7 @@ final class MarketViewController: UIViewController {
                 DispatchQueue.main.async { [weak self] in
                     guard let self = self else { return }
                     self.askingServer.remove(id)
-                    // A no hides it; a yes or no answer leaves the list as it is.
+                    // A no hides it; a yes or no verdict leaves the list as it is.
                     if answer == false && self.availableOnly && self.username == user { self.applyFilter() }
                 }
             }.resume()

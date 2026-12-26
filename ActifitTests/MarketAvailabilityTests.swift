@@ -37,9 +37,10 @@ final class MarketAvailabilityTests: XCTestCase {
     }
 
     private func context(rank: Double = 0, afit: Double = 0, nonConsumed: [[String: Any]]? = [],
-                         consumed: [[String: Any]]? = [], now: Date? = nil) -> MarketAvailability.Context {
+                         consumed: [[String: Any]]? = [], now: Date? = nil,
+                         owned: [[String: Any]]? = nil) -> MarketAvailability.Context {
         return MarketAvailability.Context(userRank: rank, afitBalance: afit, nonConsumed: nonConsumed,
-                                          consumed: consumed, now: now ?? boxingDay)
+                                          consumed: consumed, now: now ?? boxingDay, owned: owned)
     }
 
     private func available(_ p: [String: Any], _ c: MarketAvailability.Context, server: Bool? = nil) -> Bool {
@@ -120,6 +121,28 @@ final class MarketAvailabilityTests: XCTestCase {
         let catalogue = MarketAvailabilityTests.products.filter { owned.contains($0["_id"] as? String ?? "") }
         XCTAssertGreaterThan(catalogue.count, 10)
         for p in catalogue { XCTAssertTrue(available(p, c), "\(p["name"] ?? "") L\(p["level"] ?? "")") }
+    }
+
+    /// A reload whose owned list fails keeps the cards' last list (MarketViewController): every
+    /// copy on it still shows, though the per-person count is unknown for that round.
+    func testOwnedCopyShowsAfterFailedReload() {
+        let kept = MarketAvailabilityTests.nonConsumed
+        let failed = context(rank: 0, nonConsumed: nil, consumed: nil, owned: kept)
+        let owned = Set(kept.compactMap { $0["gadget"] as? String })
+        let catalogue = MarketAvailabilityTests.products.filter { owned.contains($0["_id"] as? String ?? "") }
+        XCTAssertGreaterThan(catalogue.count, 10)
+        for p in catalogue {
+            XCTAssertTrue(available(p, failed), "\(p["name"] ?? "") L\(p["level"] ?? "")")
+            XCTAssertTrue(MarketAvailability.ownsSwitchableCopy(p, context: failed))
+        }
+        // Both lists failed on a first load (nothing kept): nothing is owned, the limit is unknown.
+        XCTAssertTrue(context(nonConsumed: nil, consumed: nil).owned.isEmpty)
+        // Without a kept list, ownership is the loaded list.
+        XCTAssertEqual(context(nonConsumed: kept).owned.count, kept.count)
+        // An owned Arena gadget isn't asked about, loaded list or not.
+        let own: [[String: Any]] = [["_id": "o", "gadget": "fixture_hold_strong_belt", "status": "bought"]]
+        XCTAssertFalse(MarketAvailability.shouldAskServer(arenaGadget(), context: context(nonConsumed: nil, owned: own)))
+        XCTAssertTrue(available(arenaGadget(), context(nonConsumed: nil, owned: own), server: false))
     }
 
     // MARK: On sale, stock, reward-only
@@ -321,6 +344,38 @@ final class MarketAvailabilityTests: XCTestCase {
         cache.store(user: "u", gadgetId: "g", buyable: true, now: t0)
         cache.forget(user: "u", gadgetId: "g")
         XCTAssertNil(cache.answer(user: "u", gadgetId: "g", now: t0))
+    }
+
+    /// A reply with no verdict (the bot's plain-text 429, "requirements_unavailable", no reply) is
+    /// kept a minute: not asked again on every sort tap or reload, and the gadget stays listed.
+    func testNoVerdictKeptAMinute() {
+        let cache = MarketBuyCheckCache()
+        let t0 = boxingDay
+        XCTAssertTrue(cache.needsAsking(user: "u", gadgetId: "g", now: t0))
+        cache.store(user: "u", gadgetId: "g", buyable: MarketAvailability.buyCheckAnswer(nil), now: t0)
+        XCTAssertFalse(cache.needsAsking(user: "u", gadgetId: "g", now: t0.addingTimeInterval(59)))
+        XCTAssertNil(cache.answer(user: "u", gadgetId: "g", now: t0.addingTimeInterval(59)))
+        XCTAssertTrue(available(arenaGadget(), context(), server: cache.answer(user: "u", gadgetId: "g", now: t0)))
+        XCTAssertTrue(cache.needsAsking(user: "v", gadgetId: "g", now: t0))
+        XCTAssertTrue(cache.needsAsking(user: "u", gadgetId: "g", now: t0.addingTimeInterval(60)))
+        // A verdict is kept five minutes.
+        cache.store(user: "u", gadgetId: "g", buyable: true, now: t0)
+        XCTAssertFalse(cache.needsAsking(user: "u", gadgetId: "g", now: t0.addingTimeInterval(299)))
+        XCTAssertTrue(cache.needsAsking(user: "u", gadgetId: "g", now: t0.addingTimeInterval(300)))
+
+        // The review's burst: 7 Arena-gated gadgets, the filter rebuilt 98 times in 10 s, every
+        // reply rate-limited. Each gadget is asked once, not 98 times.
+        let burst = MarketBuyCheckCache()
+        var asked = 0
+        for tap in 0..<98 {
+            let now = t0.addingTimeInterval(Double(tap) * 0.1)
+            for gadget in 0..<7 where burst.needsAsking(user: "u", gadgetId: "g\(gadget)", now: now) {
+                asked += 1
+                burst.store(user: "u", gadgetId: "g\(gadget)",
+                            buyable: MarketAvailability.buyCheckAnswer(["error": "Too many requests"]), now: now)
+            }
+        }
+        XCTAssertEqual(asked, 7)
     }
 
     func testRequirementLinesReadNamesLoosely() {
