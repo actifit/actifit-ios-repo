@@ -240,6 +240,8 @@
 		B79A56C9D011D84F3DCEEBAB /* 1f98d.json in Resources */ = {isa = PBXBuildFile; fileRef = EF8BE1BF06EDC8230774E3BD /* 1f98d.json */; };
 		BA44DDE833EC3CA733B8587E /* ProfileViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69DA7A973191ED7518B29C0F /* ProfileViewController.swift */; };
 		5C4A7E1D2B8F4C6A9D3E0F12 /* ShareCardViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C4A7E1D2B8F4C6A9D3E0F13 /* ShareCardViewController.swift */; };
+		A6E0B1A1C0DE4A6E00000001 /* AgeBracket.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6E0B1A1C0DE4A6E00000002 /* AgeBracket.swift */; };
+		A6E0B1A1C0DE4A6E00000003 /* AgeGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6E0B1A1C0DE4A6E00000004 /* AgeGate.swift */; };
 		E667FBD6D86994182B322D88 /* GadgetRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = F31DF0294CF9825F701EA70F /* GadgetRules.swift */; };
 		1F038FCE4A2D0818DAC4A716 /* MarketAvailability.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80818C2FB4C7305532066907 /* MarketAvailability.swift */; };
 		9103AF70BD44349EDED1013C /* GadgetService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40A0DB9D1FA433190E63D93A /* GadgetService.swift */; };
@@ -535,6 +537,8 @@
 		68417E18D1B82AAF4BD9338F /* 1f981.json */ = {isa = PBXFileReference; includeInIndex = 1; name = 1f981.json; path = Actifit/Resources/animals/1f981.json; sourceTree = "<group>"; };
 		69DA7A973191ED7518B29C0F /* ProfileViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ProfileViewController.swift; path = Actifit/Controllers/Profile/ProfileViewController.swift; sourceTree = "<group>"; };
 		5C4A7E1D2B8F4C6A9D3E0F13 /* ShareCardViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ShareCardViewController.swift; path = Actifit/Controllers/Profile/ShareCardViewController.swift; sourceTree = "<group>"; };
+		A6E0B1A1C0DE4A6E00000002 /* AgeBracket.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AgeBracket.swift; path = Actifit/AgeGate/AgeBracket.swift; sourceTree = "<group>"; };
+		A6E0B1A1C0DE4A6E00000004 /* AgeGate.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AgeGate.swift; path = Actifit/AgeGate/AgeGate.swift; sourceTree = "<group>"; };
 		F31DF0294CF9825F701EA70F /* GadgetRules.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = GadgetRules.swift; path = Actifit/Hive/GadgetRules.swift; sourceTree = "<group>"; };
 		80818C2FB4C7305532066907 /* MarketAvailability.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = MarketAvailability.swift; path = Actifit/Controllers/Market/MarketAvailability.swift; sourceTree = "<group>"; };
 		40A0DB9D1FA433190E63D93A /* GadgetService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = GadgetService.swift; path = Actifit/Hive/GadgetService.swift; sourceTree = "<group>"; };
@@ -1724,6 +1728,8 @@
 				65D6CA58CD49BC50CE8898B3 /* RouteMapViewController.swift */,
 				69DA7A973191ED7518B29C0F /* ProfileViewController.swift */,
 				5C4A7E1D2B8F4C6A9D3E0F13 /* ShareCardViewController.swift */,
+				A6E0B1A1C0DE4A6E00000002 /* AgeBracket.swift */,
+				A6E0B1A1C0DE4A6E00000004 /* AgeGate.swift */,
 				F31DF0294CF9825F701EA70F /* GadgetRules.swift */,
 				80818C2FB4C7305532066907 /* MarketAvailability.swift */,
 				40A0DB9D1FA433190E63D93A /* GadgetService.swift */,
@@ -2261,6 +2267,8 @@
 				FF2A9FCA34A7E073E0619784 /* RouteMapViewController.swift in Sources */,
 				BA44DDE833EC3CA733B8587E /* ProfileViewController.swift in Sources */,
 				5C4A7E1D2B8F4C6A9D3E0F12 /* ShareCardViewController.swift in Sources */,
+				A6E0B1A1C0DE4A6E00000001 /* AgeBracket.swift in Sources */,
+				A6E0B1A1C0DE4A6E00000003 /* AgeGate.swift in Sources */,
 				E667FBD6D86994182B322D88 /* GadgetRules.swift in Sources */,
 				1F038FCE4A2D0818DAC4A716 /* MarketAvailability.swift in Sources */,
 				9103AF70BD44349EDED1013C /* GadgetService.swift in Sources */,
@@ -2477,6 +2485,11 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.1.8;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-weak_framework",
+					DeclaredAgeRange,
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.Actifit.fitnesstracker;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -2504,6 +2517,11 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.1.8;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-weak_framework",
+					DeclaredAgeRange,
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.Actifit.fitnesstracker;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";

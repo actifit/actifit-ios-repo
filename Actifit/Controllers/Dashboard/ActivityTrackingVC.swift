@@ -343,7 +343,7 @@ class ActivityTrackingVC: UIViewController, UIImagePickerControllerDelegate,UINa
   }
 
   @IBAction func rankBtnAction(_ sender: Any) {
-    if rank.text ?? "" != ""{
+    if rank?.text ?? "" != ""{
       guard let url = URL(string: "https://actifit.io/userrank") else { return }
       UIApplication.shared.open(url)
     }
@@ -537,14 +537,21 @@ class ActivityTrackingVC: UIViewController, UIImagePickerControllerDelegate,UINa
 
   }
 
+  /// A guest's dashboard is the window's root (nothing presented it), so dismissing does nothing:
+  /// put the login screen back as the root, as logging out does.
   @IBAction func loginBtnTapped(_ sender: Any) {
-    dismiss(animated: true)
+    guard let window = (UIApplication.shared.delegate as? AFAppDelegate)?.window else { return }
+    let loginVC = UIStoryboard(name: "Login", bundle: nil).instantiateViewController(withIdentifier: "LoginViewController")
+    UIView.transition(with: window, duration: 0.3, options: .transitionCrossDissolve, animations: {
+      window.rootViewController = loginVC
+    }, completion: nil)
   }
 
   @IBAction func signupBtnTapped(_ sender: Any) {
-
-    let controller = SFSafariViewController(url: AppConstants.createAccountURL)
-    present(controller, animated: true, completion: nil)
+    // the signup page takes the payment: an under-18 is stopped before it opens
+    AgeGate.beforeSignup(from: self) { [weak self] in
+      self?.present(SFSafariViewController(url: AppConstants.createAccountURL), animated: true, completion: nil)
+    }
   }
 
   @objc func handleTap(_ sender: UITapGestureRecognizer) {
@@ -1055,7 +1062,7 @@ class ActivityTrackingVC: UIViewController, UIImagePickerControllerDelegate,UINa
       fetchNewRankVal = true
     }
     if fetchNewRankVal == false {
-      self.rank.text = UserDefaults.standard.string(forKey: "rank")
+      self.rank?.text = UserDefaults.standard.string(forKey: "rank")
         if viewModel.user != nil {
         username.isHidden = false
         self.username.text = viewModel.userName
@@ -1078,9 +1085,9 @@ class ActivityTrackingVC: UIViewController, UIImagePickerControllerDelegate,UINa
               if let rank =  jsonInfo["user_rank"] {
                 DispatchQueue.main.async(execute: {
                   // let totalRanks = "/100";
-                  self.rank.text = "\(rank)"
+                  self.rank?.text = "\(rank)"
                   self.username.text = "@\(currentUser.steemit_username)"
-                  UserDefaults.standard.set(self.rank.text, forKey: "rank")
+                  UserDefaults.standard.set(self.rank?.text, forKey: "rank")
                   UserDefaults.standard.set(self.username.text, forKey: "username")
                 })
               }
@@ -2080,7 +2087,6 @@ extension ActivityTrackingVC {
         rankLabel.font = .systemFont(ofSize: 16, weight: .semibold)
         rankLabel.textColor = revampRed
         rankLabel.text = rank?.text
-        rank = rankLabel   // re-point so rank binding updates it
         let rankRow = UIStackView(arrangedSubviews: [trophy, rankLabel])
         rankRow.axis = .horizontal
         rankRow.spacing = 5
@@ -2097,7 +2103,26 @@ extension ActivityTrackingVC {
         let walletBtn = revampIconButton(system: "creditcard.fill", action: #selector(walletTapped(_:)))
         let settingsBtn = revampIconButton(system: "gearshape.fill", action: #selector(settingstapped(_:)))
 
-        let header = UIStackView(arrangedSubviews: [avatar, nameStack, bell, walletBtn, settingsBtn])
+        // A guest has no name or rank to show, and the storyboard's guest header (with its Login
+        // button) sits under this header, out of reach. Offer Login here instead. `rank` is weak, so
+        // it keeps the storyboard label for a guest: rankLabel is never added and would be freed.
+        let identity: UIView
+        if viewModel.isLoggedIn {
+            rank = rankLabel   // re-point so rank binding updates it
+            identity = nameStack
+        } else {
+            let login = UIButton(type: .system)
+            login.setTitle(Copy.text("login", "Login"), for: .normal)
+            login.setTitleColor(revampRed, for: .normal)
+            login.titleLabel?.font = .systemFont(ofSize: 20, weight: .bold)
+            login.contentHorizontalAlignment = .leading
+            login.setContentHuggingPriority(.defaultLow, for: .horizontal)
+            login.accessibilityIdentifier = "dashboardGuestLogin"
+            login.addTarget(self, action: #selector(loginBtnTapped(_:)), for: .touchUpInside)
+            identity = login
+        }
+
+        let header = UIStackView(arrangedSubviews: [avatar, identity, bell, walletBtn, settingsBtn])
         header.axis = .horizontal
         header.spacing = 12
         header.alignment = .center
