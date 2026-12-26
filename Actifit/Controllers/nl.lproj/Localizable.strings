@@ -244,6 +244,12 @@
 "arena_fair_play" = "Beloningen zijn verdiende AFIT en verzamelbare badges: gratis deelname, beslist door geverifieerde activiteit, nooit pay-to-win.";
 "arena_featured_join" = "Gratis meedoen. Doe mee voordat de tijd om is.";
 "arena_featured_joined" = "Je doet mee. Plaats het verslag van vandaag zodat het meetelt.";
+"arena_featured_live" = "Nu live";
+"arena_featured_prizes" = "Prijzen: %1$@";
+"arena_featured_join_upcoming" = "Gratis meedoen. Doe nu mee en je bent er vanaf dag één bij.";
+"arena_featured_joined_upcoming" = "Je doet mee. Het begint binnenkort.";
+"arena_featured_joined_routine" = "Je doet mee. Doe de routine en check daarna in.";
+"arena_starts_in_clock" = "Begint over %1$@";
 "arena_featured_label" = "Eindigt binnenkort";
 "arena_home_join_title" = "Doe mee aan een uitdaging";
 "arena_home_no_score" = "Nog geen score: plaats het verslag van vandaag om op het bord te komen.";

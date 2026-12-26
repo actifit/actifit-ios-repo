@@ -240,6 +240,12 @@
 "arena_fair_play" = "المكافآت هي AFIT وشارات قابلة للجمع تُكتسب بالجهد — المشاركة مجانية، والنتيجة تُحدَّد بالنشاط المُوثَّق، وليست دفعًا مقابل الفوز.";
 "arena_featured_join" = "الانضمام مجاني. انضم قبل نفاد الوقت.";
 "arena_featured_joined" = "أنت مشارك. انشر تقرير اليوم ليُحتسب.";
+"arena_featured_live" = "مباشر الآن";
+"arena_featured_prizes" = "الجوائز: %1$@";
+"arena_featured_join_upcoming" = "الانضمام مجاني. انضم الآن لتكون مشاركًا من اليوم الأول.";
+"arena_featured_joined_upcoming" = "أنت مشارك. يبدأ قريبًا.";
+"arena_featured_joined_routine" = "أنت مشارك. أكمل التمرين ثم سجّل حضورك.";
+"arena_starts_in_clock" = "يبدأ خلال %1$@";
 "arena_featured_label" = "ينتهي قريبًا";
 "arena_home_join_title" = "انضم إلى تحدٍّ";
 "arena_home_no_score" = "لا توجد نقاط بعد — انشر تقرير اليوم لتظهر في اللوحة.";

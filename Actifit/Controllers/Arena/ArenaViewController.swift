@@ -99,11 +99,8 @@ final class ArenaViewController: UIViewController {
     private var enrichPending = 0
     private var enrichFailed = false
 
-    // "Ending soon": the open challenge closing next, with a countdown ticking each second.
-    private let featured = UIView()
-    private let featuredTitle = UILabel()
-    private let featuredSub = UILabel()
-    private let featuredCountdown = UILabel()
+    // The featured challenge (ArenaFeatured.pick), the Open list's header, ticking each second.
+    private let featured = ArenaFeaturedCardView()
     private var featuredChallenge: ArenaChallenge?
     private var ticker: Timer?
     private var ticks = 0
@@ -131,7 +128,10 @@ final class ArenaViewController: UIViewController {
         // Also the first load. Coming back from a challenge, membership may have changed.
         loadRunning()
         ticker?.invalidate()
-        ticker = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.tick() }
+        // Common modes, so the countdown and the re-pick keep going while the list is scrolled.
+        let t = Timer(timeInterval: 1, repeats: true) { [weak self] _ in self?.tick() }
+        RunLoop.main.add(t, forMode: .commonModes)
+        ticker = t
     }
 
     override func viewWillDisappear(_ animated: Bool) {
@@ -143,21 +143,21 @@ final class ArenaViewController: UIViewController {
 
     private func tick() {
         ticks += 1
-        if let c = featuredChallenge {
-            if ArenaLogic.hasEnded(c.end, now: Date()) {
-                // It just closed: the list, and the next one to feature, have changed.
-                featuredChallenge = nil
-                loadRunning()
-            } else {
-                featuredCountdown.text = ArenaFormat.countdown(c.end)
-            }
+        let now = Date()
+        if let c = featuredChallenge, ArenaLogic.hasEnded(c.end, now: now) {
+            // It just closed: the list, and the next one to feature, have changed. The reload
+            // renders straight away from the list in hand, so the next pick shows at once.
+            featuredChallenge = nil
+            loadRunning()
+        } else if selectedTab == .open && !ArenaFeatured.sameId(ArenaFeatured.pick(running, now: now), featuredChallenge) {
+            // The pick moved on (one started or ended): the card and the list below change.
+            render()
+        } else {
+            // Same pick: the clock, and live/upcoming once its start passes.
+            updateFeaturedClock(now: now)
         }
-        // The cards say "Ends in 5d 3h": refresh them once a minute, and the banner too, since a
-        // challenge that just started can now be the one ending soonest.
-        if ticks % 60 == 0 {
-            renderFeatured()
-            tableView.reloadData()
-        }
+        // The cards say "Ends in 5d 3h": refresh them once a minute.
+        if ticks % 60 == 0 { tableView.reloadData() }
     }
 
     // MARK: - Layout
@@ -197,7 +197,7 @@ final class ArenaViewController: UIViewController {
         segmented.addTarget(self, action: #selector(tabChanged), for: .valueChanged)
 
         buildFeatured()
-        let top = UIStackView(arrangedSubviews: [subtitle, segmented, featured])
+        let top = UIStackView(arrangedSubviews: [subtitle, segmented])
         top.axis = .vertical
         top.spacing = 10
         top.translatesAutoresizingMaskIntoConstraints = false
@@ -244,71 +244,55 @@ final class ArenaViewController: UIViewController {
     }
 
     private func buildFeatured() {
-        featured.backgroundColor = UIColor(red: 0.99, green: 0.94, blue: 0.95, alpha: 1)
-        featured.layer.cornerRadius = 12
-        featured.isHidden = true
-        let label = UILabel()
-        label.text = ArenaText.featuredLabel.uppercased()
-        label.font = .systemFont(ofSize: 11, weight: .bold)
-        label.textColor = .primaryRedColor()
-        featuredTitle.font = .systemFont(ofSize: 16, weight: .bold)
-        featuredSub.font = .systemFont(ofSize: 12)
-        featuredSub.textColor = .darkGray
-        featuredSub.numberOfLines = 2
-        // Fixed-width digits, so the clock doesn't jitter as it ticks.
-        featuredCountdown.font = .monospacedDigitSystemFont(ofSize: 20, weight: .bold)
-        featuredCountdown.textColor = .primaryRedColor()
-        featuredCountdown.setContentHuggingPriority(.required, for: .horizontal)
-        featuredCountdown.setContentCompressionResistancePriority(.required, for: .horizontal)
-        let text = UIStackView(arrangedSubviews: [label, featuredTitle, featuredSub])
-        text.axis = .vertical
-        text.spacing = 2
-        let row = UIStackView(arrangedSubviews: [text, featuredCountdown])
-        row.spacing = 10
-        row.alignment = .center
-        row.isLayoutMarginsRelativeArrangement = true
-        row.layoutMargins = UIEdgeInsets(top: 10, left: 12, bottom: 10, right: 12)
-        row.translatesAutoresizingMaskIntoConstraints = false
-        featured.addSubview(row)
-        NSLayoutConstraint.activate([
-            row.topAnchor.constraint(equalTo: featured.topAnchor),
-            row.bottomAnchor.constraint(equalTo: featured.bottomAnchor),
-            row.leadingAnchor.constraint(equalTo: featured.leadingAnchor),
-            row.trailingAnchor.constraint(equalTo: featured.trailingAnchor)
-        ])
-        featured.isAccessibilityElement = true
-        featured.accessibilityTraits = UIAccessibilityTraitButton
-        featured.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(featuredTapped)))
-    }
-
-    @objc private func featuredTapped() {
-        guard let c = featuredChallenge else { return }
-        navigationController?.pushViewController(ArenaChallengeViewController(challengeId: c.id), animated: true)
-    }
-
-    /// The open challenge closing next, preferring one the user hasn't joined (the point is to
-    /// get them in), or else the soonest one they have. Open tab only.
-    private func renderFeatured() {
-        var pick: ArenaChallenge?
-        var joinedPick: ArenaChallenge?
-        if selectedTab == .open {
-            // An upcoming challenge isn't "ending soon": its countdown is to the start.
-            for c in running where ArenaLogic.isJoinable(c.state) && !c.isUpcoming && c.end != nil && !ArenaLogic.hasEnded(c.end, now: Date()) {
-                if !ArenaPendingStore.membership(user: me, challenge: c).isIn { pick = c; break }
-                if joinedPick == nil { joinedPick = c }
-            }
+        featured.onTap = { [weak self] in
+            guard let self = self, let c = self.featuredChallenge else { return }
+            self.navigationController?.pushViewController(ArenaChallengeViewController(challengeId: c.id), animated: true)
         }
-        let joined = pick == nil && joinedPick != nil
-        featuredChallenge = pick ?? joinedPick
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        sizeFeaturedHeader()
+    }
+
+    /// The card is the table's header, so it scrolls with the list (as on the website and
+    /// Android). A table header keeps the height it was given: measure it for the width.
+    private func sizeFeaturedHeader() {
+        guard tableView.tableHeaderView === featured, tableView.bounds.width > 0 else { return }
+        let height = featured.systemLayoutSizeFitting(CGSize(width: tableView.bounds.width, height: 0),
+                                                     withHorizontalFittingPriority: .required,
+                                                     verticalFittingPriority: .fittingSizeLevel).height
+        if abs(featured.frame.height - height) > 0.5 || featured.frame.width != tableView.bounds.width {
+            featured.frame = CGRect(x: 0, y: 0, width: tableView.bounds.width, height: height)
+            tableView.tableHeaderView = featured
+        }
+    }
+
+    /// Joined or not, nil while a signed-in user's membership is still loading. If its detail call
+    /// failed, what this device knows (joined here, or pending) stands rather than a blank line.
+    private func featuredJoined(_ c: ArenaChallenge) -> Bool? {
+        let membership = ArenaPendingStore.membership(user: me, challenge: c)
+        if !me.isEmpty && c.participantCount == nil && !membership.isIn && enrichPending > 0 { return nil }
+        return membership.isIn
+    }
+
+    /// Shows the card for `featuredChallenge` (picked in render), or removes it.
+    private func renderFeatured() {
         guard let c = featuredChallenge else {
-            featured.isHidden = true
+            if tableView.tableHeaderView != nil { tableView.tableHeaderView = nil }
             return
         }
-        featuredTitle.text = c.title
-        featuredSub.text = joined ? ArenaText.featuredJoined : ArenaText.featuredJoin
-        featuredCountdown.text = ArenaFormat.countdown(c.end)
-        featured.accessibilityLabel = c.title + ", " + ArenaText.endsInClock(ArenaFormat.countdown(c.end))
-        featured.isHidden = false
+        featured.show(c)
+        updateFeaturedClock(now: Date())
+        if tableView.tableHeaderView !== featured { tableView.tableHeaderView = featured }
+        sizeFeaturedHeader()
+    }
+
+    private func updateFeaturedClock(now: Date) {
+        guard let c = featuredChallenge else { return }
+        featured.update(c, joined: featuredJoined(c), now: now)
+        // the line can change length when the start passes
+        sizeFeaturedHeader()
     }
 
     // MARK: - Loading
@@ -445,9 +429,14 @@ final class ArenaViewController: UIViewController {
         let loading: Bool
         let failed: Bool
         let emptyText: String
+        featuredChallenge = nil
         switch selectedTab {
         case .open:
-            current = running
+            // The featured one is the card at the top: it isn't listed again below.
+            featuredChallenge = ArenaFeatured.pick(running, now: Date())
+            // Nor is a challenge that has ended but that the server still lists as open.
+            let now = Date()
+            current = running.filter { !ArenaFeatured.sameId($0, featuredChallenge) && !ArenaLogic.hasEnded($0.end, now: now) }
             loading = runningLoading && !runningLoaded
             failed = runningFailed
             emptyText = ArenaText.emptyOpen
@@ -468,9 +457,10 @@ final class ArenaViewController: UIViewController {
         tableView.reloadData()
         renderFeatured()
 
-        let showSpinner = loading && current.isEmpty
+        let nothing = current.isEmpty && featuredChallenge == nil
+        let showSpinner = loading && nothing
         if showSpinner { spinner.startAnimating() } else { spinner.stopAnimating() }
-        emptyLabel.isHidden = !(current.isEmpty && !showSpinner)
+        emptyLabel.isHidden = !(nothing && !showSpinner)
         emptyLabel.text = failed ? ArenaText.loadError : emptyText
     }
 }

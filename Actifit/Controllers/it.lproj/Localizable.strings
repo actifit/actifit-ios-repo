@@ -245,6 +245,12 @@
 "arena_fair_play" = "I premi sono AFIT guadagnati e badge da collezione — partecipazione gratuita, decisa dall'attività verificata, mai pay-to-win.";
 "arena_featured_join" = "Partecipazione gratuita. Entra prima che scada il tempo.";
 "arena_featured_joined" = "Partecipi già. Pubblica il report di oggi perché conti.";
+"arena_featured_live" = "In corso";
+"arena_featured_prizes" = "Premi: %1$@";
+"arena_featured_join_upcoming" = "Partecipare è gratis. Iscriviti ora e sei dentro dal primo giorno.";
+"arena_featured_joined_upcoming" = "Partecipi già. Inizia presto.";
+"arena_featured_joined_routine" = "Partecipi già. Fai la routine, poi registra il check-in.";
+"arena_starts_in_clock" = "Inizia tra %1$@";
 "arena_featured_label" = "Sta per finire";
 "arena_home_join_title" = "Partecipa a una sfida";
 "arena_home_no_score" = "Ancora nessun punteggio: pubblica il report di oggi per entrare in classifica.";
