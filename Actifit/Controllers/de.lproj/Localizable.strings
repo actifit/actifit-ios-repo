@@ -640,3 +640,5 @@
 "share_card_note" = "Diese Karte wird als Bild geteilt.";
 "share_card_button" = "Teilen";
 "age_blocked_message" = "Actifit ist für Nutzer ab 18 Jahren";
+"age_blocked_contact" = "Irrtümlich gesperrt? Schreib uns:";
+"age_blocked_copied" = "E-Mail-Adresse kopiert";
