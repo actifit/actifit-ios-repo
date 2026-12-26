@@ -205,6 +205,8 @@ final class MarketViewController: UIViewController {
     private var sortButtons: [UIButton] = []
     /// The sort row's content and frame widths when it was last scrolled to its leading edge.
     private var sortBarAlignedWidths: (content: CGFloat, frame: CGFloat) = (0, 0)
+    /// The layout direction the chip's insets were last set for (nil: not set yet).
+    private var availableInsetsRTL: Bool?
     private static let sortDefaultsKey = "market_sort"
     private var sort = GadgetDisplay.MarketSort(rawValue: UserDefaults.standard.string(forKey: MarketViewController.sortDefaultsKey) ?? "") ?? .seasonal
 
@@ -221,7 +223,21 @@ final class MarketViewController: UIViewController {
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
+        applyAvailableInsets()
         showSortBarLeadingEdge()
+    }
+
+    /// The check icon sits on the chip's leading side, so the gap between it and the title is
+    /// mirrored right to left (edge insets are left/right, not leading/trailing). Set again only
+    /// when the direction changes, so layout doesn't loop.
+    private func applyAvailableInsets() {
+        let rtl = availableButton.effectiveUserInterfaceLayoutDirection == .rightToLeft
+        guard rtl != availableInsetsRTL else { return }
+        availableInsetsRTL = rtl
+        availableButton.contentEdgeInsets = rtl ? UIEdgeInsets(top: 6, left: 14, bottom: 6, right: 12)
+                                                : UIEdgeInsets(top: 6, left: 12, bottom: 6, right: 14)
+        availableButton.titleEdgeInsets = rtl ? UIEdgeInsets(top: 0, left: -4, bottom: 0, right: 4)
+                                              : UIEdgeInsets(top: 0, left: 4, bottom: 0, right: -4)
     }
 
     /// A scroll view opens at offset 0, its left end. Right to left (Arabic) the row starts at the
@@ -348,8 +364,7 @@ final class MarketViewController: UIViewController {
     private func setupAvailableToggle(in row: UIStackView) {
         availableButton.setTitle(Copy.text("market_available_toggle", "Available to me"), for: .normal)
         availableButton.titleLabel?.font = .systemFont(ofSize: 14, weight: .semibold)
-        availableButton.contentEdgeInsets = UIEdgeInsets(top: 6, left: 12, bottom: 6, right: 14)
-        availableButton.titleEdgeInsets = UIEdgeInsets(top: 0, left: 4, bottom: 0, right: -4)
+        applyAvailableInsets()
         availableButton.layer.cornerRadius = 15
         availableButton.layer.borderWidth = 1
         availableButton.accessibilityIdentifier = "market_available_toggle"
