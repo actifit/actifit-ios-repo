@@ -188,16 +188,19 @@ enum MarketAvailability {
     }
 }
 
-/// /productBuyCheck answers kept for five minutes: the route's 60-a-minute limit is shared with
-/// the HIVE price quote. Keyed by user and gadget. No verdict (a rate-limit page,
+/// /productBuyCheck answers kept for five minutes: the route allows 60 calls a minute per IP across
+/// all gadgets. Keyed by user and gadget. No verdict (a rate-limit page,
 /// "requirements_unavailable", no reply) is kept for a minute, so the gadget isn't asked again on
 /// every sort tap or reload; it reads as no answer, which keeps the gadget listed.
 final class MarketBuyCheckCache {
     static let shared = MarketBuyCheckCache()
     static let lifetime: TimeInterval = 5 * 60
     static let unknownLifetime: TimeInterval = 60
+    /// After a 429 nothing is asked in the background for this long, whatever the gadget.
+    static let rateLimitPause: TimeInterval = 60
 
     private var answers: [String: (buyable: Bool?, at: Date)] = [:]
+    private var pausedUntil: Date?
     private let lock = NSLock()
 
     private func key(_ user: String, _ gadgetId: String) -> String { return user + "|" + gadgetId }
@@ -225,9 +228,30 @@ final class MarketBuyCheckCache {
         return fresh(key(user, gadgetId), now: now) == nil
     }
 
+    /// No verdict never replaces a fresh verdict: a rate-limited buy tap would otherwise bring
+    /// back, for a minute, a gadget the server had just said no to.
     func store(user: String, gadgetId: String, buyable: Bool?, now: Date = Date()) {
         lock.lock(); defer { lock.unlock() }
-        answers[key(user, gadgetId)] = (buyable, now)
+        let k = key(user, gadgetId)
+        if buyable == nil, fresh(k, now: now)?.buyable != nil { return }
+        answers[k] = (buyable, now)
+    }
+
+    /// The bot answered 429: the limit is per IP across all gadgets, so the whole
+    /// background asking stops for a minute, not just this gadget.
+    func noteRateLimited(now: Date = Date()) {
+        lock.lock(); defer { lock.unlock() }
+        pausedUntil = now.addingTimeInterval(MarketBuyCheckCache.rateLimitPause)
+    }
+
+    func noteRateLimited(if response: URLResponse?) {
+        if (response as? HTTPURLResponse)?.statusCode == 429 { noteRateLimited() }
+    }
+
+    func isPaused(now: Date = Date()) -> Bool {
+        lock.lock(); defer { lock.unlock() }
+        guard let until = pausedUntil else { return false }
+        return now < until
     }
 
     /// After a buy, activate or deactivate of this gadget: its answer may have changed.

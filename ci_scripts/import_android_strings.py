@@ -95,6 +95,9 @@ def main(*dirs):
         with open(target, encoding="utf-8", newline="") as f:
             text = f.read()
         text = re.sub(re.escape(BEGIN) + r".*?" + re.escape(END) + r"\r?\n?", "", text, flags=re.S).rstrip()
+        # A key written by hand outside the block (an iOS-only translation) keeps its text.
+        own = set(re.findall(r'^\s*"([^"]+)"\s*=', text, flags=re.M))
+        entries = {k: v for k, v in entries.items() if k not in own}
         lines = [BEGIN] + ['"%s" = "%s";' % (k, to_ios(v)) for k, v in sorted(entries.items())] + [END]
         with open(target, "w", encoding="utf-8", newline="") as f:
             f.write(text + "\r\n\r\n" + "\r\n".join(lines) + "\r\n")

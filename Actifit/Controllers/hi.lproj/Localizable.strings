@@ -643,3 +643,14 @@
 "age_blocked_message" = "Actifit 18 वर्ष और उससे अधिक उम्र के उपयोगकर्ताओं के लिए है";
 "age_blocked_contact" = "गलती से ब्लॉक हो गए? हमसे संपर्क करें:";
 "age_blocked_copied" = "ईमेल पता कॉपी किया गया";
+
+/* Market card labels and messages */
+"market_title" = "मार्केट";
+"activate_gadget" = "सक्रिय करें";
+"deactivate_gadget" = "निष्क्रिय करें";
+"buy_now" = "अब खरीदें";
+"remaining_boosts" = "शेष बूस्ट्स";
+"user_rank_reqt_short" = "उपयोगकर्ता रैंक > _VAL_";
+"user_afit_balance" = "AFIT बैलेंस >= _VAL_ AFIT";
+"activ_key_error" = "कृपया सुनिश्चित करें कि आपने सेटिंग्स के तहत अपनी सक्रिय कुंजी सेट कर ली है";
+"gadget_no_requirements" = "कोई आवश्यकताएं नहीं";

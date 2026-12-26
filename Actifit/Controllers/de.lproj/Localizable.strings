@@ -643,3 +643,14 @@
 "age_blocked_message" = "Actifit ist für Nutzer ab 18 Jahren";
 "age_blocked_contact" = "Irrtümlich gesperrt? Schreib uns:";
 "age_blocked_copied" = "E-Mail-Adresse kopiert";
+
+/* Market card labels and messages */
+"market_title" = "Markt";
+"activate_gadget" = "Aktivieren";
+"deactivate_gadget" = "Deaktivieren";
+"buy_now" = "Jetzt kaufen";
+"remaining_boosts" = "Verbleibende Boosts";
+"user_rank_reqt_short" = "Benutzerrang > _VAL_";
+"user_afit_balance" = "AFIT-Guthaben >= _VAL_ AFIT";
+"activ_key_error" = "Stellen Sie sicher, dass Sie Ihren aktiven Schlüssel unter Einstellungen festgelegt haben";
+"gadget_no_requirements" = "Keine Anforderungen";
