@@ -389,6 +389,8 @@ enum AgeSignalEndpoint: Endpoint {
 /// by mistake gets the support address, which opens a new email (or is copied without a mail app).
 final class AgeBlockedViewController: UIViewController {
     static let supportEmail = "info@actifit.io"
+    /// Puts the address back after "copied"; a new tap replaces it so each message gets its 2 s.
+    private var restoreTitle: DispatchWorkItem?
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -412,6 +414,9 @@ final class AgeBlockedViewController: UIViewController {
         email.setTitle(Self.supportEmail, for: .normal)
         email.titleLabel?.font = UIFont.preferredFont(forTextStyle: .headline)
         email.titleLabel?.adjustsFontForContentSizeCategory = true
+        email.titleLabel?.numberOfLines = 0
+        email.titleLabel?.lineBreakMode = .byCharWrapping
+        email.titleLabel?.textAlignment = .center
         email.addTarget(self, action: #selector(emailTapped(_:)), for: .touchUpInside)
         let stack = UIStackView(arrangedSubviews: [logo, message, contact, email])
         stack.axis = .vertical
@@ -432,13 +437,16 @@ final class AgeBlockedViewController: UIViewController {
     /// Opens a new email to support; with no mail app, copies the address and says so briefly.
     @objc private func emailTapped(_ sender: UIButton) {
         guard let url = URL(string: "mailto:\(Self.supportEmail)") else { return }
-        UIApplication.shared.open(url, options: [:]) { [weak sender] opened in
-            guard !opened, let sender = sender else { return }
+        UIApplication.shared.open(url, options: [:]) { [weak self, weak sender] opened in
+            guard !opened, let self = self, let sender = sender else { return }
             UIPasteboard.general.string = Self.supportEmail
-            sender.setTitle(Copy.text("age_blocked_copied", "Email address copied"), for: .normal)
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak sender] in
-                sender?.setTitle(Self.supportEmail, for: .normal)
-            }
+            let copied = Copy.text("age_blocked_copied", "Email address copied")
+            sender.setTitle(copied, for: .normal)
+            UIAccessibilityPostNotification(UIAccessibilityAnnouncementNotification, copied)  // the app builds as Swift 4
+            self.restoreTitle?.cancel()
+            let restore = DispatchWorkItem { [weak sender] in sender?.setTitle(Self.supportEmail, for: .normal) }
+            self.restoreTitle = restore
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2, execute: restore)
         }
     }
 }
