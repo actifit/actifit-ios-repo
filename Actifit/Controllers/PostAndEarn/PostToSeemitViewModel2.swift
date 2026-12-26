@@ -390,7 +390,7 @@ class PostToSeemitViewModel2: ObservableObject {
         }
 
         let userName = User.current()?.steemit_username.byTrimming(string: "@").lowercased()
-        let privatePostingKey = User.current()?.private_posting_key
+        let privatePostingKey = User.postingKey
         activityJson[PostKeys.author] = userName
         activityJson[PostKeys.posting_key] = privatePostingKey
         activityJson[PostKeys.title] =  postTitle
@@ -466,7 +466,7 @@ class PostToSeemitViewModel2: ObservableObject {
             UserDefaults.standard.set(true, forKey: DhfVotePrompt.justPostedKey)
             if let currentUser =  User.current() {
                 
-                currentUser.updateUser(steemit_username: currentUser.steemit_username, private_posting_key: currentUser.private_posting_key, last_post_date: self.activityDateToSave)
+                currentUser.updateUser(steemit_username: currentUser.steemit_username, private_posting_key: "", last_post_date: self.activityDateToSave)
             }
         case .failure(let failure):
             self.postState = .failure

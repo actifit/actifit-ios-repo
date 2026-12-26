@@ -85,25 +85,51 @@ class ChatViewController: UIViewController {
 
 
 extension ChatViewController: WKNavigationDelegate {
+
+    /// The bundled chat page, the only page that may receive the user's posting key.
+    private var chatPageURL: URL? {
+        return Bundle.main.url(forResource: "chatHTML", withExtension: "html")?.standardizedFileURL
+    }
+
+    private func isChatPage(_ url: URL?) -> Bool {
+        guard let url = url, url.isFileURL, let chat = chatPageURL else { return false }
+        return url.standardizedFileURL.path == chat.path
+    }
+
+    /// A JavaScript string literal for `value`: JSON-encoded, so quotes and backslashes cannot break out.
+    private func jsString(_ value: String) -> String? {
+        guard let data = try? JSONSerialization.data(withJSONObject: [value], options: []),
+              let array = String(data: data, encoding: .utf8) else { return nil }
+        return String(array.dropFirst().dropLast())
+    }
+
+    /// The chat runs in a frame inside the bundled page, so frames may load what they need. The page
+    /// itself must stay the bundled one: a link that would replace it opens in Safari instead.
+    func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        let url = navigationAction.request.url
+        if let frame = navigationAction.targetFrame, !frame.isMainFrame {
+            decisionHandler(.allow)
+            return
+        }
+        if isChatPage(url) {
+            decisionHandler(.allow)
+            return
+        }
+        decisionHandler(.cancel)
+        if let url = url, url.scheme == "https" || url.scheme == "http" {
+            UIApplication.shared.open(url)
+        }
+    }
+
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-  
-        if let user = User.current()?.steemit_username, let privateKey = User.current()?.private_posting_key {
-            let setUserScript = "setUser('\(user)');"
-            webView.evaluateJavaScript(setUserScript) { (result, error) in
-                if let error = error {
-                    print("Error calling setUser: \(error)")
-                } else {
-                    print("setUser function called successfully")
-                }
-            }
-            let setPstingKeyScript = "setPstingKey('\(privateKey)');"
-            webView.evaluateJavaScript(setPstingKeyScript) { (result, error) in
-                if let error = error {
-                    print("Error calling setPstingKey: \(error)")
-                } else {
-                    print("setPstingKey function called successfully")
-                }
-            }
+        guard isChatPage(webView.url),
+              let user = User.current()?.steemit_username,
+              let userArg = jsString(user), let keyArg = jsString(User.postingKey) else { return }
+        webView.evaluateJavaScript("setUser(\(userArg));") { (_, error) in
+            if let error = error { print("Error calling setUser: \(error)") }
+        }
+        webView.evaluateJavaScript("setPstingKey(\(keyArg));") { (_, error) in
+            if let error = error { print("Error calling setPstingKey: \(error)") }
         }
     }
 }

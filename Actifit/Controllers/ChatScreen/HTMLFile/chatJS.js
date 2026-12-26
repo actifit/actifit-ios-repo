@@ -14,7 +14,9 @@ class StWidget {
         this.allowedCustomJson = ["community", "follow"];
         this.messageListener = null;
         this.onLastRead = null;
-        this.frameOrigin = '*';
+        // Only the chat frame may talk to this widget: it signs with the user's posting key.
+        this.chatOrigin = new URL(url).origin;
+        this.frameOrigin = this.chatOrigin;
         this.widgetNum = StWidget.widgetNum++;
         this.messageName = 'stlib'+this.widgetNum;
         this.url = url.indexOf('?')===-1?(url+'?embed='+this.widgetNum):(url+'&embed='+this.widgetNum);
@@ -111,6 +113,8 @@ class StWidget {
         var _this = this;
         this.messageListener = (event) => {
             try {
+                if(event.origin !== _this.chatOrigin || _this.iframe == null ||
+                    event.source !== _this.iframe.contentWindow) return;
                 if(event.data != null && Array.isArray(event.data)) {
                     var data = event.data;
                     if(data.length > 2 &&
@@ -203,6 +207,8 @@ class StWidget {
             break;
         }
     }
+    // Only strings are signed, decoded or encoded: a byte array laid out as a transaction would
+    // otherwise get a valid posting signature for operations outside allowedOps.
     handleWithDhive(event, msgId, name, args) {
         var _this = this;
         switch(name) {
@@ -248,7 +254,7 @@ class StWidget {
                 }
             break;
             case "requestVerifyKey":
-                if(args[2] !== 'Posting') return;
+                if(args[2] !== 'Posting' || typeof args[1] !== 'string') return;
                 var decoded = _this.dhive.Memo.decode(_this.postingKey, args[1]);
                 if(decoded.startsWith("#")) decoded = decoded.substring(1);
                 event.source.postMessage([_this.messageName, msgId, JSON.stringify({
@@ -258,7 +264,7 @@ class StWidget {
                 })], event.origin);
             break;
             case "requestSignBuffer":
-                if(args[2] !== 'Posting') return;
+                if(args[2] !== 'Posting' || typeof args[1] !== 'string') return;
                 var messageHash = _this.dhive.cryptoUtils.sha256(args[1]);
                 var result = _this.postingKey.sign(messageHash).toString("hex");
                 event.source.postMessage([_this.messageName, msgId, JSON.stringify({
@@ -268,7 +274,7 @@ class StWidget {
                 })], event.origin);
             break;
             case "requestEncodeMessage":
-                if(args[3] !== 'Posting') return;
+                if(args[3] !== 'Posting' || typeof args[1] !== 'string' || typeof args[2] !== 'string') return;
                 if(args[0] == args[1]) {
                     var publicKey = _this.postingKey.createPublic("STM");
                     var result = _this.dhive.Memo.encode(_this.postingKey, publicKey, args[2]);
@@ -343,7 +349,7 @@ class StWidget {
                 }
             break;
             case "requestVerifyKey":
-                if(args[2] !== 'Posting') return;
+                if(args[2] !== 'Posting' || typeof args[1] !== 'string') return;
                 var decoded = _this.hivejs.memo.decode(_this.postingKey, args[1]);
                 if(decoded.startsWith("#")) decoded = decoded.substring(1);
                 event.source.postMessage([_this.messageName, msgId, JSON.stringify({
@@ -353,7 +359,7 @@ class StWidget {
                 })], event.origin);
             break;
             case "requestSignBuffer":
-                if(args[2] !== 'Posting') return;
+                if(args[2] !== 'Posting' || typeof args[1] !== 'string') return;
                 var result = _this.hivejs.auth.signMessage(args[1], _this.postingKey);
                 event.source.postMessage([_this.messageName, msgId, JSON.stringify({
                     success: true,
@@ -362,7 +368,7 @@ class StWidget {
                 })], event.origin);
             break;
             case "requestEncodeMessage":
-                if(args[3] !== 'Posting') return;
+                if(args[3] !== 'Posting' || typeof args[1] !== 'string' || typeof args[2] !== 'string') return;
                 if(args[0] == args[1]) {
                     var publicKey = _this.hivejs.auth.wifToPublic(_this.postingKey)
                     var result = _this.hivejs.memo.encode(_this.postingKey, publicKey, args[2]);

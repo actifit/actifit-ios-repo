@@ -3,7 +3,11 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <script src="https://unpkg.com/@hiveio/dhive@latest/dist/dhive.js"></script>
+    <!-- Pinned with an integrity hash: this page holds the posting key, so it must only run this exact
+         build of dhive. Changing the version means recomputing the hash (sha384 of dist/dhive.js). -->
+    <script src="https://unpkg.com/@hiveio/dhive@1.3.6/dist/dhive.js"
+            integrity="sha384-r981mh4wPVT0RGiXUb4HR2KUdbJv9ZiIcS550hPycShRxNhGAS54ugqldTcdeFPT"
+            crossorigin="anonymous"></script>
 
     <!--<script src="https://chat.peakd.com/stwidget.js"></script>-->
     
@@ -33,13 +37,9 @@
               return postingKey;
           }
         
+        // The widget keeps the key to sign the chat's requests; the page itself does not keep a copy.
         function setPstingKey(key) {
-           
             stwidget.setPostingKey(key, dhive);
-            postingKey = key;
-            return key
-            // If the key is empty, set it to an empty string
-
         }
 
         function setUser(username) {
