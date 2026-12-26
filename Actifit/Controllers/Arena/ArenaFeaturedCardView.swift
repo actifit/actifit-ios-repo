@@ -107,7 +107,7 @@ final class ArenaFeaturedCardView: UIView {
         ])
 
         isAccessibilityElement = true
-        accessibilityTraits = UIAccessibilityTraitButton
+        accessibilityTraits = UIAccessibilityTraitButton | UIAccessibilityTraitUpdatesFrequently  // the countdown changes every second
         addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(tapped)))
     }
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }

@@ -128,7 +128,10 @@ final class ArenaViewController: UIViewController {
         // Also the first load. Coming back from a challenge, membership may have changed.
         loadRunning()
         ticker?.invalidate()
-        ticker = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.tick() }
+        // Common modes, so the countdown and the re-pick keep going while the list is scrolled.
+        let t = Timer(timeInterval: 1, repeats: true) { [weak self] _ in self?.tick() }
+        RunLoop.main.add(t, forMode: .commonModes)
+        ticker = t
     }
 
     override func viewWillDisappear(_ animated: Bool) {
@@ -265,10 +268,11 @@ final class ArenaViewController: UIViewController {
         }
     }
 
-    /// Joined or not, nil while a signed-in user's membership is still loading.
+    /// Joined or not, nil while a signed-in user's membership is still loading. If its detail call
+    /// failed, what this device knows (joined here, or pending) stands rather than a blank line.
     private func featuredJoined(_ c: ArenaChallenge) -> Bool? {
         let membership = ArenaPendingStore.membership(user: me, challenge: c)
-        if !me.isEmpty && c.participantCount == nil && !membership.isIn { return nil }
+        if !me.isEmpty && c.participantCount == nil && !membership.isIn && enrichPending > 0 { return nil }
         return membership.isIn
     }
 
@@ -430,7 +434,9 @@ final class ArenaViewController: UIViewController {
         case .open:
             // The featured one is the card at the top: it isn't listed again below.
             featuredChallenge = ArenaFeatured.pick(running, now: Date())
-            current = running.filter { !ArenaFeatured.sameId($0, featuredChallenge) }
+            // Nor is a challenge that has ended but that the server still lists as open.
+            let now = Date()
+            current = running.filter { !ArenaFeatured.sameId($0, featuredChallenge) && !ArenaLogic.hasEnded($0.end, now: now) }
             loading = runningLoading && !runningLoaded
             failed = runningFailed
             emptyText = ArenaText.emptyOpen
