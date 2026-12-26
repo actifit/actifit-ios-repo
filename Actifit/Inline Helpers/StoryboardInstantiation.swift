@@ -10,7 +10,6 @@ import UIKit
 
 enum AppStoryboard : String{
     case  SB_Main = "Main"
-    case settings = "Settings"
 }
 
 class StoryboardInstantiation: NSObject {
@@ -26,9 +25,6 @@ class StoryboardInstantiation: NSObject {
                 NSException(name:NSExceptionName(rawValue: "Couldn't find Main storyboard file."), reason:nil, userInfo:nil).raise()
             }
             storyboard = UIStoryboard.init(name: mainStoryboardName! as String, bundle: nil)
-            break
-        default:
-            NSException(name:NSExceptionName(rawValue: "Couldn't find requested Storyboard file."), reason:nil, userInfo:nil).raise()
             break
         }
         return storyboard!

@@ -11,10 +11,6 @@
 "settings_title"                             = "Definições";
 "activity_source_lbl"                        = "Fonte de Dados de Atividade";
 "device_sensors_option_lbl"                  = "Sensores do Telefone";
-"fitbit_option_lbl"                          = "Fitbit";
-"fitbit_settings_lbl"                        = "Definições do Fitbit";
-"fitbit_measurements_lbl"                    = "Buscar Medições";
-"fitbit_fetch_steps"                         = "Buscar Passos";
 "steem_post_payout"                          = "Pagamento da Publicação";
 "pay_option_50_50"  = "50% HBD - 50% HP";
 "pay_option_full_sp"  = "100% HP";
@@ -49,7 +45,6 @@
 
 //ActivityTracking Screen
 
-"fitbit_tracking_mode_active"  = "Modo de Rastreamento Fitbit Ativado";
 "post_to_steem_btn_txt"  = "Publicar no Hive";
 "snap_picture_btn_txt"  = "Tirar uma Acti Foto";
 "view_history_btn_txt"  = "Visualizar Histórico de Rastreamento";
@@ -87,7 +82,6 @@
 "report_content_lbl"  = "Reportar Conteúdo (Descreva a atividade do seu dia)";
 "markdown_content_note"  = "Conteúdo Markdown Aceite";
 "report_preview_lbl"  = "Pré-visualização do Relatório";
-"fitbit_sync_btn_lbl"  = "FITBIT SYNC";
 "percent_lbl"  = "%";
 
 
@@ -104,7 +98,6 @@
 "fetching_leaderboard"  = "Atualizando a tabela de classificação...";
 "leader_no_results"  = "Não existem utilizadores na tabela de classificação neste momento";
 "leader_error"  = "Ocorreu um erro ao tentar buscar o quadro de classificações. Por favor, tente novamente mais tarde.";
-"username_missing"  = "Por favor, forneça um nome de utilizador existente no Hive";
 "fetching_user_balance"  = "Obtendo o saldo do utilizador...";
 "metric_system"  = "Sistema Métrico";
 "us_system"  = "Sistema Americano";
@@ -135,7 +128,6 @@
 "device_rooted"  = "Seu dispositivo está rooted. O Actifit só pode ser executado em dispositivos não-rooted.";
 "emulator_device"  = "Aparentemente está a executar o Actifit num emulador. O Actifit só pode ser executado em dispositivos telefónicos autênticos.";
 "no_valid_sim"  = "Não conseguimos detetar um cartão SIM válido. Se tiver um DUAL SIM certifique-se que o SIM está no primeiro slot e definido com padrão.";
-"need_sync_fitbit_again"  = "Um dia passou desde a última vez que você sincronizou seus dados de fitbit. Precisa sincronizar novamente.";
 
 "activity_history_chart_title"  = "Gráfico do Histórico de Atividades";
 

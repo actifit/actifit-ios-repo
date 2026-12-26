@@ -18,7 +18,6 @@
 "fetching_leaderboard"  = "Die Bestenliste wird aktualisiert...";
 "leader_no_results"  = "Es sind gerade keine Benutzer auf der Bestenliste";
 "leader_error"  = "Bei der Abfrage der Bestenliste ist ein Fehler aufgetreten. Bitte versuchen Sie es zu einem anderen Zeitpunkt noch einmal.";
-"username_missing"  = "Bitte geben Sie einen korrekten vorhandenen Hive-Benutzernamen ein";
 "fetching_user_balance"  = "Erfasse Nutzer-Guthaben...";
 "metric_system"  = "Metrisches System";
 "us_system"  = "US-System";
@@ -46,8 +45,6 @@
 "device_rooted"  = "Ihr Gerät ist gerootet. Actifit kann nur auf nicht-gerooteten Geräten laufen.";
 "emulator_device"  = "Sie scheinen Actifit auf einem Emulator zu betreiben. Actifit kann nur auf echten Telefon-Geräten laufen.";
 "no_valid_sim"  = "Wir konnten keine gültige SIM-Karte erkennen. Falls Sie eine DUAL SIM-Karte besitzen, stellen Sie sicher, dass Ihre SIM-Karte im ersten Slot eingelegt wurde und als \"Standard-SIM\" eingestellt ist.";
-"need_sync_fitbit_again"  = "Ein Tag ist vergangen, seit Sie Ihre Fitbit-Daten synchronisiert haben. Bitte synchronisieren Sie noch einmal.";
-"fitbit_tracking_mode_active"  = "Fitbit-Tracking-Modus AN";
 "activity_history_chart_title"  = "Grafik der Aktivitäten-Historie";
 "activity_details_chart_title"  = "Details der Tages-Aktivität";
 "activity_leaderboard_title"  = "Tägliche Bestenliste";
@@ -80,16 +77,11 @@
 "report_content_lbl"  = "Inhalt des Berichts (Beschreiben Sie die Aktivitäten Ihres Tages)";
 "markdown_content_note"  = "Markdown-Inhalte akzeptiert";
 "report_preview_lbl"  = "Berichts-Vorschau";
-"fitbit_sync_btn_lbl"  = "FITBIT SYNC";
 "percent_lbl"  = "%";
 "activity_source_lbl"  = "Quelle der Aktivitätsdaten";
 "device_sensors_option_lbl"  = "Telefonsensoren";
-"fitbit_option_lbl"  = "Fitbit";
 "background_move_track_lbl"  = "Hintergrund-Bewegungsverfolgung";
 "enable_agg_mode_checkbox"  = "Aktivieren Sie aggressive Hintergrundverfolgung*";
-"fitbit_settings_lbl"  = "Fitbit Einstellungen";
-"fitbit_measurements_lbl"  = "Erfasse Messungen";
-"fitbit_fetch_steps"  = "Erfasse Schritte";
 "steem_post_payout"  = "Post-Auszahlung";
 "pay_option_50_50"  = "50% HBD - 50% HP";
 "pay_option_full_sp"  = "100% HP";
@@ -188,7 +180,6 @@
 "today_report_option"  = "Heute";
 "yesterday_report_option"  = "Gestern";
 "report_date_option_group_title"  = "Datum der Aktivität";
-"fitbit_sync_again_notice"  = "Bitte wiederholen Sie die Synchronisation Ihrer Fitbit-Daten";
 "actifit_crash_restarted"  = "Actifit ist nach Absturz neu gestartet";
 "entry_view_details_button"  = "Post-Details";
 "language"  = "Sprache";
