@@ -107,12 +107,15 @@ class LoginViewModel {
           self.loaderVisibilitySubject.send(false)
         switch loginEndPoint {
         case .success(let user):
+          // an under-18 found while this login was in flight: keep it signed out
+          if AgeGate.mustBlock { return }
          User.saveWith(info: [UserKeys.steemit_username : username, UserKeys.last_post_date : Date().yesterday])
           if UserDefaults.standard.username != user.userdata.name { UserDefaults.standard.activeKey = "" }
           UserDefaults.standard.username = user.userdata.name
           UserDefaults.standard.privatePostingKey = privatePostingKey
           UserDefaults.standard.authToken = user.token
           UserDefaults.standard.set(Date(), forKey: "authTokenIssuedAt")
+          DispatchQueue.main.async { AgeGate.reportIfNeeded() }
         self.proccessSuccessSubject.send(true)
         case .failure(_):
             self.proccessSuccessSubject.send(false)

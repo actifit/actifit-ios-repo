@@ -528,7 +528,11 @@ public class API : NSObject{
           if let string = String.init(data: data, encoding: String.Encoding.utf8) {
             // A session the backend dropped (another device logged in, or it aged out) answers
             // 200 {success:false}: log in again quietly so the next call works.
-            if let host = sendRequest.url?.host, host == "actifit.io" || host.hasSuffix(".actifit.io") { TokenManager.shared.noteReply(data) }
+            if let host = sendRequest.url?.host, host == "actifit.io" || host.hasSuffix(".actifit.io") {
+              TokenManager.shared.noteReply(data)
+              // Actifit is for users 18 and over: the server refused this account
+              if AgeBracket.isRestricted(status: statusCode, data: data) { AgeGate.refuse() }
+            }
             // do {
 
             completion!(string, statusCode)

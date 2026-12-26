@@ -380,6 +380,8 @@
 "badges_unit_contender" = "Arena-challenges meegedaan";
 "badges_unit_director" = "videorapporten";
 "badges_unit_endorphin_rush" = "rapportdagen";
+"badges_desc_new_year_resolution_2027" = "Beperkte editie: plaats van 1 tot en met 10 januari 2027 rapporten op 7 verschillende dagen. Tot een week daarna te claimen.";
+"badges_unit_new_year_resolution_2027" = "rapportdagen";
 "badges_unit_explorer" = "activiteitstypen";
 "badges_unit_million_stepper" = "stappen in totaal";
 "badges_unit_on_fire" = "dagen op rij";
@@ -604,6 +606,12 @@
 /* Market card lines (same keys as Android) */
 "gadget_limited_until" = "Beperkt, tot %1$@";
 "gadget_max_per_user" = "Limiet: %1$ld per persoon";
+"gadget_reward_only" = "Beloning, niet te koop";
+"gadget_boost_arena_checkin_day" = "alleen op dagen dat je incheckt in de Arena";
+"boost_match_note" = "+ _AMOUNT_ _TYPE_ _UNIT_ beloningen per rapport _RECIPIENT_";
+"to_friend" = "naar een vriend";
+"gadget_bundle_includes" = "Bevat: %1$@";
+"to_you" = "naar jou";
 "gadget_gift_pair_note" = "Cadeau: als je een gekocht exemplaar activeert, krijgt de vriend die je opgeeft een eigen exemplaar";
 "gadget_grants_badge" = "Inclusief de beperkte %1$@-badge";
 
@@ -634,3 +642,4 @@
 "share_close" = "Sluiten";
 "share_card_note" = "Deze kaart wordt als afbeelding gedeeld.";
 "share_card_button" = "Delen";
+"age_blocked_message" = "Actifit is voor gebruikers van 18 jaar en ouder";

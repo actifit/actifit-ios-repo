@@ -47,13 +47,13 @@ enum GadgetPurchase {
     /// The bought count to record when it couldn't be read.
     static let unknownCount = -1
 
-    /// Copies of gadgetId the user bought (received gifts don't count), from the bot's non-consumed
-    /// and consumed lists. Fetched one after the other, a copy used up in between is in both, so
+    /// Copies of gadgetId the user bought (received gifts and granted rewards don't count), from
+    /// the bot's non-consumed and consumed lists. Fetched one after the other, a copy used up in between is in both, so
     /// each row counts once by its _id.
     static func boughtCopies(_ rows: [[String: Any]], gadgetId: String) -> Int {
         var seen = Set<String>()
         return rows.filter { row in
-            guard (row["gadget"] as? String) == gadgetId, (row["source"] as? String) != "gift" else { return false }
+            guard (row["gadget"] as? String) == gadgetId, !GadgetDisplay.isGivenCopy(row) else { return false }
             guard let id = row["_id"] else { return true }
             return seen.insert("\(id)").inserted
         }.count
@@ -162,19 +162,49 @@ enum GadgetDisplay {
 
     /// One boost line, e.g. "+ 10 % AFIT rewards per report to you". A boost type this app
     /// doesn't know (a new seasonal one) shows without its type, never as raw text.
-    static func boost(amount: String, type: String, unit: String, toFriend: Bool) -> String {
-        let recipient = toFriend ? "to a friend" : "to you"
+    static func boost(amount: String, type: String, unit: String, toFriend: Bool, condition: String? = nil) -> String {
+        let line = boostLine(amount: amount, type: type, unit: unit, toFriend: toFriend)
+        return conditionText(condition).map { line + ", " + $0 } ?? line
+    }
+
+    /// A boost's boost_condition as words (Ember Streak, holiday phase 3). An unknown condition
+    /// shows nothing rather than its raw value.
+    static func conditionText(_ condition: String?) -> String? {
+        switch condition {
+        case "arena_checkin_day"?: return Copy.text("gadget_boost_arena_checkin_day", "only on days you check in to the Arena")
+        default: return nil
+        }
+    }
+
+    /// The line comes from boost_match_note, the template Android uses in every language.
+    private static func boostLine(amount: String, type: String, unit: String, toFriend: Bool) -> String {
+        let template = Copy.text("boost_match_note", "+ _AMOUNT_ _TYPE_ _UNIT_ rewards per report _RECIPIENT_")
+        let recipient = toFriend ? Copy.text("to_friend", "to a friend") : Copy.text("to_you", "to you")
+        return boostLine(template: template, amount: amount, type: type, unit: unit, recipient: recipient)
+    }
+
+    /// Fills in one template as Android's SingleProductModel.boostLine does: the known percent types
+    /// add "%", any other type adds nothing, and without an amount "+ _AMOUNT_" is dropped
+    /// ("AFIT rewards per report to you").
+    static func boostLine(template: String, amount: String, type: String, unit: String, recipient: String) -> String {
         let value = amount.trimmingCharacters(in: .whitespaces)
+        let hasValue = !value.isEmpty && value != "<null>" && value != "null"
+        let figure = !hasValue ? "" : (type == "percent_reward" || type == "percent") ? value + " %" : value
         let what = unit.trimmingCharacters(in: .whitespaces)
-        guard !value.isEmpty, value != "<null>" else {
-            return (what.isEmpty ? "Bonus" : what + " bonus") + " rewards per report " + recipient
-        }
-        let figure: String
-        switch type {
-        case "percent_reward", "percent": figure = value + " %"
-        default: figure = value
-        }
-        return ["+", figure, what, "rewards per report", recipient].filter { !$0.isEmpty }.joined(separator: " ")
+        let line = (hasValue ? template : template.replacingOccurrences(of: "+ _AMOUNT_", with: ""))
+            .replacingOccurrences(of: "_AMOUNT_", with: figure)
+            .replacingOccurrences(of: "_TYPE_", with: "")
+            .replacingOccurrences(of: "_UNIT_", with: what)
+            .replacingOccurrences(of: "_RECIPIENT_", with: recipient)
+            .split(separator: " ").joined(separator: " ")
+        // With neither amount nor unit the line starts on a word: "Rewards per report to you".
+        guard !hasValue, what.isEmpty, let first = line.first else { return line }
+        return String(first).uppercased() + String(line.dropFirst())
+    }
+
+    /// "Includes: Snowshoes, Skis" under a bundle (Android's gadget_bundle_includes).
+    static func bundleLine(_ names: [String]) -> String {
+        return Copy.format("gadget_bundle_includes", "Includes: %1$@", names.joined(separator: ", "))
     }
 
     /// Requirements the app can't evaluate itself (only the server knows), e.g. the Hold Strong
@@ -285,6 +315,9 @@ enum GadgetDisplay {
 
     static func crystalStroke(r: CGFloat) -> CGFloat { return max(1, 0.16 * r) }
 
+    /// How far the Snow Globe flakes' outline reaches past the white stroke, each side (pt, dp on Android).
+    static let crystalOutline: CGFloat = 1
+
     /// Flake i of n: one per column slice (jitter 0..<1 inside it), so neither side is bare.
     static func columnX(_ i: Int, of n: Int, jitter: CGFloat, width: CGFloat) -> CGFloat {
         return (CGFloat(i) + min(max(jitter, 0), 0.999)) / CGFloat(max(n, 1)) * width
@@ -351,6 +384,36 @@ enum GadgetDisplay {
 
     static func giftLine() -> String {
         return "🎁 " + Copy.text("gadget_gift_pair_note", "Gift: when you activate a copy you bought, the friend you name gets their own copy")
+    }
+
+    /// reward_only products (Sleigh Bell, Spotlight Star) are given, never sold: no buy button.
+    static func rewardOnlyLine() -> String {
+        return "🎁 " + Copy.text("gadget_reward_only", "Reward, not sold")
+    }
+
+    /// A JSON flag sent as true/1, or as the text "true"/"1".
+    static func flag(_ value: Any?) -> Bool {
+        if let b = value as? Bool { return b }
+        if let s = value as? String { return ["true", "1"].contains(s.trimmingCharacters(in: .whitespaces).lowercased()) }
+        return false
+    }
+
+    /// A boost's figure: boost_amount, else boost_min_amount when the amount is missing, null or
+    /// empty (as Android); "" when neither has one.
+    static func boostAmount(_ boost: [String: Any]) -> String {
+        for key in ["boost_amount", "boost_min_amount"] {
+            guard let v = boost[key], !(v is NSNull) else { continue }
+            let s = "\(v)".trimmingCharacters(in: .whitespaces)
+            if !s.isEmpty { return s }
+        }
+        return ""
+    }
+
+    /// A copy the user didn't pay for: a received gift (source "gift") or a granted reward
+    /// (source "reward"). It doesn't count as bought and is never given on to a friend.
+    static func isGivenCopy(_ row: [String: Any]) -> Bool {
+        let source = row["source"] as? String
+        return source == "gift" || source == "reward"
     }
 
     static func badgeLine(_ productName: String) -> String {

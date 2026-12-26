@@ -46,6 +46,10 @@ class HTTPClient {
                   return .failure(.unathorized)
               case 404:
                   return .failure(.notFound)
+              case 403 where endpoint.baseURLType == .appURL && AgeBracket.isRestricted(status: 403, data: data):
+                  // Actifit is for users 18 and over: the server refused this account
+                  AgeGate.refuse()
+                  return .failure(.ageRestricted)
               default:
                   return .failure(.unknown)
               }

@@ -359,6 +359,8 @@ class LoginViewController: UIViewController {
 //    }
 
     private func goToActivities() {
+        // an under-18 found or refused while this login was in flight
+        if AgeGate.mustBlock { return AgeGate.showBlocked() }
         if let appDelegate = UIApplication.shared.delegate as? AFAppDelegate {
 //                guard let delegate = scene.delegate as? SceneDelegate else {
 //                    print("Scene delegate not found.")
@@ -409,15 +411,20 @@ class LoginViewController: UIViewController {
     
     @IBAction func onProceedTapped(_ sender: Any) {
        fireLoginAPI()
-      
     }
     
+    /// Every login (button, Return key, Face ID): the age check answers first, so the login
+    /// carries the bracket and an under-18 is not logged in.
     func fireLoginAPI() {
-        loginViewModel.proceedTapped(username: usernameTextField.text ?? "", privatePostingKey: privatePostingKeyTextField.text ?? "")
+        AgeGate.beforeLogin(from: self) { [weak self] in
+            guard let self = self else { return }
+            self.loginViewModel.proceedTapped(username: self.usernameTextField.text ?? "", privatePostingKey: self.privatePostingKeyTextField.text ?? "")
+        }
     }
     
     @objc private func onCreateAccountTapped(_ gesture: UITapGestureRecognizer) {
-        openSafari(url: AppConstants.createAccountURL)
+        // the signup page takes the payment: an under-18 is stopped before it opens
+        AgeGate.beforeSignup(from: self) { [weak self] in self?.openSafari(url: AppConstants.createAccountURL) }
     }
     
     private func openSafari(url: URL) {

@@ -542,9 +542,10 @@ class ActivityTrackingVC: UIViewController, UIImagePickerControllerDelegate,UINa
   }
 
   @IBAction func signupBtnTapped(_ sender: Any) {
-
-    let controller = SFSafariViewController(url: AppConstants.createAccountURL)
-    present(controller, animated: true, completion: nil)
+    // the signup page takes the payment: an under-18 is stopped before it opens
+    AgeGate.beforeSignup(from: self) { [weak self] in
+      self?.present(SFSafariViewController(url: AppConstants.createAccountURL), animated: true, completion: nil)
+    }
   }
 
   @objc func handleTap(_ sender: UITapGestureRecognizer) {
