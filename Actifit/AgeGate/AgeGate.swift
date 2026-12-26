@@ -456,8 +456,8 @@ final class AgeBlockedViewController: UIViewController {
         email.titleLabel?.font = UIFont.preferredFont(forTextStyle: .headline)
         email.titleLabel?.adjustsFontForContentSizeCategory = true
         email.titleLabel?.numberOfLines = 0
-        // words stay whole in "Email address copied"; the address alone still breaks where it must
-        email.titleLabel?.lineBreakMode = .byWordWrapping
+        // never word wrapping: it would hyphenate the address ("info@acti- / fit.io")
+        email.titleLabel?.lineBreakMode = .byCharWrapping
         email.titleLabel?.textAlignment = .center
         email.addTarget(self, action: #selector(emailTapped(_:)), for: .touchUpInside)
         channels.addArrangedSubview(linkButton("Discord", #selector(discordTapped)))
