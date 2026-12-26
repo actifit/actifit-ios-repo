@@ -40,7 +40,8 @@ class AFAppDelegate: UIResponder, UIApplicationDelegate {
         IQKeyboardManager.shared.enable = true
         PhishingList.start()
         DropDown.startListeningToKeyboard()
-        registerForPushNotifications()
+        // A blocked (under-18) device gets no permission prompts over the block screen.
+        if !AgeGate.mustBlock { registerForPushNotifications() }
         UIApplication.shared.applicationIconBadgeNumber = 0
         
         let config = Realm.Configuration(
@@ -78,10 +79,12 @@ class AFAppDelegate: UIResponder, UIApplicationDelegate {
         
         let options: UNAuthorizationOptions = [.alert, .sound, .badge]
         
-        notificationCenter.requestAuthorization(options: options) {
-            (didAllow, error) in
-            if !didAllow {
-                print("User has declined notifications")
+        if !AgeGate.mustBlock {
+            notificationCenter.requestAuthorization(options: options) {
+                (didAllow, error) in
+                if !didAllow {
+                    print("User has declined notifications")
+                }
             }
         }
 
