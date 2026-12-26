@@ -427,6 +427,7 @@ final class AgeBlockedViewController: UIViewController {
     static let telegramURL = URL(string: "https://t.me/actifit")!
     /// Discord and Telegram side by side; stacked at accessibility text sizes so neither is cut off.
     private let channels = UIStackView()
+    private let scroll = UIScrollView()
     /// Puts the address back after "copied"; a new tap replaces it so each message gets its 2 s.
     private var restoreTitle: DispatchWorkItem?
 
@@ -455,6 +456,7 @@ final class AgeBlockedViewController: UIViewController {
         email.titleLabel?.font = UIFont.preferredFont(forTextStyle: .headline)
         email.titleLabel?.adjustsFontForContentSizeCategory = true
         email.titleLabel?.numberOfLines = 0
+        // never word wrapping: it would hyphenate the address ("info@acti- / fit.io")
         email.titleLabel?.lineBreakMode = .byCharWrapping
         email.titleLabel?.textAlignment = .center
         email.addTarget(self, action: #selector(emailTapped(_:)), for: .touchUpInside)
@@ -470,19 +472,60 @@ final class AgeBlockedViewController: UIViewController {
         stack.setCustomSpacing(8, after: contact)
         stack.setCustomSpacing(12, after: email)
         stack.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(stack)
+        // Large text on a small iPhone makes the stack taller than the screen: it scrolls then, so
+        // the contact links (the only way out for an adult blocked by mistake) stay reachable.
+        // Otherwise the content is at least screen high and the stack sits centred, as before.
+        scroll.contentInsetAdjustmentBehavior = .never
+        scroll.translatesAutoresizingMaskIntoConstraints = false
+        let content = UIView()
+        content.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(scroll)
+        scroll.addSubview(content)
+        content.addSubview(stack)
+        // the ">=" below only sets a floor; this holds the content at the smallest height that fits
+        let fill = content.heightAnchor.constraint(equalTo: scroll.frameLayoutGuide.heightAnchor)
+        fill.priority = .defaultLow
         NSLayoutConstraint.activate([
+            fill,
+            scroll.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+            scroll.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
+            scroll.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
+            scroll.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
+            content.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor),
+            content.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor),
+            content.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor),
+            content.trailingAnchor.constraint(equalTo: scroll.contentLayoutGuide.trailingAnchor),
+            content.widthAnchor.constraint(equalTo: scroll.frameLayoutGuide.widthAnchor),
+            content.heightAnchor.constraint(greaterThanOrEqualTo: scroll.frameLayoutGuide.heightAnchor),
             logo.widthAnchor.constraint(equalToConstant: 96),
             logo.heightAnchor.constraint(equalToConstant: 96),
-            stack.centerYAnchor.constraint(equalTo: view.centerYAnchor),
+            // a system button keeps a one-line height when its title wraps (320 pt wide, largest text)
+            email.heightAnchor.constraint(greaterThanOrEqualTo: email.titleLabel!.heightAnchor),
+            stack.centerYAnchor.constraint(equalTo: content.centerYAnchor),
+            stack.topAnchor.constraint(greaterThanOrEqualTo: content.topAnchor, constant: 16),
+            stack.bottomAnchor.constraint(lessThanOrEqualTo: content.bottomAnchor, constant: -16),
             stack.leadingAnchor.constraint(equalTo: view.layoutMarginsGuide.leadingAnchor, constant: 16),
             stack.trailingAnchor.constraint(equalTo: view.layoutMarginsGuide.trailingAnchor, constant: -16)
         ])
     }
 
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        flashIfOverflowing()
+    }
+
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
         super.traitCollectionDidChange(previousTraitCollection)
         layoutChannels()
+        if previousTraitCollection?.preferredContentSizeCategory != traitCollection.preferredContentSizeCategory {
+            view.layoutIfNeeded()
+            flashIfOverflowing()
+        }
+    }
+
+    /// A hint that more is below when the links don't all fit.
+    private func flashIfOverflowing() {
+        if scroll.contentSize.height > scroll.bounds.height { scroll.flashScrollIndicators() }
     }
 
     private func layoutChannels() {
