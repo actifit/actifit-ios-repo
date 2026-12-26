@@ -88,8 +88,10 @@ final class ArenaFeaturedCardView: UIView {
         NSLayoutConstraint.activate([
             card.topAnchor.constraint(equalTo: topAnchor, constant: 6),
             card.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -10),
-            card.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 16),
-            card.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -16),
+            // The safe area, so the card lines up with the list's cells (inset to it) and stays
+            // clear of a camera housing at the side.
+            card.leadingAnchor.constraint(equalTo: safeAreaLayoutGuide.leadingAnchor, constant: 16),
+            card.trailingAnchor.constraint(equalTo: safeAreaLayoutGuide.trailingAnchor, constant: -16),
             art.topAnchor.constraint(equalTo: card.topAnchor),
             art.leadingAnchor.constraint(equalTo: card.leadingAnchor),
             art.trailingAnchor.constraint(equalTo: card.trailingAnchor),
