@@ -399,7 +399,9 @@ final class AgeBlockedViewController: UIViewController {
         logo.contentMode = .scaleAspectFit
         let message = UILabel()
         message.text = Copy.text("age_blocked_message", "Actifit is for users 18 and over")
-        message.font = UIFont.systemFont(ofSize: 20, weight: .semibold)
+        // title3 is 20 pt at the default size, as before, and grows with Dynamic Type like the lines below
+        message.font = UIFontMetrics(forTextStyle: .title3).scaledFont(for: UIFont.systemFont(ofSize: 20, weight: .semibold))
+        message.adjustsFontForContentSizeCategory = true
         message.textColor = .label
         message.textAlignment = .center
         message.numberOfLines = 0
