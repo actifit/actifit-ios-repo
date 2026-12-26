@@ -2952,12 +2952,20 @@ final class ShrinkThenWrapLabel: UILabel {
     private var baseFont: UIFont?
     private var fittedWidth: CGFloat = -1
 
-    /// The size to draw at, and whether two lines are needed, for text `textWidth` points wide at
-    /// `fullSize` in a space `available` points wide.
-    static func fit(textWidth: CGFloat, fullSize: CGFloat, minimumSize: CGFloat, available: CGFloat) -> (size: CGFloat, twoLines: Bool) {
-        guard textWidth > available, textWidth > 0 else { return (fullSize, false) }
-        let size = floor(fullSize * available / textWidth * 2) / 2   // half-point steps, rounded down
-        return size >= minimumSize ? (size, false) : (minimumSize, true)
+    /// The size to draw at, and whether two lines are needed, in a space `available` points wide.
+    /// `width(size)` measures the text at a size. Small system text is set looser than large text,
+    /// so the width doesn't scale in proportion: start from the proportional guess and step down in
+    /// half points until the text really fits.
+    static func fit(fullSize: CGFloat, minimumSize: CGFloat, available: CGFloat,
+                    width: (CGFloat) -> CGFloat) -> (size: CGFloat, twoLines: Bool) {
+        let full = width(fullSize)
+        guard full > available, full > 0 else { return (fullSize, false) }
+        var size = min(fullSize - 0.5, floor(fullSize * available / full * 2) / 2)
+        while size >= minimumSize {
+            if width(size) <= available { return (size, false) }
+            size -= 0.5
+        }
+        return (minimumSize, true)
     }
 
     override var font: UIFont! {
@@ -2975,9 +2983,10 @@ final class ShrinkThenWrapLabel: UILabel {
         let available = superview?.bounds.width ?? bounds.width
         guard available > 0, abs(available - fittedWidth) > 0.5, let base = baseFont ?? font else { return }
         fittedWidth = available
-        let textWidth = ((text ?? "") as NSString).size(withAttributes: [.font: base]).width
-        let result = ShrinkThenWrapLabel.fit(textWidth: ceil(textWidth), fullSize: base.pointSize,
-                                             minimumSize: minimumSize, available: available)
+        let string = (text ?? "") as NSString
+        let result = ShrinkThenWrapLabel.fit(fullSize: base.pointSize, minimumSize: minimumSize, available: available) {
+            ceil(string.size(withAttributes: [.font: base.withSize($0)]).width)
+        }
         fitting = true
         font = base.withSize(result.size)
         fitting = false
