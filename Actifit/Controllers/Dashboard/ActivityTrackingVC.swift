@@ -2108,6 +2108,8 @@ extension ActivityTrackingVC {
         nameStack.spacing = 3
         nameStack.alignment = .leading
         nameStack.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        // The name spans the stack, so a change in the stack's width re-lays the label and it re-fits.
+        nameLabel.widthAnchor.constraint(equalTo: nameStack.widthAnchor).isActive = true
 
         let bell = revampIconButton(system: "bell.fill", action: #selector(notificationsTapped(_:)))
         bell.accessibilityIdentifier = "dashboardNotifications"
@@ -2951,8 +2953,8 @@ extension ActivityTrackingVC {
 
 
 /// A one-line label that shrinks its font to fit the width it is given, down to `minimumSize`.
-/// When even that is too wide, it wraps onto a second line at `minimumSize` rather than cutting
-/// letters off. Used for the dashboard's @name, which can be 16 characters long.
+/// When even that is too wide, it wraps at `minimumSize` (two lines on any iPhone, more if ever
+/// needed) rather than cutting letters off. Used for the dashboard's @name, which can be 16 characters long.
 final class ShrinkThenWrapLabel: UILabel {
     var minimumSize: CGFloat = 11
     private var baseFont: UIFont?
@@ -2965,7 +2967,7 @@ final class ShrinkThenWrapLabel: UILabel {
     static func fit(fullSize: CGFloat, minimumSize: CGFloat, available: CGFloat,
                     width: (CGFloat) -> CGFloat) -> (size: CGFloat, twoLines: Bool) {
         let full = width(fullSize)
-        guard full > available, full > 0 else { return (fullSize, false) }
+        guard full > available, full > 0, fullSize > minimumSize else { return (fullSize, full > available) }
         var size = min(fullSize - 0.5, floor(fullSize * available / full * 2) / 2)
         while size >= minimumSize {
             if width(size) <= available { return (size, false) }
@@ -2984,9 +2986,8 @@ final class ShrinkThenWrapLabel: UILabel {
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        // Measure against the space the stack gives the name, not this label's own width: with
-        // leading alignment the label hugs its text, so its own width would never grow back.
-        let available = superview?.bounds.width ?? bounds.width
+        // The header pins this label to the name stack's width, so this is the space for the name.
+        let available = bounds.width
         guard available > 0, abs(available - fittedWidth) > 0.5, let base = baseFont ?? font else { return }
         fittedWidth = available
         let string = (text ?? "") as NSString
@@ -2996,7 +2997,7 @@ final class ShrinkThenWrapLabel: UILabel {
         fitting = true
         font = base.withSize(result.size)
         fitting = false
-        numberOfLines = result.twoLines ? 2 : 1
+        numberOfLines = result.twoLines ? 0 : 1   // 0: as many lines as the name needs, never clipped
         lineBreakMode = result.twoLines ? .byCharWrapping : .byTruncatingTail
         preferredMaxLayoutWidth = result.twoLines ? available : 0
         invalidateIntrinsicContentSize()
