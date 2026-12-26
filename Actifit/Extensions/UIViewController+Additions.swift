@@ -175,35 +175,6 @@ extension UIViewController {
         }
     }
 
-
-  func showSyncOptionsAlert(
-     fitbitHandler: @escaping () -> Void,
-     watchHandler: @escaping () -> Void,
-     dismissHandler: (() -> Void)? = nil,
-     completion: (() -> Void)? = nil
-   ) {
-     let alert = UIAlertController(title: "Sync your data from", message: "Please Select an Option", preferredStyle: .actionSheet)
-
-     alert.addAction(UIAlertAction(title: "Fitbit", style: .default, handler: { _ in
-       print("User clicked Fitbit button")
-       fitbitHandler()
-     }))
-
-     alert.addAction(UIAlertAction(title: "Watch/Health App", style: .default, handler: { _ in
-       print("User clicked Watch button")
-       watchHandler()
-     }))
-
-     alert.addAction(UIAlertAction(title: "Dismiss", style: .cancel, handler: { _ in
-       print("User clicked Dismiss button")
-       dismissHandler?()
-     }))
-
-     self.present(alert, animated: true, completion: {
-       print("Completion block")
-       completion?()
-     })
-   }
 }
 
 

@@ -16,7 +16,6 @@
 "fetching_leaderboard"  = "लीडरबोर्ड अपडेट हो रहा है";
 "leader_no_results"  = "लीडरबोर्ड पर अभी कोई उपयोगकर्ता नहीं हैं";
 "leader_error"  = "लीडरबोर्ड सूची लाने की कोशिश में त्रुटि हुई। बाद में पुन: प्रयास करें।";
-"username_missing"  = "कृपया पहले लॉग इन करें";
 "fetching_user_balance"  = "उपयोगकर्ता की राशि प्राप्त कि जा रही है";
 "metric_system"  = "मीट्रिक प्रणाली";
 "us_system"  = "यूएस प्रणाली";
@@ -46,8 +45,6 @@
 "device_rooted"  = "आपका उपकरण निहित है। एक्टिफिट केवल गैर-रूट किए गए उपकरणों पर ही चल सकता है।";
 "emulator_device"  = "आप एमुलेटर पर एक्टीफिट चलाते दिखते हैं। एक्टीफिट केवल प्रामाणिक फोन उपकरणों पर चल सकता है।";
 "no_valid_sim"  = "हम एक वैध सिम कार्ड का पता नहीं लगा सके। यदि आपके पास एक दोहरी सिम है, तो सुनिश्चित करें कि सिम पहले स्लॉट में है और डिफ़ॉल्ट रूप में सेट है।";
-"need_sync_fitbit_again"  = "आपके फिटबिट डेटा को अंतिम बार सिंक किए हुए एक दिन बीत चुका है। फिर से सिंक करने की जरूरत है।";
-"fitbit_tracking_mode_active"  = "फिटबिट ट्रैकिंग मोड ऑन";
 "activity_history_chart_title"  = "गतिविधि इतिहास चार्ट";
 "activity_details_chart_title"  = "गतिविधि दिवस विवरण";
 "activity_leaderboard_title"  = "दैनिक लीडरबोर्ड: शीर्ष एक्टीफिटर";
@@ -80,16 +77,11 @@
 "report_content_lbl"  = "सामग्री की रिपोर्ट करें (अपने दिन की गतिविधि का वर्णन करें)";
 "markdown_content_note"  = "मार्कडाउन कंटेंट स्वीकार किया गया";
 "report_preview_lbl"  = "रिपोर्ट का पूर्वावलोकन करें";
-"fitbit_sync_btn_lbl"  = "FITBIT SYNC";
 "percent_lbl"  = "percent_lbl";
 "activity_source_lbl"  = "गतिविधि डेटा स्रोत";
 "device_sensors_option_lbl"  = "फोन सेंसर";
-"fitbit_option_lbl"  = "Fitbit";
 "background_move_track_lbl"  = "बैकग्राउंड मूवमेंट ट्रैकिंग";
 "enable_agg_mode_checkbox"  = "आक्रामक पृष्ठभूमि ट्रैकिंग सक्षम करें";
-"fitbit_settings_lbl"  = "फिटबिट सेटिंग्स";
-"fitbit_measurements_lbl"  = "माप डाले";
-"fitbit_fetch_steps"  = "लायें कदम";
 "steem_post_payout"  = "पोस्ट पेआउट";
 "pay_option_50_50"  = "50% HBD - 50% HP";
 "pay_option_full_sp"  = "100% HP";
@@ -188,7 +180,6 @@
 "today_report_option"  = "आज";
 "yesterday_report_option"  = "बीता कल";
 "report_date_option_group_title"  = "गतिविधि की तिथि";
-"fitbit_sync_again_notice"  = "कृपया अपने फ़िटबिट डेटा को फिर से सिंक करें";
 "actifit_crash_restarted"  = "दुर्घटना के बाद फिर से शुरू";
 "entry_view_details_button"  = "विवरण पोस्ट करें";
 "language"  = "भाषा";
@@ -652,3 +643,14 @@
 "age_blocked_message" = "Actifit 18 वर्ष और उससे अधिक उम्र के उपयोगकर्ताओं के लिए है";
 "age_blocked_contact" = "गलती से ब्लॉक हो गए? हमसे संपर्क करें:";
 "age_blocked_copied" = "ईमेल पता कॉपी किया गया";
+
+/* Market card labels and messages */
+"market_title" = "मार्केट";
+"activate_gadget" = "सक्रिय करें";
+"deactivate_gadget" = "निष्क्रिय करें";
+"buy_now" = "अब खरीदें";
+"remaining_boosts" = "शेष बूस्ट्स";
+"user_rank_reqt_short" = "उपयोगकर्ता रैंक > _VAL_";
+"user_afit_balance" = "AFIT बैलेंस >= _VAL_ AFIT";
+"activ_key_error" = "कृपया सुनिश्चित करें कि आपने सेटिंग्स के तहत अपनी सक्रिय कुंजी सेट कर ली है";
+"gadget_no_requirements" = "कोई आवश्यकताएं नहीं";

@@ -16,7 +16,6 @@
 "fetching_leaderboard"  = "리더보드를 업데이트 중입니다.";
 "leader_no_results"  = "지금 리더보드에 사용자가 한 명도 없습니다.";
 "leader_error"  = "리더보드 리스트를 가져오면서 에러가 발생했습니다. 나중에 다시 시도하세요.";
-"username_missing"  = "먼저 로그인해 주세요";
 "fetching_user_balance"  = "사용자 잔고 가져오기";
 "metric_system"  = "미터법";
 "us_system"  = "US 시스템";
@@ -47,8 +46,6 @@
 "device_rooted"  = "당신의 기기는 개조되었습니다. 액티핏은 개조되지 않은 기기에서만 작동합니다.";
 "emulator_device"  = "당신은 에뮬레이터에서 액티핏을 사용하고 있습니다. 액티핏은 정품 폰 기기에서만 작동합니다.";
 "no_valid_sim"  = "유효한 심카드를 찾을 수 없었습니다. 당신이 듀얼 심을 사용한다면 심카드가 첫번째 슬롯에 있고 기본 디폴트로서 설정되었는지 확인하세요.";
-"need_sync_fitbit_again"  = "당신의 fitbit 데이타를 동기화 한 후 하루가 지났습니다. 다시 동기화해야 합니다.";
-"fitbit_tracking_mode_active"  = "Fitbit 트레킹모드 켬";
 "activity_history_chart_title"  = "활동 기록 차트";
 "activity_leaderboard_title"  = "당일 리더보드: 상위 활동한 사람들";
 "post_to_steem_btn_txt"  = "게시물 보내기";
@@ -79,16 +76,11 @@
 "report_content_lbl"  = "리포트 내용(당신의 오늘 활동을 설명하기)";
 "markdown_content_note"  = "마크다운된 컨텐츠 내용도 인정됩니다.";
 "report_preview_lbl"  = "리포트 미리보기";
-"fitbit_sync_btn_lbl"  = "FITBIT 동기화";
 "percent_lbl"  = "%";
 "activity_source_lbl"  = "액티비티 데이타 소스";
 "device_sensors_option_lbl"  = "폰 센서";
-"fitbit_option_lbl"  = "Fitbit";
 "background_move_track_lbl"  = "백그라운드 앱 움직임 기록";
 "enable_agg_mode_checkbox"  = "백그라운드 앱 움직임 기록 설정";
-"fitbit_settings_lbl"  = "Fitbit 설정";
-"fitbit_measurements_lbl"  = "측정 가져오기";
-"fitbit_fetch_steps"  = "가져오기 단계";
 "steem_post_payout"  = "게시물 보상";
 "pay_option_50_50"  = "50% HBD - 50% HP";
 "pay_option_full_sp"  = "100% HP";
@@ -622,3 +614,14 @@
 "age_blocked_message" = "Actifit은 18세 이상 사용자를 위한 앱입니다";
 "age_blocked_contact" = "실수로 차단되었나요? 문의하기:";
 "age_blocked_copied" = "이메일 주소가 복사되었습니다";
+
+/* Market card labels and messages */
+"market_title" = "마켓";
+"activate_gadget" = "활성화";
+"deactivate_gadget" = "비활성화";
+"buy_now" = "지금 구매";
+"remaining_boosts" = "남은 부스트";
+"user_rank_reqt_short" = "사용자 순위 > _VAL_";
+"user_afit_balance" = "AFIT 잔액 >= _VAL_ AFIT";
+"activ_key_error" = "설정에서 활성 키를 설정해 주세요";
+"gadget_no_requirements" = "요구 사항 없음";

@@ -434,6 +434,8 @@ enum GadgetText {
     static func hiveRefundPending(_ tx: String) -> String {
         return Copy.format("gadget_hive_refund_pending", "The purchase was refused after your HIVE payment (%1$@) arrived. It will be refunded: contact Actifit support if it hasn't arrived.", tx)
     }
+    static var purchased: String { return Copy.text("gadget_purchased", "Gadget purchased. You can now activate it.") }
+    static var friendToReward: String { return Copy.text("gadget_friend_reward_placeholder", "Friend username to reward") }
     static var buyAnother: String { return Copy.text("gadget_buy_another", "You already own this gadget. Buy another copy?") }
     static var notCharged: String { return Copy.text("gadget_not_charged", "You were not charged.") }
     static var buyUnavailable: String { return Copy.text("gadget_buy_unavailable", "This gadget can't be bought right now. You were not charged.") }

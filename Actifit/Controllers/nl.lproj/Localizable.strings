@@ -16,7 +16,6 @@
 "fetching_leaderboard"  = "Het scorebord bijwerken...";
 "leader_no_results"  = "Er zijn nu geen gebruikers op het scorebord";
 "leader_error"  = "Er is een fout opgetreden bij het ophalen van de scorebordlijst. Probeer het later opnieuw.";
-"username_missing"  = "Geef een correcte bestaande Hive-gebruikersnaam op";
 "fetching_user_balance"  = "Gebruikerssaldo ophalen...";
 "metric_system"  = "Metriek Stelsel";
 "us_system"  = "Amerikaans Stelsel";
@@ -45,8 +44,6 @@
 "device_rooted"  = "Je apparaat is geroot. Actifit werkt alleen op niet-geroote apparaten.";
 "emulator_device"  = "Je lijkt Actifit te draaien op een emulator. Actifit kan alleen op authentieke telefoontoestellen worden uitgevoerd.";
 "no_valid_sim"  = "We konden geen geldige SIM-kaart detecteren. Als je een DUAL-SIM hebt, zorg ervoor dat de SIM in het eerste slot zit en als standaard is ingesteld.";
-"need_sync_fitbit_again"  = "Het is een dag geleden sinds je voor het laatst je fitbit-data hebt gesynchroniseerd. Moet opnieuw synchroniseren.";
-"fitbit_tracking_mode_active"  = "Fitbit Volg Mode Aan";
 "activity_history_chart_title"  = "Activiteiten Geschiedenis Grafiek";
 "activity_details_chart_title"  = "Activiteitendetails";
 "activity_leaderboard_title"  = "Dagelijkse Scorebord";
@@ -79,16 +76,11 @@
 "report_content_lbl"  = "Rapport Inhoud (Beschrijf de activiteiten van de dag)";
 "markdown_content_note"  = "Markdown Tekst Geaccepteerd";
 "report_preview_lbl"  = "Rapport Voorbeeld";
-"fitbit_sync_btn_lbl"  = "FITBIT SYNC";
 "percent_lbl"  = "%";
 "activity_source_lbl"  = "Activiteiten Databron";
 "device_sensors_option_lbl"  = "Telefoon Sensoren";
-"fitbit_option_lbl"  = "Fitbit";
 "background_move_track_lbl"  = "Beweging Volgen in de Achterground";
 "enable_agg_mode_checkbox"  = "Agressieve Beweging Volgen in de Achtergrond*";
-"fitbit_settings_lbl"  = "Fitbit Instellingen";
-"fitbit_measurements_lbl"  = "Afmetingen Ophalen";
-"fitbit_fetch_steps"  = "Stappen Ophalen";
 "steem_post_payout"  = "Bericht Uitbetaling";
 "pay_option_50_50"  = "50% HBD - 50% HP";
 "pay_option_full_sp"  = "100% HP";
@@ -187,7 +179,6 @@
 "today_report_option"  = "Vandaag";
 "yesterday_report_option"  = "Gisteren";
 "report_date_option_group_title"  = "Activiteitsdatum";
-"fitbit_sync_again_notice"  = "Gelieve je Fitbit-gegevens opnieuw te synchroniseren";
 "actifit_crash_restarted"  = "Actifit hergestart na crash";
 "entry_view_details_button"  = "Post Details";
 "language"  = "Taal";
@@ -655,3 +646,14 @@
 "age_blocked_message" = "Actifit is voor gebruikers van 18 jaar en ouder";
 "age_blocked_contact" = "Per vergissing geblokkeerd? Neem contact op:";
 "age_blocked_copied" = "E-mailadres gekopieerd";
+
+/* Market card labels and messages */
+"market_title" = "Markt";
+"activate_gadget" = "Gadget activeren";
+"deactivate_gadget" = "Gadget deactiveren";
+"buy_now" = "Nu kopen";
+"remaining_boosts" = "Overgebleven boosts";
+"user_rank_reqt_short" = "Gebruikersrang > _VAL_";
+"user_afit_balance" = "AFIT-saldo >= _VAL_ AFIT";
+"activ_key_error" = "Stel uw actieve sleutel in onder instellingen";
+"gadget_no_requirements" = "Geen vereisten";

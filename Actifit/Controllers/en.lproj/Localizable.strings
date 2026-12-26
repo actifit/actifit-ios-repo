@@ -51,8 +51,6 @@
 "device_rooted"  = "Your device is rooted. Actifit can only run on non-rooted devices.";
 "emulator_device"  = "You appear to be running Actifit on an emulator. Actifit can only run on authentic phone devices.";
 "no_valid_sim"  = "We could not detect a valid SIM card. If you have a DUAL SIM ensure SIM is in first slot and set as default.";
-"need_sync_fitbit_again"  = "A day has passed since you last synced your fitbit data. Need to sync again.";
-"fitbit_tracking_mode_active"  = "Fitbit Tracking Mode On";
 "activity_history_chart_title"  = "Activity History Chart";
 "activity_details_chart_title"  = "Activity Day Details";
 "activity_leaderboard_title"  = "Daily leaderboard";
@@ -85,16 +83,11 @@
 "report_content_lbl"  = "Report Content (Describe your day\'s activity)";
 "markdown_content_note"  = "Markdown Content Accepted";
 "report_preview_lbl"  = "Report Preview";
-"fitbit_sync_btn_lbl"  = "SYNC DATA";
 "percent_lbl"  = "%";
 "activity_source_lbl"  = "Activity Data Source";
 "device_sensors_option_lbl"  = "Phone Sensors";
-"fitbit_option_lbl"  = "Fitbit";
 "background_move_track_lbl"  = "Background Movement Tracking";
 "enable_agg_mode_checkbox"  = "Enable Aggressive Background Tracking*";
-"fitbit_settings_lbl"  = "Fitbit Settings";
-"fitbit_measurements_lbl"  = "Fetch Measurements";
-"fitbit_fetch_steps"  = "Fetch Steps";
 "steem_post_payout"  = "Post Payout";
 "pay_option_50_50"  = "50% HBD - 50% HP";
 "pay_option_full_sp"  = "100% HP";
@@ -193,7 +186,6 @@
 "today_report_option"  = "Today";
 "yesterday_report_option"  = "Yesterday";
 "report_date_option_group_title"  = "Activity Date";
-"fitbit_sync_again_notice"  = "Please Re-Sync Your Fitbit Data";
 "actifit_crash_restarted"  = "Actifit restarted after crash";
 "entry_view_details_button"  = "Post Details";
 "language"  = "Language";

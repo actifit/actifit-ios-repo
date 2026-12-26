@@ -16,7 +16,6 @@
 "fetching_leaderboard"  = "Aggiornando la classifica...";
 "leader_no_results"  = "Momentaneamente non ci sono utenti in classifica";
 "leader_error"  = "C\'é stato un errore cercando di recuperare la lista della classifica. Per favore prova più tardi.";
-"username_missing"  = "Per piacere fornisci un nome utente esistente";
 "fetching_user_balance"  = "Acquisizione saldo utente...";
 "metric_system"  = "Sistema metrico";
 "us_system"  = "Sistema degli Stati Uniti";
@@ -45,8 +44,6 @@
 "device_rooted"  = "Il tuo dispositivo è rootato. Actifit funziona solo su dispositivi non rootati.";
 "emulator_device"  = "Sembra che tu stia eseguendo Actifit su un emulatore. L\'attività può essere eseguita solo su dispositivi telefonici autentici.";
 "no_valid_sim"  = "Non è stato possibile rilevare una SIM valida. Se hai un telefono DUAL SIM assicurati che la SIM sia nel primo slot e impostala come predefinita.";
-"need_sync_fitbit_again"  = "E\' passato un giorno dall\'ultima sincronizzazione dei dati Fitbit. E\' necessario risincronizzare.";
-"fitbit_tracking_mode_active"  = "Modalità di tracking Fitbit Attivata";
 "activity_history_chart_title"  = "Grafico Storico delle Attività";
 "activity_details_chart_title"  = "Dettagli dell\'attività giornaliera";
 "activity_leaderboard_title"  = "Classifica giornaliera";
@@ -79,16 +76,11 @@
 "report_content_lbl"  = "Contenuto del report (Descrivi la tua attività giornaliera)";
 "markdown_content_note"  = "Contenuto Markdown accettato";
 "report_preview_lbl"  = "Anteprima report";
-"fitbit_sync_btn_lbl"  = "FITBIT SYNC";
 "percent_lbl"  = "%";
 "activity_source_lbl"  = "Data Source Attività";
 "device_sensors_option_lbl"  = "Sensori telefono";
-"fitbit_option_lbl"  = "Fitbit";
 "background_move_track_lbl"  = "Tracciamento movimenti in background";
 "enable_agg_mode_checkbox"  = "Abilita Tracciamento Aggressivo in Background*";
-"fitbit_settings_lbl"  = "Impostazioni Fitbit";
-"fitbit_measurements_lbl"  = "Recupera Dati Biometrici";
-"fitbit_fetch_steps"  = "Recupera Numero Passi";
 "steem_post_payout"  = "Pagamento post";
 "pay_option_50_50"  = "50% HBD - 50% HP";
 "pay_option_full_sp"  = "100% HP";
@@ -187,7 +179,6 @@
 "today_report_option"  = "Oggi";
 "yesterday_report_option"  = "Ieri";
 "report_date_option_group_title"  = "Data Attività";
-"fitbit_sync_again_notice"  = "Ri-sincronizza i dati del tuo Fitbit";
 "actifit_crash_restarted"  = "Actifit riavviato dopo il crash";
 "entry_view_details_button"  = "Dettagli del Post";
 "language"  = "Lingua";
@@ -657,3 +648,14 @@
 "age_blocked_message" = "Actifit è per utenti dai 18 anni in su";
 "age_blocked_contact" = "Bloccato per errore? Contattaci:";
 "age_blocked_copied" = "Indirizzo email copiato";
+
+/* Market card labels and messages */
+"market_title" = "Mercato";
+"activate_gadget" = "Attiva";
+"deactivate_gadget" = "Disattiva";
+"buy_now" = "Acquista ora";
+"remaining_boosts" = "Boost Rimanenti";
+"user_rank_reqt_short" = "Rank Utente > _VAL_";
+"user_afit_balance" = "Saldo AFIT >= _VAL_ AFIT";
+"activ_key_error" = "Per favore assicurati di impostare la tua chiave attiva nelle impostazioni";
+"gadget_no_requirements" = "Nessun Requisito";

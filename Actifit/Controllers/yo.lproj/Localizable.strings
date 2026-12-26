@@ -17,7 +17,6 @@
 "fetching_leaderboard"  = "N samupeye patako-ipo...";
 "leader_no_results"  = "Ko ti si awọn olumulo kankan lori patako-ipo asaaju bayii";
 "leader_error"  = "Aṣiṣe kan ṣẹlẹ nigba ti igbiyanju lati pese akojọ patako-ipo asaaju n lọ lọwọ. Jọwọ gbiyanju lẹẹkansi nigbamiiran.";
-"username_missing"  = "Jọwọ pese orukọ olumulo Hive to tọ to ti n bẹ tẹlẹ";
 "fetching_user_balance"  = "N se adimu balaansi olumulo...";
 "metric_system"  = "Ilana Mẹtiriki";
 "us_system"  = "Ilana US";
@@ -47,8 +46,6 @@
 "device_rooted"  = "Ẹrọ rẹ ti di atọwọda(rooted). Actifit le ṣiṣe lori awọn ẹrọ alaitọwọda (non-rooted) nikan.";
 "emulator_device"  = "O han bi wipe o n lo Actifit lori ẹrọ afidanrawo kan. Actifit le ṣiṣe lori awọn ojulowo ẹrọ foonu nikan.";
 "no_valid_sim"  = "A ko kẹẹfin SIM kaadi to wulo. Ti o ba jẹ SIM MEJI lo ni rii daju pe SIM wa ni aaye akọkọ ati ṣeto gẹgẹbi alaini iyipada.";
-"need_sync_fitbit_again"  = "O ti kọja ọjọ kan ti o ti ṣe imuṣiṣẹpọ data fitbit rẹ. O nilo lati tun imuṣiṣẹpọ ṣe.";
-"fitbit_tracking_mode_active"  = "Ipo Isatẹle Fitbit wa ni Titan";
 "activity_history_chart_title"  = "Atẹ Itan Iṣẹ";
 "activity_details_chart_title"  = "Activity Day Details";
 "activity_leaderboard_title"  = "Patako-ipo Ojoojumọ";
@@ -81,16 +78,11 @@
 "report_content_lbl"  = "Akoonu Ijabọ (Ṣapejuwe iṣẹ rẹ ti ọjọ oni)";
 "markdown_content_note"  = "Akoonu Markdown ti o jẹ Gbigba wọle";
 "report_preview_lbl"  = "Awotẹlẹ Ijabọ";
-"fitbit_sync_btn_lbl"  = "FITBIT SYNC";
 "percent_lbl"  = "%";
 "activity_source_lbl"  = "Orisun Data Iṣẹ";
 "device_sensors_option_lbl"  = "Awọn sẹnsọ Foonu";
-"fitbit_option_lbl"  = "Fitbit";
 "background_move_track_lbl"  = "Isatẹle Isipopada Abẹnu";
 "enable_agg_mode_checkbox"  = "Ṣe imuṣiṣẹ Isatẹle Abẹnu Alagbara*";
-"fitbit_settings_lbl"  = "Iseto Fitbit";
-"fitbit_measurements_lbl"  = "Sawari Awọn iwọn";
-"fitbit_fetch_steps"  = "Sawajade Awọn igbesẹ";
 "steem_post_payout"  = "Isanjade Atẹjade";
 "pay_option_50_50"  = "50% HBD - 50% HP";
 "pay_option_full_sp"  = "100% HP";
@@ -189,7 +181,6 @@
 "today_report_option"  = "Today";
 "yesterday_report_option"  = "Yesterday";
 "report_date_option_group_title"  = "Activity Date";
-"fitbit_sync_again_notice"  = "Please Re-Sync Your Fitbit Data";
 "actifit_crash_restarted"  = "Actifit restarted after crash";
 "entry_view_details_button"  = "Post Details";
 "language"  = "Language";
@@ -643,3 +634,14 @@
 "age_blocked_message" = "Actifit wà fún àwọn olùlò tí wọ́n ti pé ọmọ ọdún 18 sókè";
 "age_blocked_contact" = "Ṣé a dí ọ lọ́wọ́ nípa àṣìṣe? Kàn sí wa:";
 "age_blocked_copied" = "A ti daakọ àdírẹ́sì ímeèlì";
+
+/* Market card labels and messages */
+"market_title" = "Awọn ọja";
+"activate_gadget" = "Mu ṣiṣẹ";
+"deactivate_gadget" = "Mu ma ṣiṣẹ";
+"buy_now" = "Ra bayi";
+"remaining_boosts" = "Awọn pọsi ti o ku";
+"user_rank_reqt_short" = "Ipo Olumulo > _VAL_";
+"user_afit_balance" = "Iwọn AFIT >= _VAL_ AFIT";
+"activ_key_error" = "Jọwọ rii daju lati ṣeto bọtini nṣiṣe lọwọ rẹ labẹ awọn eto";
+"gadget_no_requirements" = "Ko si Awọn ibeere";
