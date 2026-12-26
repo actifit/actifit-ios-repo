@@ -46,6 +46,9 @@ enum AgeGate {
     private static var underAgeHandled = false
     /// The server refused this account this run (no device flag for that).
     private static var refusedThisRun = false
+    /// This run's launch check let the app through; until then `whenCleared` holds its work.
+    private static var cleared = false
+    private static var heldUntilCleared: [() -> Void] = []
 
     /// This run's bracket, or nil for no signal (or not checked yet).
     static var bracket: String? {
@@ -207,11 +210,29 @@ enum AgeGate {
                 // flagged on an earlier run, and iOS now says 18+ (the flag is cleared)
                 (UIApplication.shared.delegate as? AFAppDelegate)?.swapToMainRoot()
             } else {
-                // Let through: only now ask for notifications, so an under-18 is never asked
+                // Let through: only now ask for permissions, so an under-18 is never asked
                 (UIApplication.shared.delegate as? AFAppDelegate)?.askForNotifications()
+                letThrough()
                 if User.current() != nil { reportIfNeeded() }
             }
         }
+    }
+
+    /// Runs `work` once this run's launch check has let the app through, at once if it already
+    /// has. For anything that shows an iOS permission alert (Health, Motion): iOS shows an alert
+    /// left unanswered again on later launches, which would cover the block screen. Dropped when
+    /// the app is blocked. Call on the main queue.
+    static func whenCleared(_ work: @escaping () -> Void) {
+        if mustBlock { return }
+        if cleared { return work() }
+        heldUntilCleared.append(work)
+    }
+
+    private static func letThrough() {
+        cleared = true
+        let held = heldUntilCleared
+        heldUntilCleared = []
+        held.forEach { $0() }
     }
 
     /// "Create an account": the signup page takes the payment, so the age check answers first

@@ -374,7 +374,8 @@ class ActivityTrackingVC: UIViewController, UIImagePickerControllerDelegate,UINa
   }
 
   private func setUI() {
-    getHealthKitPermission()
+    // Health and Motion alerts wait for the launch age check (none over the block screen)
+    AgeGate.whenCleared { [weak self] in self?.getHealthKitPermission() }
     appleWatchBtn.isHidden = viewModel.isThirdPartySensor ? false : true
     cloudBtn.isHidden  = viewModel.isThirdPartySensor ? false : true
     blinkChatIcon(blink: false)
@@ -1408,7 +1409,7 @@ extension ActivityTrackingVC {
     self.startDate = Date()
     checkAuthorizationStatus()
     DispatchQueue.main.asyncAfter(deadline: .now() + 2, execute: {
-      self.startUpdating()
+      AgeGate.whenCleared { [weak self] in self?.startUpdating() }
     })
   }
 
