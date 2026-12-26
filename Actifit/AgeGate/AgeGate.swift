@@ -48,6 +48,9 @@ enum AgeGate {
     private static var refusedThisRun = false
     /// This run's launch check let the app through; until then `whenCleared` holds its work.
     private static var cleared = false
+    /// This run's check gave up waiting (Apple's sheet left open, a slow network): permission
+    /// alerts then wait for iOS's own answer, which may still say under 18.
+    private static var timedOut = false
     private static var heldUntilCleared: [() -> Void] = []
 
     /// This run's bracket, or nil for no signal (or not checked yet).
@@ -95,6 +98,7 @@ enum AgeGate {
             let t = DispatchWorkItem {
                 guard !finished else { return }
                 finished = true
+                timedOut = true
                 record(nil)
                 answer(nil)
             }
@@ -108,10 +112,10 @@ enum AgeGate {
                     timer?.cancel()
                     record(found)
                     answer(found)
-                } else if found != nil {
+                } else {
                     // iOS answered after the timeout (its sheet stayed open): still act on it
                     record(found)
-                    if AgeBracket.isUnder18(found) { underAgeFound() }
+                    if AgeBracket.isUnder18(found) { underAgeFound() } else if !mustBlock { letThrough() }
                 }
             }
         }
@@ -211,8 +215,8 @@ enum AgeGate {
                 (UIApplication.shared.delegate as? AFAppDelegate)?.swapToMainRoot()
             } else {
                 // Let through: only now ask for permissions, so an under-18 is never asked
-                (UIApplication.shared.delegate as? AFAppDelegate)?.askForNotifications()
-                letThrough()
+                // (after a timeout, only once iOS answers)
+                if !timedOut { letThrough() }
                 if User.current() != nil { reportIfNeeded() }
             }
         }
@@ -228,7 +232,13 @@ enum AgeGate {
         heldUntilCleared.append(work)
     }
 
+    static var isCleared: Bool {
+        return cleared && !mustBlock
+    }
+
     private static func letThrough() {
+        guard !cleared else { return }
+        (UIApplication.shared.delegate as? AFAppDelegate)?.askForNotifications()
         cleared = true
         let held = heldUntilCleared
         heldUntilCleared = []

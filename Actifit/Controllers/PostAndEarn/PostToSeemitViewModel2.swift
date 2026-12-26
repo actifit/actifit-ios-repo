@@ -80,7 +80,7 @@ class PostToSeemitViewModel2: ObservableObject {
             .store(in: &cancellables)
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 1, execute: {
-            self.getHealthKitPermission()//Todo: remove this
+            AgeGate.whenCleared { [weak self] in self?.getHealthKitPermission() }//Todo: remove this
         })
     }
     var stepCountInDigit: Int {

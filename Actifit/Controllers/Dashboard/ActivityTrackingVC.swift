@@ -261,6 +261,7 @@ class ActivityTrackingVC: UIViewController, UIImagePickerControllerDelegate,UINa
 
   /// Reads today's step count from Apple Health (Watch/Health app) and displays it.
   func syncHealthSteps() {
+    guard AgeGate.isCleared else { return AgeGate.whenCleared { [weak self] in self?.syncHealthSteps() } }
     HealthKitManager.shared.requestAuthorization { [weak self] success, _ in
       guard let self = self else { return }
       // Fail loudly instead of silently: an unavailable/denied HealthKit used to leave the
@@ -1261,7 +1262,7 @@ class ActivityTrackingVC: UIViewController, UIImagePickerControllerDelegate,UINa
 
   @objc func appMovedToForeground() {
     let calender = Calendar.autoupdatingCurrent
-    if !(calender.isDateInToday(startDate)) {
+    if !(calender.isDateInToday(startDate)) && AgeGate.isCleared {
       let yesterdayStartDate = AppDelegate.startDateFor(date: self.startDate)
       if let after24HoursAfteYyesterdayStartDate = Calendar.current.date(
         byAdding: .hour,
@@ -1297,6 +1298,10 @@ class ActivityTrackingVC: UIViewController, UIImagePickerControllerDelegate,UINa
   }
 
   @objc func queryAndUpdateDatafromMidnight(isFromThirdParty: Bool = false) {
+    // The first pedometer query shows the Motion alert: not before the launch age check
+    guard AgeGate.isCleared else {
+      return AgeGate.whenCleared { [weak self] in self?.queryAndUpdateDatafromMidnight(isFromThirdParty: isFromThirdParty) }
+    }
     let calender = Calendar.autoupdatingCurrent
     if !(calender.isDateInToday(startDate)) {
       self.showStepsCount(count: 0)
