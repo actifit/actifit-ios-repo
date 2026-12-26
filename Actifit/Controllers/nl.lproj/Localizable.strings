@@ -648,3 +648,6 @@
 "share_close" = "Sluiten";
 "share_card_note" = "Deze kaart wordt als afbeelding gedeeld.";
 "share_card_button" = "Delen";
+"age_blocked_message" = "Actifit is voor gebruikers van 18 jaar en ouder";
+"age_blocked_contact" = "Per vergissing geblokkeerd? Neem contact op:";
+"age_blocked_copied" = "E-mailadres gekopieerd";

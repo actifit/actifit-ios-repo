@@ -24,7 +24,7 @@ extension LoginEndpoint: Endpoint {
   var body: [String : Any]? {
     switch self {
     case .login(let username, let ppKey):
-      return ["username": username, "ppkey": ppKey, "bchain": "HIVE", "loginsource": "ios", "keeploggedin": "true"]
+      return AgeGate.addingBracket(to: ["username": username, "ppkey": ppKey, "bchain": "HIVE", "loginsource": "ios", "keeploggedin": "true"])
     }
   }
   var baseURLType: BaseURLTypes {

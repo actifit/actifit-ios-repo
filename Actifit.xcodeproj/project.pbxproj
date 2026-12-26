@@ -102,6 +102,7 @@
 		4E6034F02A9D2FB600FAEC84 /* ReferralsPopup.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 4E6034EF2A9D2FB600FAEC84 /* ReferralsPopup.storyboard */; };
 		4E6034F32A9D35E400FAEC84 /* ReferralsPopupViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E6034F22A9D35E400FAEC84 /* ReferralsPopupViewController.swift */; };
 		4E6557562ABB3EDA00AFBFC1 /* KeychainManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E6557552ABB3EDA00AFBFC1 /* KeychainManager.swift */; };
+		8B6E15087DEC6D15898D25D5 /* StoredSecret.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05B3CD61AB51AFCC7EC69FE1 /* StoredSecret.swift */; };
 		4E6557582ABB3F6200AFBFC1 /* FaceIdManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E6557572ABB3F6200AFBFC1 /* FaceIdManager.swift */; };
 		4E65575C2ABB41B100AFBFC1 /* KeychainUserModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E65575B2ABB41B100AFBFC1 /* KeychainUserModel.swift */; };
 		4E67D0F62AD8962700DCC709 /* ReadNotificationModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E67D0F52AD8962700DCC709 /* ReadNotificationModel.swift */; };
@@ -240,6 +241,8 @@
 		B79A56C9D011D84F3DCEEBAB /* 1f98d.json in Resources */ = {isa = PBXBuildFile; fileRef = EF8BE1BF06EDC8230774E3BD /* 1f98d.json */; };
 		BA44DDE833EC3CA733B8587E /* ProfileViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69DA7A973191ED7518B29C0F /* ProfileViewController.swift */; };
 		5C4A7E1D2B8F4C6A9D3E0F12 /* ShareCardViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C4A7E1D2B8F4C6A9D3E0F13 /* ShareCardViewController.swift */; };
+		A6E0B1A1C0DE4A6E00000001 /* AgeBracket.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6E0B1A1C0DE4A6E00000002 /* AgeBracket.swift */; };
+		A6E0B1A1C0DE4A6E00000003 /* AgeGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6E0B1A1C0DE4A6E00000004 /* AgeGate.swift */; };
 		E667FBD6D86994182B322D88 /* GadgetRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = F31DF0294CF9825F701EA70F /* GadgetRules.swift */; };
 		9103AF70BD44349EDED1013C /* GadgetService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40A0DB9D1FA433190E63D93A /* GadgetService.swift */; };
 		F668ADDF1ED7381CAAACA507 /* HiveTx.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B600DE78A68D6520AD41C52 /* HiveTx.swift */; };
@@ -409,6 +412,7 @@
 		4E6034EF2A9D2FB600FAEC84 /* ReferralsPopup.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = ReferralsPopup.storyboard; sourceTree = "<group>"; };
 		4E6034F22A9D35E400FAEC84 /* ReferralsPopupViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReferralsPopupViewController.swift; sourceTree = "<group>"; };
 		4E6557552ABB3EDA00AFBFC1 /* KeychainManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainManager.swift; sourceTree = "<group>"; };
+		05B3CD61AB51AFCC7EC69FE1 /* StoredSecret.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoredSecret.swift; sourceTree = "<group>"; };
 		4E6557572ABB3F6200AFBFC1 /* FaceIdManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FaceIdManager.swift; sourceTree = "<group>"; };
 		4E65575B2ABB41B100AFBFC1 /* KeychainUserModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainUserModel.swift; sourceTree = "<group>"; };
 		4E67D0F52AD8962700DCC709 /* ReadNotificationModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadNotificationModel.swift; sourceTree = "<group>"; };
@@ -536,6 +540,8 @@
 		68417E18D1B82AAF4BD9338F /* 1f981.json */ = {isa = PBXFileReference; includeInIndex = 1; name = 1f981.json; path = Actifit/Resources/animals/1f981.json; sourceTree = "<group>"; };
 		69DA7A973191ED7518B29C0F /* ProfileViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ProfileViewController.swift; path = Actifit/Controllers/Profile/ProfileViewController.swift; sourceTree = "<group>"; };
 		5C4A7E1D2B8F4C6A9D3E0F13 /* ShareCardViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ShareCardViewController.swift; path = Actifit/Controllers/Profile/ShareCardViewController.swift; sourceTree = "<group>"; };
+		A6E0B1A1C0DE4A6E00000002 /* AgeBracket.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AgeBracket.swift; path = Actifit/AgeGate/AgeBracket.swift; sourceTree = "<group>"; };
+		A6E0B1A1C0DE4A6E00000004 /* AgeGate.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AgeGate.swift; path = Actifit/AgeGate/AgeGate.swift; sourceTree = "<group>"; };
 		F31DF0294CF9825F701EA70F /* GadgetRules.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = GadgetRules.swift; path = Actifit/Hive/GadgetRules.swift; sourceTree = "<group>"; };
 		40A0DB9D1FA433190E63D93A /* GadgetService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = GadgetService.swift; path = Actifit/Hive/GadgetService.swift; sourceTree = "<group>"; };
 		4B600DE78A68D6520AD41C52 /* HiveTx.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = HiveTx.swift; path = Actifit/Hive/HiveTx.swift; sourceTree = "<group>"; };
@@ -1238,6 +1244,7 @@
 				4E352EE22A5477FC00EDE3AE /* AppConstants.swift */,
 				4E8C2A872A8C849000393142 /* ApplicationHelper.swift */,
 				4E6557552ABB3EDA00AFBFC1 /* KeychainManager.swift */,
+				05B3CD61AB51AFCC7EC69FE1 /* StoredSecret.swift */,
 				4E6557572ABB3F6200AFBFC1 /* FaceIdManager.swift */,
 				4E198B802BED5FC200991F4C /* VideoPickerManager.swift */,
 				4E962CCD2CE69F6D001F3E5F /* ImageUploadManager.swift */,
@@ -1726,6 +1733,8 @@
 				65D6CA58CD49BC50CE8898B3 /* RouteMapViewController.swift */,
 				69DA7A973191ED7518B29C0F /* ProfileViewController.swift */,
 				5C4A7E1D2B8F4C6A9D3E0F13 /* ShareCardViewController.swift */,
+				A6E0B1A1C0DE4A6E00000002 /* AgeBracket.swift */,
+				A6E0B1A1C0DE4A6E00000004 /* AgeGate.swift */,
 				F31DF0294CF9825F701EA70F /* GadgetRules.swift */,
 				40A0DB9D1FA433190E63D93A /* GadgetService.swift */,
 				4B600DE78A68D6520AD41C52 /* HiveTx.swift */,
@@ -2172,6 +2181,7 @@
 				4E198B812BED5FC200991F4C /* VideoPickerManager.swift in Sources */,
 				BE222CEB2120C8E300AD025F /* String+Extension.swift in Sources */,
 				4E6557562ABB3EDA00AFBFC1 /* KeychainManager.swift in Sources */,
+				8B6E15087DEC6D15898D25D5 /* StoredSecret.swift in Sources */,
 				4E9621F22A56131300A8DEE6 /* UIImage+Extensions.swift in Sources */,
 				BE925D9821273E0800C87803 /* Transaction.swift in Sources */,
 				4E5B31EC2C1757FA00B9E81E /* Request.swift in Sources */,
@@ -2264,6 +2274,8 @@
 				FF2A9FCA34A7E073E0619784 /* RouteMapViewController.swift in Sources */,
 				BA44DDE833EC3CA733B8587E /* ProfileViewController.swift in Sources */,
 				5C4A7E1D2B8F4C6A9D3E0F12 /* ShareCardViewController.swift in Sources */,
+				A6E0B1A1C0DE4A6E00000001 /* AgeBracket.swift in Sources */,
+				A6E0B1A1C0DE4A6E00000003 /* AgeGate.swift in Sources */,
 				E667FBD6D86994182B322D88 /* GadgetRules.swift in Sources */,
 				9103AF70BD44349EDED1013C /* GadgetService.swift in Sources */,
 				F668ADDF1ED7381CAAACA507 /* HiveTx.swift in Sources */,
@@ -2481,6 +2493,11 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.1.8;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-weak_framework",
+					DeclaredAgeRange,
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.Actifit.fitnesstracker;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -2508,6 +2525,11 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.1.8;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-weak_framework",
+					DeclaredAgeRange,
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.Actifit.fitnesstracker;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
