@@ -15,6 +15,7 @@ TEST_FILES   = ["ActifitTests/ArenaLogicTests.swift", "ActifitTests/FriendsLogic
                 "ActifitTests/GadgetRulesTests.swift", "ActifitTests/WorkoutLogicTests.swift", "ActifitTests/ArenaRoutineTests.swift",
                 "ActifitTests/BadgeWaveTests.swift", "ActifitTests/PhishingTests.swift",
                 "ActifitTests/ArenaSpotlightQualityTests.swift", "ActifitTests/SettingsLogicTests.swift",
+                "ActifitTests/ArenaFeaturedTests.swift",
                 "ActifitTests/StoredSecretTests.swift",
                 "ActifitTests/AgeBracketTests.swift"]
 APP_SOURCES  = [
@@ -24,6 +25,7 @@ APP_SOURCES  = [
   "Actifit/Controllers/Arena/ArenaText.swift",
   "Actifit/Controllers/Arena/ArenaSpotlightQuality.swift",
   "Actifit/Controllers/Arena/ArenaShare.swift",
+  "Actifit/Controllers/Arena/ArenaFeatured.swift",
   "Actifit/Controllers/Friends/FriendsLogic.swift",
   "Actifit/Hive/HiveTx.swift",
   "Actifit/Hive/GadgetRules.swift",
