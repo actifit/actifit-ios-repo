@@ -24,6 +24,8 @@ class AFAppDelegate: UIResponder, UIApplicationDelegate {
     /// (login, logout) still reach for it here.
     var window: UIWindow?
     let notificationCenter = UNUserNotificationCenter.current()
+    /// Set once askForNotifications has asked this run.
+    var askedForNotifications = false
     
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplicationLaunchOptionsKey: Any]?) -> Bool {
         UserDefaults.standard.secureActiveKeyAtLaunch()
@@ -42,7 +44,7 @@ class AFAppDelegate: UIResponder, UIApplicationDelegate {
         IQKeyboardManager.shared.enable = true
         PhishingList.start()
         DropDown.startListeningToKeyboard()
-        registerForPushNotifications()
+        // Notification permission is asked for after the age check (askForNotifications), not here.
         UIApplication.shared.applicationIconBadgeNumber = 0
         
         let config = Realm.Configuration(
@@ -83,15 +85,6 @@ class AFAppDelegate: UIResponder, UIApplicationDelegate {
         
         
         notificationCenter.delegate = self
-        
-        let options: UNAuthorizationOptions = [.alert, .sound, .badge]
-        
-        notificationCenter.requestAuthorization(options: options) {
-            (didAllow, error) in
-            if !didAllow {
-                print("User has declined notifications")
-            }
-        }
 
         // The window and the splash come from SceneDelegate (attachWindow) once the scene connects.
         TokenManager.shared.refreshToken()
@@ -257,6 +250,15 @@ class AFAppDelegate: UIResponder, UIApplicationDelegate {
 }
 
 extension AFAppDelegate:MessagingDelegate{
+    
+    /// Asks for notification permission (and registers for push) once per run, only after this
+    /// run's age check let the app through (AgeGate.atLaunch). An under-18 is never asked: iOS
+    /// shows an alert left unanswered again on later launches, which would cover the block screen.
+    func askForNotifications() {
+        guard !askedForNotifications, !AgeGate.mustBlock else { return }
+        askedForNotifications = true
+        registerForPushNotifications()
+    }
     
     func registerForPushNotifications() {
         UNUserNotificationCenter.current() // 1

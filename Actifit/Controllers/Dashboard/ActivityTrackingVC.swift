@@ -102,7 +102,9 @@ class ActivityTrackingVC: UIViewController, UIImagePickerControllerDelegate,UINa
   var startDate = Date()
   var timer : Timer?
   var timerAfterFifteen : Timer?
-  let album = ActifitAlbum()
+  // Lazy: creating it asks for photo access, so that waits until a photo is saved rather than
+  // popping up at launch (over the under-18 block screen too).
+  lazy var album = ActifitAlbum()
 //  var stepsArray = [Double]()
   var timeIntervel = [String]()
   var timeArray: [String] = []
