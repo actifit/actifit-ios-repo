@@ -427,6 +427,7 @@ final class AgeBlockedViewController: UIViewController {
     static let telegramURL = URL(string: "https://t.me/actifit")!
     /// Discord and Telegram side by side; stacked at accessibility text sizes so neither is cut off.
     private let channels = UIStackView()
+    private let scroll = UIScrollView()
     /// Puts the address back after "copied"; a new tap replaces it so each message gets its 2 s.
     private var restoreTitle: DispatchWorkItem?
 
@@ -470,14 +471,41 @@ final class AgeBlockedViewController: UIViewController {
         stack.setCustomSpacing(8, after: contact)
         stack.setCustomSpacing(12, after: email)
         stack.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(stack)
+        // Large text on a small iPhone makes the stack taller than the screen: it scrolls then, so
+        // the contact links (the only way out for an adult blocked by mistake) stay reachable.
+        // Otherwise the content is at least screen high and the stack sits centred, as before.
+        scroll.contentInsetAdjustmentBehavior = .never
+        scroll.translatesAutoresizingMaskIntoConstraints = false
+        let content = UIView()
+        content.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(scroll)
+        scroll.addSubview(content)
+        content.addSubview(stack)
         NSLayoutConstraint.activate([
+            scroll.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+            scroll.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
+            scroll.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            scroll.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            content.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor),
+            content.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor),
+            content.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor),
+            content.trailingAnchor.constraint(equalTo: scroll.contentLayoutGuide.trailingAnchor),
+            content.widthAnchor.constraint(equalTo: scroll.frameLayoutGuide.widthAnchor),
+            content.heightAnchor.constraint(greaterThanOrEqualTo: scroll.frameLayoutGuide.heightAnchor),
             logo.widthAnchor.constraint(equalToConstant: 96),
             logo.heightAnchor.constraint(equalToConstant: 96),
-            stack.centerYAnchor.constraint(equalTo: view.centerYAnchor),
+            stack.centerYAnchor.constraint(equalTo: content.centerYAnchor),
+            stack.topAnchor.constraint(greaterThanOrEqualTo: content.topAnchor, constant: 16),
+            stack.bottomAnchor.constraint(lessThanOrEqualTo: content.bottomAnchor, constant: -16),
             stack.leadingAnchor.constraint(equalTo: view.layoutMarginsGuide.leadingAnchor, constant: 16),
             stack.trailingAnchor.constraint(equalTo: view.layoutMarginsGuide.trailingAnchor, constant: -16)
         ])
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        // a hint that more is below when the links don't all fit
+        if scroll.contentSize.height > scroll.bounds.height { scroll.flashScrollIndicators() }
     }
 
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
