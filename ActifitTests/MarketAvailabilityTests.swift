@@ -330,7 +330,7 @@ final class MarketAvailabilityTests: XCTestCase {
         XCTAssertNil(MarketAvailability.buyCheckAnswer(nil))
     }
 
-    /// Answers are kept five minutes (the 60-a-minute limit is shared with HIVE price quotes).
+    /// Answers are kept five minutes (the route allows 60 calls a minute per IP).
     func testBuyCheckCache() {
         let cache = MarketBuyCheckCache()
         let t0 = boxingDay

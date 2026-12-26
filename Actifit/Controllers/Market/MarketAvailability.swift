@@ -188,8 +188,8 @@ enum MarketAvailability {
     }
 }
 
-/// /productBuyCheck answers kept for five minutes: the route's 60-a-minute limit is shared with
-/// the HIVE price quote. Keyed by user and gadget. No verdict (a rate-limit page,
+/// /productBuyCheck answers kept for five minutes: the route allows 60 calls a minute per IP across
+/// all gadgets. Keyed by user and gadget. No verdict (a rate-limit page,
 /// "requirements_unavailable", no reply) is kept for a minute, so the gadget isn't asked again on
 /// every sort tap or reload; it reads as no answer, which keeps the gadget listed.
 final class MarketBuyCheckCache {
@@ -237,7 +237,7 @@ final class MarketBuyCheckCache {
         answers[k] = (buyable, now)
     }
 
-    /// The bot answered 429: the limit is per IP and shared with HIVE quotes, so the whole
+    /// The bot answered 429: the limit is per IP across all gadgets, so the whole
     /// background asking stops for a minute, not just this gadget.
     func noteRateLimited(now: Date = Date()) {
         lock.lock(); defer { lock.unlock() }

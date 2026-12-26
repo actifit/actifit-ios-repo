@@ -436,7 +436,7 @@ final class MarketViewController: UIViewController {
     }
 
     /// An Arena Challenge requirement is known only from /productBuyCheck (60 calls a minute per
-    /// IP, shared with the HIVE price quote): asked only with the filter on, only for a gadget that
+    /// IP, across all gadgets): asked only with the filter on, only for a gadget that
     /// would otherwise show as buyable, and kept for five minutes (a reply with no verdict for one
     /// minute, so a rate-limited gadget isn't asked again on every sort tap: MarketBuyCheckCache).
     private func askServer(_ context: MarketAvailability.Context) {
@@ -489,8 +489,8 @@ final class MarketViewController: UIViewController {
         stack.translatesAutoresizingMaskIntoConstraints = false
         emptyFilterView.addSubview(stack)
         NSLayoutConstraint.activate([
-            stack.leadingAnchor.constraint(equalTo: emptyFilterView.leadingAnchor, constant: 32),
-            stack.trailingAnchor.constraint(equalTo: emptyFilterView.trailingAnchor, constant: -32),
+            stack.leadingAnchor.constraint(equalTo: emptyFilterView.safeAreaLayoutGuide.leadingAnchor, constant: 32),
+            stack.trailingAnchor.constraint(equalTo: emptyFilterView.safeAreaLayoutGuide.trailingAnchor, constant: -32),
             stack.topAnchor.constraint(equalTo: emptyFilterView.topAnchor, constant: 60)
         ])
     }
