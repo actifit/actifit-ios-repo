@@ -120,10 +120,20 @@ enum ArenaText {
     static var myUnranked: String { return Copy.text("arena_my_unranked", "You are not on the board yet.") }
     static var reportCounts: String { return Copy.text("arena_report_counts", "This report counts toward your Arena challenges once it is verified.") }
 
-    static var featuredLabel: String { return Copy.text("arena_featured_label", "Ending soon") }
-    static var featuredJoin: String { return Copy.text("arena_featured_join", "Free to join. Get in before the clock runs out.") }
-    static var featuredJoined: String { return Copy.text("arena_featured_joined", "You're in. Post today's report so it counts.") }
+    // The featured challenge at the top of the Open tab (same keys as Android).
+    static var featuredLive: String { return Copy.text("arena_featured_live", "Live now") }
+    static func featuredPrizes(_ prizes: String) -> String { return Copy.format("arena_featured_prizes", "Prizes: %1$@", prizes) }
+    static func featuredLine(_ line: ArenaFeatured.Line) -> String {
+        switch line {
+        case .join: return Copy.text("arena_featured_join", "Free to join. Get in before the clock runs out.")
+        case .joinUpcoming: return Copy.text("arena_featured_join_upcoming", "Free to join. Join now and you're in from day one.")
+        case .joined: return Copy.text("arena_featured_joined", "You're in. Post today's report so it counts.")
+        case .joinedUpcoming: return Copy.text("arena_featured_joined_upcoming", "You're in. It starts soon.")
+        case .joinedRoutine: return Copy.text("arena_featured_joined_routine", "You're in. Do the routine, then check in.")
+        }
+    }
     static func endsInClock(_ clock: String) -> String { return Copy.format("arena_ends_in_clock", "Ends in %1$@", clock) }
+    static func startsInClock(_ clock: String) -> String { return Copy.format("arena_starts_in_clock", "Starts in %1$@", clock) }
 
     static var homeNoScore: String { return Copy.text("arena_home_no_score", "No score yet. Post today's report to get on the board.") }
     static var homeJoinTitle: String { return Copy.text("arena_home_join_title", "Join a challenge") }

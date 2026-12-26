@@ -241,6 +241,12 @@
 "arena_fair_play" = "पुरस्कार अर्जित AFIT और संग्रहणीय बैज हैं — प्रवेश मुफ़्त, नतीजा सत्यापित गतिविधि से तय, जीतने के लिए भुगतान कभी नहीं।";
 "arena_featured_join" = "जॉइन करना मुफ़्त है। समय खत्म होने से पहले शामिल हों।";
 "arena_featured_joined" = "आप शामिल हैं। आज की रिपोर्ट पोस्ट करें ताकि वह गिनी जाए।";
+"arena_featured_live" = "अभी लाइव";
+"arena_featured_prizes" = "इनाम: %1$@";
+"arena_featured_join_upcoming" = "शामिल होना मुफ़्त है। अभी जुड़ें और पहले दिन से शामिल रहें।";
+"arena_featured_joined_upcoming" = "आप शामिल हैं। यह जल्द शुरू होगा।";
+"arena_featured_joined_routine" = "आप शामिल हैं। रूटीन करें, फिर चेक-इन करें।";
+"arena_starts_in_clock" = "%1$@ में शुरू";
 "arena_featured_label" = "जल्द समाप्त";
 "arena_home_join_title" = "कोई चुनौती जॉइन करें";
 "arena_home_no_score" = "अभी कोई स्कोर नहीं — बोर्ड पर आने के लिए आज की रिपोर्ट पोस्ट करें।";

@@ -252,6 +252,8 @@
 		A3941955A649E655D1576DC1 /* ArenaRoutine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7327F226F109353EBA4C73C4 /* ArenaRoutine.swift */; };
 		0E4B9EF2DF60E8ABA6C0F147 /* ArenaSpotlightQuality.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09BB5872808F5BDFE22A2561 /* ArenaSpotlightQuality.swift */; };
 		A4D5876FD6D2BC6F53A0E9B1 /* ArenaShare.swift in Sources */ = {isa = PBXBuildFile; fileRef = 154E09C84E80D01BB3F8EC4C /* ArenaShare.swift */; };
+		FCFFF80ED1E84E61F7558CE6 /* ArenaFeaturedCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E845E6771662317D4CA354A /* ArenaFeaturedCardView.swift */; };
+		A463280B4D5313E957FF2C2B /* ArenaFeatured.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5C7513228691303942A41CF /* ArenaFeatured.swift */; };
 		3FFF623E55B5A44F95DB9A81 /* ArenaShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02646DF37DD4E2CF0B533AFB /* ArenaShareViewController.swift */; };
 		485C0E876E5860DB84BA811A /* ArenaRoutinePlayerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58E417874B6AFB45E158FB48 /* ArenaRoutinePlayerViewController.swift */; };
 		61D1915FD6E1724A1DB0F6A1 /* BadgeWave.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02B111180B0D1B095A12002C /* BadgeWave.swift */; };
@@ -546,6 +548,8 @@
 		7327F226F109353EBA4C73C4 /* ArenaRoutine.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ArenaRoutine.swift; path = Actifit/Controllers/Arena/ArenaRoutine.swift; sourceTree = "<group>"; };
 		09BB5872808F5BDFE22A2561 /* ArenaSpotlightQuality.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ArenaSpotlightQuality.swift; path = Actifit/Controllers/Arena/ArenaSpotlightQuality.swift; sourceTree = "<group>"; };
 		154E09C84E80D01BB3F8EC4C /* ArenaShare.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ArenaShare.swift; path = Actifit/Controllers/Arena/ArenaShare.swift; sourceTree = "<group>"; };
+		1E845E6771662317D4CA354A /* ArenaFeaturedCardView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ArenaFeaturedCardView.swift; path = Actifit/Controllers/Arena/ArenaFeaturedCardView.swift; sourceTree = "<group>"; };
+		F5C7513228691303942A41CF /* ArenaFeatured.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ArenaFeatured.swift; path = Actifit/Controllers/Arena/ArenaFeatured.swift; sourceTree = "<group>"; };
 		02646DF37DD4E2CF0B533AFB /* ArenaShareViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ArenaShareViewController.swift; path = Actifit/Controllers/Arena/ArenaShareViewController.swift; sourceTree = "<group>"; };
 		58E417874B6AFB45E158FB48 /* ArenaRoutinePlayerViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ArenaRoutinePlayerViewController.swift; path = Actifit/Controllers/Arena/ArenaRoutinePlayerViewController.swift; sourceTree = "<group>"; };
 		02B111180B0D1B095A12002C /* BadgeWave.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = BadgeWave.swift; path = Actifit/Controllers/Badges/BadgeWave.swift; sourceTree = "<group>"; };
@@ -1734,6 +1738,8 @@
 				7327F226F109353EBA4C73C4 /* ArenaRoutine.swift */,
 				09BB5872808F5BDFE22A2561 /* ArenaSpotlightQuality.swift */,
 				154E09C84E80D01BB3F8EC4C /* ArenaShare.swift */,
+				1E845E6771662317D4CA354A /* ArenaFeaturedCardView.swift */,
+				F5C7513228691303942A41CF /* ArenaFeatured.swift */,
 				02646DF37DD4E2CF0B533AFB /* ArenaShareViewController.swift */,
 				58E417874B6AFB45E158FB48 /* ArenaRoutinePlayerViewController.swift */,
 				02B111180B0D1B095A12002C /* BadgeWave.swift */,
@@ -2270,6 +2276,8 @@
 				A3941955A649E655D1576DC1 /* ArenaRoutine.swift in Sources */,
 				0E4B9EF2DF60E8ABA6C0F147 /* ArenaSpotlightQuality.swift in Sources */,
 				A4D5876FD6D2BC6F53A0E9B1 /* ArenaShare.swift in Sources */,
+				FCFFF80ED1E84E61F7558CE6 /* ArenaFeaturedCardView.swift in Sources */,
+				A463280B4D5313E957FF2C2B /* ArenaFeatured.swift in Sources */,
 				3FFF623E55B5A44F95DB9A81 /* ArenaShareViewController.swift in Sources */,
 				485C0E876E5860DB84BA811A /* ArenaRoutinePlayerViewController.swift in Sources */,
 				61D1915FD6E1724A1DB0F6A1 /* BadgeWave.swift in Sources */,

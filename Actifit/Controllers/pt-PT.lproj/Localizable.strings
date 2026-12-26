@@ -281,6 +281,12 @@
 "arena_fair_play" = "As recompensas são AFIT ganhos e emblemas colecionáveis — entrada gratuita, decidido pela atividade verificada, nunca pagar para ganhar.";
 "arena_featured_join" = "Grátis. Entre antes que o tempo acabe.";
 "arena_featured_joined" = "Já está a participar. Publique o relatório de hoje para que conte.";
+"arena_featured_live" = "A decorrer";
+"arena_featured_prizes" = "Prémios: %1$@";
+"arena_featured_join_upcoming" = "Participar é grátis. Junte-se agora e participe desde o primeiro dia.";
+"arena_featured_joined_upcoming" = "Já está a participar. Começa em breve.";
+"arena_featured_joined_routine" = "Já está a participar. Faça a rotina e depois faça o check-in.";
+"arena_starts_in_clock" = "Começa em %1$@";
 "arena_featured_label" = "A terminar";
 "arena_home_join_title" = "Participe num desafio";
 "arena_home_no_score" = "Ainda sem pontuação: publique o relatório de hoje para entrar na tabela.";

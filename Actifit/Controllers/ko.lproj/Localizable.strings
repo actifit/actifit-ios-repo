@@ -221,6 +221,12 @@
 "arena_fair_play" = "보상은 획득한 AFIT와 수집용 배지입니다 — 무료 참가, 검증된 활동으로 결정되며 절대 돈으로 이길 수 없습니다.";
 "arena_featured_join" = "무료로 참여하세요. 시간이 끝나기 전에 들어오세요.";
 "arena_featured_joined" = "참여 중입니다. 오늘 리포트를 게시해야 집계됩니다.";
+"arena_featured_live" = "진행 중";
+"arena_featured_prizes" = "보상: %1$@";
+"arena_featured_join_upcoming" = "무료로 참여하세요. 지금 참여하면 첫날부터 함께합니다.";
+"arena_featured_joined_upcoming" = "참여 중입니다. 곧 시작됩니다.";
+"arena_featured_joined_routine" = "참여 중입니다. 루틴을 한 뒤 체크인하세요.";
+"arena_starts_in_clock" = "%1$@ 후 시작";
 "arena_featured_label" = "곧 종료";
 "arena_home_join_title" = "챌린지에 참여하세요";
 "arena_home_no_score" = "아직 점수가 없습니다 — 오늘의 리포트를 게시하고 순위표에 오르세요.";

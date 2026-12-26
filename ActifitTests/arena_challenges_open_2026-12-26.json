@@ -1,0 +1,412 @@
+[
+ {
+  "_id": "6b193c4c20de57b902d1c048",
+  "id": "def_hold_strong",
+  "v": 1,
+  "type": "daily_focus",
+  "title": "Hold Strong",
+  "state": "open",
+  "origin_tier": "official",
+  "visibility": "public",
+  "community": null,
+  "participants_kind": "user",
+  "window": {
+   "start": "2027-01-04T00:00:00.000Z",
+   "end": "2027-02-01T00:00:00.000Z",
+   "tz": "UTC"
+  },
+  "entry": {
+   "mode": "free"
+  },
+  "scoring": {
+   "metric": "routine_sessions",
+   "rule": "threshold",
+   "threshold": 10
+  },
+  "routine_id": "hold_strong_v1",
+  "schedule": {
+   "days": [
+    "mon",
+    "wed",
+    "fri"
+   ],
+   "sessions": 12
+  },
+  "rewards": {
+   "afit": 0,
+   "badges": [
+    "hold_strong"
+   ]
+  },
+  "badge_rule": "all",
+  "pool_ref": null,
+  "parent_id": null,
+  "tagline": "Four weeks of strength holds, three short sessions a week.",
+  "how_it_works": "Every Monday, Wednesday and Friday, do the hold routine at your level, then tap Check in. Sessions count on those UTC days only, from 4 to 31 January. Complete any 10 of the 12 sessions to finish. Older app versions do not show the routine player yet: update the app, or do the routine and check in at https://actifit.io/arena/def_hold_strong",
+  "prize_summary": "Every finisher earns the Hold Strong badge.",
+  "recurrence": "Series",
+  "art": "hold-strong",
+  "created_by": "actifit",
+  "source": {
+   "trx_id": "2bde98cd0ea3eaa6385f0e5611b3e670e455caa5",
+   "block_num": 112371939
+  },
+  "audit": {
+   "created_at": "2026-12-09T11:32:27"
+  }
+ },
+ {
+  "_id": "6b287438a18b021cde795b23",
+  "id": "def_mobility_14d@2026-12-21",
+  "v": 1,
+  "type": "daily_focus",
+  "title": "14-Day Mobility Challenge",
+  "state": "open",
+  "origin_tier": "official",
+  "visibility": "public",
+  "community": null,
+  "participants_kind": "user",
+  "window": {
+   "start": "2026-12-21T00:00:00.000Z",
+   "end": "2027-01-04T00:00:00.000Z",
+   "tz": "UTC"
+  },
+  "entry": {
+   "mode": "free"
+  },
+  "scoring": {
+   "metric": "routine_completion",
+   "rule": "threshold",
+   "threshold": 10
+  },
+  "rewards": {
+   "afit": 0,
+   "badges": [
+    "mobility_14d"
+   ]
+  },
+  "badge_rule": "all",
+  "pool_ref": null,
+  "parent_id": "def_mobility_14d",
+  "tagline": "Five couch-based mobility moves a day for 14 days.",
+  "how_it_works": "Do the daily routine, then tap Check in. One check-in counts per UTC day. Each round starts at 00:00 UTC. Complete any 10 of the 14 days to finish, so a few missed days are fine.",
+  "prize_summary": "Every finisher earns the 14-Day Mobility badge.",
+  "recurrence": "Seasonal",
+  "art": "mobility-14d",
+  "created_by": "actifit",
+  "source": {
+   "trx_id": "43eef1716455d17f88b3a7a689b8a55019d2268c",
+   "block_num": 112703520
+  },
+  "audit": {
+   "created_at": "2026-12-21T00:35:03"
+  }
+ },
+ {
+  "_id": "6b29bf6060272ffc6f26cfbb",
+  "id": "def_hops_28d",
+  "v": 1,
+  "type": "daily_focus",
+  "title": "Daily Hops",
+  "state": "open",
+  "origin_tier": "official",
+  "visibility": "public",
+  "community": null,
+  "participants_kind": "user",
+  "window": {
+   "start": "2027-02-01T00:00:00.000Z",
+   "end": "2027-03-01T00:00:00.000Z",
+   "tz": "UTC"
+  },
+  "entry": {
+   "mode": "free"
+  },
+  "scoring": {
+   "metric": "routine_sessions",
+   "rule": "threshold",
+   "threshold": 20
+  },
+  "routine_id": "daily_hops_v1",
+  "schedule": {
+   "days": [
+    "mon",
+    "tue",
+    "wed",
+    "thu",
+    "fri",
+    "sat",
+    "sun"
+   ],
+   "sessions": 28
+  },
+  "rewards": {
+   "afit": 0,
+   "badges": [
+    "daily_hops"
+   ]
+  },
+  "badge_rule": "all",
+  "pool_ref": null,
+  "parent_id": null,
+  "tagline": "A few minutes of hops a day for 28 days: springier calves, steadier ankles.",
+  "how_it_works": "Every day, do the hop routine at your level, then tap Check in. One session counts per UTC day, from 1 to 28 February. Complete any 20 of the 28 days to finish, so rest days are fine. Self-test: on day 1 and day 28, count how many clean two-leg pogo hops you can do in 20 seconds and compare (just for you; it is not recorded). Fasting? Do the routine after iftar, or pick an easier level. Older app versions do not show the routine player yet: update the app, or do the routine and check in at https://actifit.io/arena/def_hops_28d",
+  "prize_summary": "Every finisher earns the Daily Hops badge.",
+  "recurrence": "Series",
+  "art": "daily-hops",
+  "created_by": "actifit",
+  "source": {
+   "trx_id": "79b27ea1db8d8aa8f2e76f748525cf6c3085d370",
+   "block_num": 112731704
+  },
+  "audit": {
+   "created_at": "2026-12-22T00:07:57"
+  }
+ },
+ {
+  "_id": "6b2e7110cef5b4a0108a1ddb",
+  "id": "def_daily_focus@2026-12-25",
+  "v": 1,
+  "type": "daily_focus",
+  "title": "Daily Focus Goal",
+  "state": "open",
+  "origin_tier": "official",
+  "visibility": "public",
+  "community": null,
+  "participants_kind": "user",
+  "window": {
+   "start": "2026-12-25T13:06:26.509Z",
+   "end": "2026-12-26T13:06:26.509Z",
+   "tz": "UTC"
+  },
+  "entry": {
+   "mode": "free"
+  },
+  "scoring": {
+   "metric": "goal_hit",
+   "rule": "threshold",
+   "threshold": 5000
+  },
+  "rewards": null,
+  "badge_rule": null,
+  "pool_ref": null,
+  "parent_id": "def_daily_focus",
+  "tagline": "Hit your daily step goal and keep your streak alive.",
+  "how_it_works": "Reach the daily target to clear the challenge. It resets every day, so consistency is everything.",
+  "prize_summary": "Collect AFIT for every day you reach your goal.",
+  "recurrence": "Daily",
+  "art": "daily-focus",
+  "created_by": "actifit",
+  "source": {
+   "trx_id": "7752f9db36f0e36ffbfad07d74152188d88f9b62",
+   "block_num": 112833992
+  },
+  "audit": {
+   "created_at": "2026-12-25T13:35:09"
+  }
+ },
+ {
+  "_id": "6b22939d2a0356b0b0b52c51",
+  "id": "def_season_ladder@2026-12-16",
+  "v": 1,
+  "type": "league_fixture",
+  "title": "Season Ladder",
+  "state": "open",
+  "origin_tier": "official",
+  "visibility": "public",
+  "community": null,
+  "participants_kind": "user",
+  "window": {
+   "start": "2026-12-16T13:06:26.509Z",
+   "end": "2026-12-30T13:06:26.509Z",
+   "tz": "UTC"
+  },
+  "entry": {
+   "mode": "free"
+  },
+  "scoring": {
+   "metric": "activity_count",
+   "rule": "max"
+  },
+  "rewards": null,
+  "badge_rule": null,
+  "pool_ref": null,
+  "parent_id": "def_season_ladder",
+  "tagline": "A two-week climb to the top of the ladder.",
+  "how_it_works": "Your verified activity accumulates across the whole season. Finish high on the ladder to reach the podium.",
+  "prize_summary": "Season AFIT rewards plus podium recognition for the top finishers.",
+  "recurrence": "Seasonal",
+  "art": "season-ladder",
+  "created_by": "actifit",
+  "source": {
+   "trx_id": "d51cc8f63b3dba1978ad27696c2ae58a0dbf1755",
+   "block_num": 112575465
+  },
+  "audit": {
+   "created_at": "2026-12-16T13:35:21"
+  }
+ },
+ {
+  "_id": "6b2bce1a0156aba6c0d8f49e",
+  "id": "def_weekly_step_league@2026-12-23",
+  "v": 1,
+  "type": "league_fixture",
+  "title": "Weekly Step League",
+  "state": "open",
+  "origin_tier": "official",
+  "visibility": "public",
+  "community": null,
+  "participants_kind": "user",
+  "window": {
+   "start": "2026-12-23T13:06:26.509Z",
+   "end": "2026-12-30T13:06:26.509Z",
+   "tz": "UTC"
+  },
+  "entry": {
+   "mode": "free"
+  },
+  "scoring": {
+   "metric": "activity_count",
+   "rule": "max"
+  },
+  "rewards": null,
+  "badge_rule": null,
+  "pool_ref": null,
+  "parent_id": "def_weekly_step_league",
+  "tagline": "Climb the weekly leaderboard by staying active every day.",
+  "how_it_works": "Every activity you log during the week counts toward your score. The most active members rise to the top of the league table.",
+  "prize_summary": "Earn AFIT and a featured spot on the weekly leaderboard.",
+  "recurrence": "Weekly",
+  "art": "step-league",
+  "created_by": "actifit",
+  "source": {
+   "trx_id": "d1036a2e75ad677127ba6b63eee3b981a53a142a",
+   "block_num": 112776537
+  },
+  "audit": {
+   "created_at": "2026-12-23T13:35:21"
+  }
+ },
+ {
+  "_id": "6b27d999a18b021cde795898",
+  "id": "def_weekend_warrior@2026-12-25",
+  "v": 1,
+  "type": "liveops",
+  "title": "Weekend Warrior",
+  "state": "open",
+  "origin_tier": "official",
+  "visibility": "public",
+  "community": null,
+  "participants_kind": "user",
+  "window": {
+   "start": "2026-12-25T13:06:26.509Z",
+   "end": "2026-12-27T13:06:26.509Z",
+   "tz": "UTC"
+  },
+  "entry": {
+   "mode": "free"
+  },
+  "scoring": {
+   "metric": "activity_count",
+   "rule": "max"
+  },
+  "rewards": null,
+  "badge_rule": null,
+  "pool_ref": null,
+  "parent_id": "def_weekend_warrior",
+  "tagline": "A 48-hour weekend blitz — go all out.",
+  "how_it_works": "A short, high-energy sprint across the weekend. Pack in as much activity as you can before it closes.",
+  "prize_summary": "Weekend AFIT rewards for the most active warriors.",
+  "recurrence": "Weekly",
+  "art": "weekend-warrior",
+  "created_by": "actifit",
+  "source": {
+   "trx_id": "0d7910ea958b5161d432c895fea3ac3c244e7119",
+   "block_num": 112690362
+  },
+  "audit": {
+   "created_at": "2026-12-20T13:35:18"
+  }
+ },
+ {
+  "_id": "6b2bbff70156aba6c0d8f464",
+  "id": "def_monthly_liveops@2026-12-22",
+  "v": 1,
+  "type": "liveops",
+  "title": "Monthly Live-Ops Event",
+  "state": "open",
+  "origin_tier": "official",
+  "visibility": "public",
+  "community": null,
+  "participants_kind": "user",
+  "window": {
+   "start": "2026-12-22T13:06:26.509Z",
+   "end": "2027-01-21T13:06:26.509Z",
+   "tz": "UTC"
+  },
+  "entry": {
+   "mode": "free"
+  },
+  "scoring": {
+   "metric": "activity_count",
+   "rule": "max"
+  },
+  "rewards": null,
+  "badge_rule": null,
+  "pool_ref": null,
+  "parent_id": "def_monthly_liveops",
+  "tagline": "A month-long event with milestones all the way to the finish.",
+  "how_it_works": "Hit milestones through the month and finish strong — a marathon, not a sprint.",
+  "prize_summary": "Milestone AFIT rewards plus a special monthly reward.",
+  "recurrence": "Monthly",
+  "art": "monthly-event",
+  "created_by": "actifit",
+  "source": {
+   "trx_id": "1ddefbcc4c6697dc7924a8b7eb9afb55331b4281",
+   "block_num": 112775333
+  },
+  "audit": {
+   "created_at": "2026-12-23T12:35:03"
+  }
+ },
+ {
+  "_id": "6b2bce240156aba6c0d8f4ba",
+  "id": "def_weekly_top_n@2026-12-23",
+  "v": 1,
+  "type": "liveops",
+  "title": "Weekly Global Top-N",
+  "state": "open",
+  "origin_tier": "official",
+  "visibility": "public",
+  "community": null,
+  "participants_kind": "user",
+  "window": {
+   "start": "2026-12-23T13:06:26.509Z",
+   "end": "2026-12-30T13:06:26.509Z",
+   "tz": "UTC"
+  },
+  "entry": {
+   "mode": "free"
+  },
+  "scoring": {
+   "metric": "activity_count",
+   "rule": "max"
+  },
+  "rewards": null,
+  "badge_rule": null,
+  "pool_ref": null,
+  "parent_id": "def_weekly_top_n",
+  "tagline": "Compete with the whole community to finish in the global Top-N.",
+  "how_it_works": "Everyone competes on one global board. Finish among the top ranks by the end of the week.",
+  "prize_summary": "Top finishers earn bonus AFIT.",
+  "recurrence": "Weekly",
+  "art": "global-top",
+  "created_by": "actifit",
+  "source": {
+   "trx_id": "139dd1bf6652ea8fcd1e730b88bddd17412417be",
+   "block_num": 112776540
+  },
+  "audit": {
+   "created_at": "2026-12-23T13:35:30"
+  }
+ }
+]
