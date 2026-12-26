@@ -386,9 +386,14 @@ enum AgeSignalEndpoint: Endpoint {
 }
 
 /// The one screen an under-18 user sees: a neutral line, no age field, no retry. Someone blocked
-/// by mistake gets the support address, which opens a new email (or is copied without a mail app).
+/// by mistake gets our public support channels: the email address, which opens a new email (or is
+/// copied without a mail app), and Discord and Telegram, which open outside the app.
 final class AgeBlockedViewController: UIViewController {
     static let supportEmail = "info@actifit.io"
+    static let discordURL = URL(string: "https://links.actifit.io/discord")!
+    static let telegramURL = URL(string: "https://t.me/actifit")!
+    /// Discord and Telegram side by side; stacked at accessibility text sizes so neither is cut off.
+    private let channels = UIStackView()
     /// Puts the address back after "copied"; a new tap replaces it so each message gets its 2 s.
     private var restoreTitle: DispatchWorkItem?
 
@@ -420,11 +425,17 @@ final class AgeBlockedViewController: UIViewController {
         email.titleLabel?.lineBreakMode = .byCharWrapping
         email.titleLabel?.textAlignment = .center
         email.addTarget(self, action: #selector(emailTapped(_:)), for: .touchUpInside)
-        let stack = UIStackView(arrangedSubviews: [logo, message, contact, email])
+        channels.addArrangedSubview(linkButton("Discord", #selector(discordTapped)))
+        channels.addArrangedSubview(linkButton("Telegram", #selector(telegramTapped)))
+        channels.alignment = .center
+        channels.spacing = 24
+        layoutChannels()
+        let stack = UIStackView(arrangedSubviews: [logo, message, contact, email, channels])
         stack.axis = .vertical
         stack.alignment = .center
         stack.spacing = 24
         stack.setCustomSpacing(8, after: contact)
+        stack.setCustomSpacing(12, after: email)
         stack.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(stack)
         NSLayoutConstraint.activate([
@@ -435,6 +446,28 @@ final class AgeBlockedViewController: UIViewController {
             stack.trailingAnchor.constraint(equalTo: view.layoutMarginsGuide.trailingAnchor, constant: -16)
         ])
     }
+
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        layoutChannels()
+    }
+
+    private func layoutChannels() {
+        channels.axis = traitCollection.preferredContentSizeCategory.isAccessibilityCategory ? .vertical : .horizontal
+    }
+
+    private func linkButton(_ title: String, _ action: Selector) -> UIButton {
+        let button = UIButton(type: .system)
+        button.setTitle(title, for: .normal)
+        button.titleLabel?.font = UIFont.preferredFont(forTextStyle: .headline)
+        button.titleLabel?.adjustsFontForContentSizeCategory = true
+        button.addTarget(self, action: action, for: .touchUpInside)
+        return button
+    }
+
+    @objc private func discordTapped() { UIApplication.shared.open(Self.discordURL, options: [:]) }
+
+    @objc private func telegramTapped() { UIApplication.shared.open(Self.telegramURL, options: [:]) }
 
     /// Opens a new email to support; with no mail app, copies the address and says so briefly.
     @objc private func emailTapped(_ sender: UIButton) {
