@@ -456,7 +456,8 @@ final class AgeBlockedViewController: UIViewController {
         email.titleLabel?.font = UIFont.preferredFont(forTextStyle: .headline)
         email.titleLabel?.adjustsFontForContentSizeCategory = true
         email.titleLabel?.numberOfLines = 0
-        email.titleLabel?.lineBreakMode = .byCharWrapping
+        // words stay whole in "Email address copied"; the address alone still breaks where it must
+        email.titleLabel?.lineBreakMode = .byWordWrapping
         email.titleLabel?.textAlignment = .center
         email.addTarget(self, action: #selector(emailTapped(_:)), for: .touchUpInside)
         channels.addArrangedSubview(linkButton("Discord", #selector(discordTapped)))
@@ -481,11 +482,15 @@ final class AgeBlockedViewController: UIViewController {
         view.addSubview(scroll)
         scroll.addSubview(content)
         content.addSubview(stack)
+        // the ">=" below only sets a floor; this holds the content at the smallest height that fits
+        let fill = content.heightAnchor.constraint(equalTo: scroll.frameLayoutGuide.heightAnchor)
+        fill.priority = .defaultLow
         NSLayoutConstraint.activate([
+            fill,
             scroll.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
             scroll.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
-            scroll.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            scroll.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            scroll.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
+            scroll.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
             content.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor),
             content.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor),
             content.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor),
@@ -494,6 +499,8 @@ final class AgeBlockedViewController: UIViewController {
             content.heightAnchor.constraint(greaterThanOrEqualTo: scroll.frameLayoutGuide.heightAnchor),
             logo.widthAnchor.constraint(equalToConstant: 96),
             logo.heightAnchor.constraint(equalToConstant: 96),
+            // a system button keeps a one-line height when its title wraps (320 pt wide, largest text)
+            email.heightAnchor.constraint(greaterThanOrEqualTo: email.titleLabel!.heightAnchor),
             stack.centerYAnchor.constraint(equalTo: content.centerYAnchor),
             stack.topAnchor.constraint(greaterThanOrEqualTo: content.topAnchor, constant: 16),
             stack.bottomAnchor.constraint(lessThanOrEqualTo: content.bottomAnchor, constant: -16),
@@ -504,13 +511,21 @@ final class AgeBlockedViewController: UIViewController {
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        // a hint that more is below when the links don't all fit
-        if scroll.contentSize.height > scroll.bounds.height { scroll.flashScrollIndicators() }
+        flashIfOverflowing()
     }
 
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
         super.traitCollectionDidChange(previousTraitCollection)
         layoutChannels()
+        if previousTraitCollection?.preferredContentSizeCategory != traitCollection.preferredContentSizeCategory {
+            view.layoutIfNeeded()
+            flashIfOverflowing()
+        }
+    }
+
+    /// A hint that more is below when the links don't all fit.
+    private func flashIfOverflowing() {
+        if scroll.contentSize.height > scroll.bounds.height { scroll.flashScrollIndicators() }
     }
 
     private func layoutChannels() {
