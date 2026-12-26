@@ -206,8 +206,10 @@ enum AgeGate {
             } else if keyWindow()?.rootViewController is AgeBlockedViewController {
                 // flagged on an earlier run, and iOS now says 18+ (the flag is cleared)
                 (UIApplication.shared.delegate as? AFAppDelegate)?.swapToMainRoot()
-            } else if User.current() != nil {
-                reportIfNeeded()
+            } else {
+                // Let through: only now ask for notifications, so an under-18 is never asked
+                (UIApplication.shared.delegate as? AFAppDelegate)?.askForNotifications()
+                if User.current() != nil { reportIfNeeded() }
             }
         }
     }

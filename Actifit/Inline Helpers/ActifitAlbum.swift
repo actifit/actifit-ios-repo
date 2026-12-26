@@ -10,6 +10,8 @@ class ActifitAlbum: NSObject {
     var assetCollection: PHAssetCollection!
     // photos taken before the album exists (the first save on a new install): saved once it is made
     private var pendingImages: [UIImage] = []
+    // an album is being made right now (photos wait for it)
+    private var creating = false
     
     override init() {
         super.init()
@@ -54,18 +56,26 @@ class ActifitAlbum: NSObject {
     }
     
     func createAlbum() {
-        PHPhotoLibrary.shared().performChanges({
-            PHAssetCollectionChangeRequest.creationRequestForAssetCollection(withTitle: ActifitAlbum.albumName)   // create an asset collection with the album name
-        }) { success, error in
-            DispatchQueue.main.async {
-                if success {
-                    self.assetCollection = self.fetchAssetCollectionForAlbum()
-                } else {
-                    print("error \(String(describing: error))")
+        DispatchQueue.main.async {
+            if self.creating || self.assetCollection != nil { return }
+            self.creating = true
+            var albumId: String?
+            PHPhotoLibrary.shared().performChanges({
+                let request = PHAssetCollectionChangeRequest.creationRequestForAssetCollection(withTitle: ActifitAlbum.albumName)   // create an asset collection with the album name
+                albumId = request.placeholderForCreatedAssetCollection.localIdentifier
+            }) { success, error in
+                DispatchQueue.main.async {
+                    self.creating = false
+                    if success, let id = albumId {
+                        self.assetCollection = PHAssetCollection.fetchAssetCollections(withLocalIdentifiers: [id], options: nil).firstObject
+                    } else {
+                        print("error \(String(describing: error))")
+                    }
+                    // saved into the album, or dropped when it could not be made (never kept waiting)
+                    let waiting = self.pendingImages
+                    self.pendingImages = []
+                    if self.assetCollection != nil { waiting.forEach { self.save(image: $0) } }
                 }
-                let waiting = self.pendingImages
-                self.pendingImages = []
-                if self.assetCollection != nil { waiting.forEach { self.save(image: $0) } }
             }
         }
     }
@@ -86,7 +96,20 @@ class ActifitAlbum: NSObject {
             // the album is still being made (it starts when photo access is granted): save it then,
             // unless access is refused, when nothing can be saved
             let status = PHPhotoLibrary.authorizationStatus()
-            if status != .denied && status != .restricted { pendingImages.append(image) }
+            if status == .denied || status == .restricted { return }
+            pendingImages.append(image)
+            // access is there but no album (an earlier attempt failed): make it now; photos taken
+            // before access was decided wait for the access answer instead
+            if status == .authorized {
+                if let existing = fetchAssetCollectionForAlbum() {
+                    assetCollection = existing
+                    let waiting = pendingImages
+                    pendingImages = []
+                    waiting.forEach { save(image: $0) }
+                } else {
+                    createAlbum()
+                }
+            }
             return
         }
         
