@@ -63,6 +63,8 @@ final class MarketProduct {
     let boosts: [MarketBoost]
     var requirements: [MarketRequirement]
     let isFriendRewarding: Bool
+    /// The /products entry as the API sent it, for the "Available to me" filter (MarketAvailability).
+    let raw: [String: Any]
 
     // Runtime state
     var allReqtsMet: Bool = true
@@ -88,6 +90,7 @@ final class MarketProduct {
         guard let id = dict["_id"] as? String,
               let type = dict["type"] as? String else { return nil }
         self.id = id
+        self.raw = dict
         self.name = dict["name"] as? String ?? ""
         self.type = type
         self.image = dict["image"] as? String ?? ""
@@ -149,7 +152,8 @@ final class MarketProduct {
                 guard let item = r["item"] as? String else { continue }
                 let level = "\(r["level"] ?? "")"
                 let count = "\(r["count"] ?? "")"
-                let isAfit = r["AFIT"] != nil
+                // The server's form is {item: "AFIT", count}; an old AFIT key still counts.
+                let isAfit = MarketAvailability.isAfitRequirement(r)
                 let text = GadgetDisplay.requirement(item: item, level: level, count: count, isAfit: isAfit)
                 reqs.append(MarketRequirement(item: item, level: level, count: count, isAfit: isAfit, met: false, displayText: text))
             }
@@ -164,7 +168,16 @@ final class MarketViewController: UIViewController {
 
     private let tableView = UITableView(frame: .zero, style: .plain)
     private let holidaySnow = HolidaySnowView()
+    /// Every gadget the Market lists; `products` is what the "Available to me" filter shows of it.
+    private var allProducts: [MarketProduct] = []
     private var products: [MarketProduct] = []
+    /// The "Available to me" filter: off by default, remembered, logged-in users only.
+    private var availableOnly = false
+    private let availableButton = UIButton(type: .custom)
+    private let availableDivider = UIView()
+    private let emptyFilterView = UIView()
+    /// Gadgets whose /productBuyCheck is on its way, so each is asked once at a time.
+    private var askingServer = Set<String>()
 
     private var afitPrice: Double = 0
     private var afitBalance: Double = 0
@@ -190,16 +203,53 @@ final class MarketViewController: UIViewController {
     /// Sort chips under the header; the last choice is remembered.
     private let sortBar = UIScrollView()
     private var sortButtons: [UIButton] = []
+    /// The sort row's content and frame widths when it was last scrolled to its leading edge.
+    private var sortBarAlignedWidths: (content: CGFloat, frame: CGFloat) = (0, 0)
+    /// The layout direction the chip's insets were last set for (nil: not set yet).
+    private var availableInsetsRTL: Bool?
     private static let sortDefaultsKey = "market_sort"
     private var sort = GadgetDisplay.MarketSort(rawValue: UserDefaults.standard.string(forKey: MarketViewController.sortDefaultsKey) ?? "") ?? .seasonal
 
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .white
+        availableOnly = !username.isEmpty && UserDefaults.standard.bool(forKey: MarketAvailability.defaultsKey)
         setupHeader()
         setupSortBar()
         setupTable()
+        setupEmptyFilterView()
         loadEverything()
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        applyAvailableInsets()
+        showSortBarLeadingEdge()
+    }
+
+    /// The check icon sits on the chip's leading side, so the gap between it and the title is
+    /// mirrored right to left (edge insets are left/right, not leading/trailing). Set again only
+    /// when the direction changes, so layout doesn't loop.
+    private func applyAvailableInsets() {
+        let rtl = availableButton.effectiveUserInterfaceLayoutDirection == .rightToLeft
+        guard rtl != availableInsetsRTL else { return }
+        availableInsetsRTL = rtl
+        availableButton.contentEdgeInsets = rtl ? UIEdgeInsets(top: 6, left: 14, bottom: 6, right: 12)
+                                                : UIEdgeInsets(top: 6, left: 12, bottom: 6, right: 14)
+        availableButton.titleEdgeInsets = rtl ? UIEdgeInsets(top: 0, left: -4, bottom: 0, right: 4)
+                                              : UIEdgeInsets(top: 0, left: 4, bottom: 0, right: -4)
+    }
+
+    /// A scroll view opens at offset 0, its left end. Right to left (Arabic) the row starts at the
+    /// right, so the "Available to me" chip would open off-screen: scroll to the leading edge once
+    /// the row is laid out (again only if its width or the screen's changes).
+    private func showSortBarLeadingEdge() {
+        guard sortBar.effectiveUserInterfaceLayoutDirection == .rightToLeft else { return }
+        sortBar.layoutIfNeeded()   // its content size is set in its own layout pass
+        let content = sortBar.contentSize.width, frame = sortBar.bounds.width
+        guard content > 0, frame > 0, content != sortBarAlignedWidths.content || frame != sortBarAlignedWidths.frame else { return }
+        sortBarAlignedWidths = (content, frame)
+        sortBar.setContentOffset(CGPoint(x: max(0, content - frame), y: 0), animated: false)
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -264,6 +314,7 @@ final class MarketViewController: UIViewController {
         row.axis = .horizontal
         row.spacing = 8
         sortBar.addSubview(row)
+        setupAvailableToggle(in: row)
         for option in GadgetDisplay.MarketSort.all {
             let b = UIButton(type: .custom)
             b.setTitle(GadgetDisplay.sortLabel(option), for: .normal)
@@ -304,8 +355,141 @@ final class MarketViewController: UIViewController {
         sort = GadgetDisplay.MarketSort.all[i]
         UserDefaults.standard.set(sort.rawValue, forKey: MarketViewController.sortDefaultsKey)
         styleSortButtons()
-        products = sortedProducts(products)
+        applyFilter()
+    }
+
+    // MARK: "Available to me"
+
+    /// The filter chip at the front of the sort row, then a thin divider. Hidden when logged out.
+    private func setupAvailableToggle(in row: UIStackView) {
+        availableButton.setTitle(Copy.text("market_available_toggle", "Available to me"), for: .normal)
+        availableButton.titleLabel?.font = .systemFont(ofSize: 14, weight: .semibold)
+        applyAvailableInsets()
+        availableButton.layer.cornerRadius = 15
+        availableButton.layer.borderWidth = 1
+        availableButton.accessibilityIdentifier = "market_available_toggle"
+        availableButton.addTarget(self, action: #selector(availableTapped), for: .touchUpInside)
+        availableDivider.backgroundColor = .separator
+        availableDivider.translatesAutoresizingMaskIntoConstraints = false
+        availableDivider.widthAnchor.constraint(equalToConstant: 1).isActive = true
+        row.addArrangedSubview(availableButton)
+        row.addArrangedSubview(availableDivider)
+        let loggedIn = !username.isEmpty
+        availableButton.isHidden = !loggedIn
+        availableDivider.isHidden = !loggedIn
+        styleAvailableButton()
+    }
+
+    private func styleAvailableButton() {
+        let on = availableOnly
+        availableButton.setImage(UIImage(systemName: on ? "checkmark.circle.fill" : "circle"), for: .normal)
+        availableButton.tintColor = on ? .white : .secondaryLabel
+        availableButton.backgroundColor = on ? .primaryRedColor() : .systemBackground
+        availableButton.setTitleColor(on ? .white : .label, for: .normal)
+        availableButton.layer.borderColor = (on ? UIColor.primaryRedColor() : UIColor.separator).cgColor
+        availableButton.accessibilityTraits = on ? UIAccessibilityTraitButton | UIAccessibilityTraitSelected : UIAccessibilityTraitButton
+    }
+
+    @objc private func availableTapped() {
+        setAvailableOnly(!availableOnly)
+    }
+
+    @objc private func showAllTapped() {
+        setAvailableOnly(false)
+    }
+
+    private func setAvailableOnly(_ on: Bool) {
+        guard on != availableOnly else { return }
+        availableOnly = on
+        UserDefaults.standard.set(on, forKey: MarketAvailability.defaultsKey)
+        styleAvailableButton()
+        applyFilter()
+        if !products.isEmpty { tableView.setContentOffset(.zero, animated: false) }
+    }
+
+    /// What the filter knows about the user, from this load. Ownership comes from the same list
+    /// the cards use (kept when a reload fails), so an owned copy never hides for a failed reload.
+    private func availabilityContext() -> MarketAvailability.Context {
+        return MarketAvailability.Context(userRank: userRank, afitBalance: afitBalance,
+                                          nonConsumed: nonConsumedLoaded ? nonConsumed : nil,
+                                          consumed: consumedLoaded ? consumed : nil, now: Date(),
+                                          owned: nonConsumed)
+    }
+
+    /// Rebuilds the shown list from every gadget: the filter, then the sort.
+    private func applyFilter() {
+        if availableOnly {
+            let context = availabilityContext()
+            askServer(context)
+            products = sortedProducts(allProducts.filter {
+                MarketAvailability.isAvailable($0.raw, context: context,
+                                               serverSaysBuyable: MarketBuyCheckCache.shared.answer(user: username, gadgetId: $0.id))
+            })
+        } else {
+            products = sortedProducts(allProducts)
+        }
+        let emptyFilter = availableOnly && products.isEmpty && !allProducts.isEmpty
+        tableView.backgroundView = emptyFilter ? emptyFilterView : nil
         tableView.reloadData()
+    }
+
+    /// An Arena Challenge requirement is known only from /productBuyCheck (60 calls a minute per
+    /// IP, shared with the HIVE price quote): asked only with the filter on, only for a gadget that
+    /// would otherwise show as buyable, and kept for five minutes (a reply with no verdict for one
+    /// minute, so a rate-limited gadget isn't asked again on every sort tap: MarketBuyCheckCache).
+    private func askServer(_ context: MarketAvailability.Context) {
+        let user = username
+        guard !user.isEmpty else { return }
+        for product in allProducts where MarketAvailability.shouldAskServer(product.raw, context: context) {
+            let id = product.id
+            guard MarketBuyCheckCache.shared.needsAsking(user: user, gadgetId: id), !askingServer.contains(id),
+                  let url = URL(string: "https://api.actifit.io/productBuyCheck/" + HiveURL.component(user) + "/"
+                                    + HiveURL.component(id)) else { continue }
+            askingServer.insert(id)
+            let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
+            URLSession.shared.dataTask(with: request) { data, _, _ in
+                let json = data.flatMap { (try? JSONSerialization.jsonObject(with: $0)) as? [String: Any] }
+                let answer = MarketAvailability.buyCheckAnswer(json)
+                MarketBuyCheckCache.shared.store(user: user, gadgetId: id, buyable: answer)
+                DispatchQueue.main.async { [weak self] in
+                    guard let self = self else { return }
+                    self.askingServer.remove(id)
+                    // A no hides it; a yes or no verdict leaves the list as it is.
+                    if answer == false && self.availableOnly && self.username == user { self.applyFilter() }
+                }
+            }.resume()
+        }
+    }
+
+    /// "Nothing available to you right now" with a Show all button, under an empty filtered list.
+    private func setupEmptyFilterView() {
+        let label = UILabel()
+        label.text = Copy.text("market_available_empty",
+                               "No gadget is available to you right now: nothing you can switch on or off, and nothing you can buy yet.")
+        label.font = .systemFont(ofSize: 15)
+        label.textColor = .secondaryLabel
+        label.textAlignment = .center
+        label.numberOfLines = 0
+        let button = UIButton(type: .system)
+        button.setTitle(Copy.text("market_available_show_all", "Show all"), for: .normal)
+        button.titleLabel?.font = .systemFont(ofSize: 15, weight: .semibold)
+        button.setTitleColor(.white, for: .normal)
+        button.backgroundColor = .primaryRedColor()
+        button.layer.cornerRadius = 6
+        button.contentEdgeInsets = UIEdgeInsets(top: 8, left: 18, bottom: 8, right: 18)
+        button.accessibilityIdentifier = "market_available_show_all"
+        button.addTarget(self, action: #selector(showAllTapped), for: .touchUpInside)
+        let stack = UIStackView(arrangedSubviews: [label, button])
+        stack.axis = .vertical
+        stack.alignment = .center
+        stack.spacing = 14
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        emptyFilterView.addSubview(stack)
+        NSLayoutConstraint.activate([
+            stack.leadingAnchor.constraint(equalTo: emptyFilterView.leadingAnchor, constant: 32),
+            stack.trailingAnchor.constraint(equalTo: emptyFilterView.trailingAnchor, constant: -32),
+            stack.topAnchor.constraint(equalTo: emptyFilterView.topAnchor, constant: 60)
+        ])
     }
 
     private func sortedProducts(_ list: [MarketProduct]) -> [MarketProduct] {
@@ -423,19 +607,16 @@ final class MarketViewController: UIViewController {
                     guard product.active, product.type == "ingame" else { continue }
                     self.evaluate(product)
                     // A reward is never on sale, whatever its dates (as Android): hidden unless held.
-                    product.onSale = !product.rewardOnly
-                        && GadgetDisplay.onSale(specialEvent: product.specialEvent, start: product.saleStart,
-                                                end: product.saleEnd, now: now)
+                    product.onSale = MarketAvailability.onSale(dict, now: now)
                     // Out of its sale window a gadget is hidden, unless the user has one to use.
                     guard product.onSale || product.ownershipState != 0 else { continue }
                     product.bundleNames = product.bundleItems.compactMap { names[$0] }
                     parsed.append(product)
                 }
             }
-            parsed = self.sortedProducts(parsed)
             DispatchQueue.main.async {
                 self.showLoader(false)
-                self.products = parsed
+                self.allProducts = parsed
                 let saleOn = GadgetDisplay.holidaySaleOn(parsed.filter { !$0.rewardOnly }.map { ($0.specialEvent, $0.saleStart, $0.saleEnd) }, now: now)
                 if saleOn && self.holidaySnow.isHidden { self.holidaySnow.start() }
                 self.holidaySnow.isHidden = !saleOn
@@ -444,7 +625,7 @@ final class MarketViewController: UIViewController {
                     guard let owned = product.boughtCopies else { continue }
                     GadgetService.clearSettledPurchase(user: self.username, gadgetId: product.id, ownedCopies: owned)
                 }
-                self.tableView.reloadData()
+                self.applyFilter()
                 self.resumePendingActions()
             }
         }, failure: { [weak self] _ in
@@ -471,24 +652,14 @@ final class MarketViewController: UIViewController {
         // Consumed count for this gadget
         product.totalConsumed = consumed.filter { ($0["gadget"] as? String) == product.id }.count
 
-        // Requirements
+        // Requirements, by the same rule as the "Available to me" filter (names compared ignoring
+        // case and spaces). The Arena one is left to /productBuyCheck.
+        let context = availabilityContext()
         var allMet = true
         for i in product.requirements.indices {
             let req = product.requirements[i]
-            var met = false
-            if GadgetDisplay.checkedByServer(item: req.item) {
-                continue
-            } else if req.item == "User Rank" {
-                met = userRank >= (Double(req.level) ?? Double(Int(req.level) ?? 0))
-            } else if req.isAfit {
-                met = afitBalance >= Double(Int(req.count) ?? 0)
-            } else {
-                let matches = consumed.filter {
-                    ($0["gadget_name"] as? String) == req.item &&
-                    "\($0["gadget_level"] ?? "")" == req.level
-                }.count
-                met = matches >= (Int(req.count) ?? 0)
-            }
+            guard let met = MarketAvailability.requirementMet(item: req.item, level: req.level, count: req.count,
+                                                              isAfit: req.isAfit, context: context) else { continue }
             product.requirements[i].met = met
             if !met { allMet = false }
         }
@@ -508,6 +679,8 @@ final class MarketViewController: UIViewController {
     private func finish(_ product: MarketProduct, ok: Bool, message: String?, newState: Int?, success: String) {
         showLoader(false)
         if ok {
+            // Its buy check may answer differently now (e.g. the per-person limit is reached).
+            MarketBuyCheckCache.shared.forget(user: username, gadgetId: product.id)
             // A buy (nil) never downgrades an active gadget: Buy now shows on owned ones too.
             product.ownershipState = newState ?? max(product.ownershipState, 1)
             tableView.reloadData()
@@ -528,8 +701,11 @@ final class MarketViewController: UIViewController {
                                 + HiveURL.component(product.id)) else { return paysOnChain ? showToast(message: HiveText.network) : go() }
         showLoader(true)
         let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
+        let user = username
         URLSession.shared.dataTask(with: request) { data, _, _ in
             let json = data.flatMap { (try? JSONSerialization.jsonObject(with: $0)) as? [String: Any] }
+            // The filter reuses this answer rather than asking again (shared 60-a-minute limit).
+            MarketBuyCheckCache.shared.store(user: user, gadgetId: product.id, buyable: MarketAvailability.buyCheckAnswer(json))
             DispatchQueue.main.async { [weak self] in
                 guard let self = self else { return }
                 self.showLoader(false)
@@ -671,6 +847,8 @@ final class MarketViewController: UIViewController {
 
 extension MarketViewController: UITableViewDataSource {
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+        // An empty filtered list shows emptyFilterView (with Show all) instead of a row.
+        if products.isEmpty && availableOnly && !allProducts.isEmpty { return 0 }
         return products.isEmpty ? 1 : products.count
     }
 

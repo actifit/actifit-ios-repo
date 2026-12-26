@@ -1,0 +1,3171 @@
+[
+ {
+  "_id": "6b2514ce78ec2d9a872a3170",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 1,
+  "requirements": "",
+  "specialevent": true,
+  "event": "Christmas",
+  "event_id": "holiday_2026",
+  "sale_start": "2026-12-18T11:11:09Z",
+  "sale_end": "2027-01-06T00:00:00Z",
+  "name": "Yule Log",
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 250,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "count": 281,
+  "max_per_user": 1,
+  "grants_badge": "yule_log_2026",
+  "benefits": {
+   "time_span": 5,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_unit": "User Rank",
+     "boost_type": "unit",
+     "boost_amount": 3,
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "image": "holiday-2026/yule-log.png"
+ },
+ {
+  "_id": "5d24f83d1c9d440000fedf48",
+  "name": "Xformation Dan",
+  "provider": "theycallmedan",
+  "provider_name": "Dan Hensley",
+  "active": true,
+  "type": "ebook",
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 280,
+    "actifit_percent_cut": 10
+   }
+  ],
+  "description": "\"Take control of your life by taking control of your health!\". Xformation Dan ebook is the culmination of Dan's research for health improvement via weight loss, following his successful journey of losing 100 pounds and changing his life.",
+  "count": 1,
+  "on_sale": false
+ },
+ {
+  "_id": "6b245beb74e7c4bdef8cd7f4",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 1,
+  "requirements": "",
+  "specialevent": true,
+  "event": "Christmas",
+  "event_id": "holiday_2026",
+  "sale_start": "2026-12-17T22:02:19Z",
+  "sale_end": "2027-01-06T00:00:00Z",
+  "name": "Winter Ranker",
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 90,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "count": 127,
+  "max_per_user": 2,
+  "benefits": {
+   "time_span": 4,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_unit": "User Rank",
+     "boost_type": "unit",
+     "boost_amount": 12,
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "image": "holiday-2026/winter-ranker.png"
+ },
+ {
+  "_id": "5eb93141bb5c4e2c449ef2c7",
+  "name": "Water Bottle",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 4,
+  "requirements": [
+   {
+    "count": 5,
+    "item": "Water Bottle",
+    "level": 3
+   }
+  ],
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 80,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 6,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_type": "unit",
+     "boost_amount": 35,
+     "boost_unit": "AFIT",
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "description": "What's a workout without water? Grab this virtual water bottle, which boosts your AFIT rewards by 35 for 6 activity reports",
+  "count": 114,
+  "image": "water-v2.png"
+ },
+ {
+  "_id": "5eb93141bb5c4e2c449ef2c8",
+  "name": "Water Bottle",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 5,
+  "requirements": [
+   {
+    "count": 5,
+    "item": "Water Bottle",
+    "level": 4
+   }
+  ],
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 120,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 6,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_type": "unit",
+     "boost_amount": 45,
+     "boost_unit": "AFIT",
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "description": "What's a workout without water? Grab this virtual water bottle, which boosts your AFIT rewards by 45 for 6 activity reports",
+  "count": 74,
+  "image": "water-v2.png"
+ },
+ {
+  "_id": "5d9a43bb198d482ff0999fa2",
+  "name": "Water Bottle",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 1,
+  "requirements": "",
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 15,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 5,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_type": "unit",
+     "boost_amount": 5,
+     "boost_unit": "AFIT",
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "description": "What's a workout without water? Grab this virtual water bottle, which boosts your AFIT rewards by 5 for 5 activity reports",
+  "count": 67,
+  "image": "water-v2.png"
+ },
+ {
+  "_id": "5db771d1e279c2504013493e",
+  "name": "Water Bottle",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 3,
+  "requirements": [
+   {
+    "count": "4",
+    "item": "Water Bottle",
+    "level": 2
+   }
+  ],
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 30,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 6,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_type": "unit",
+     "boost_amount": 20,
+     "boost_unit": "AFIT",
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "description": "What's a workout without water? Grab this virtual water bottle, which boosts your AFIT rewards by 20 for 6 activity reports",
+  "count": 78,
+  "image": "water-v2.png"
+ },
+ {
+  "_id": "5db771a2e279c2504013493d",
+  "name": "Water Bottle",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 2,
+  "requirements": [
+   {
+    "count": 2,
+    "item": "Water Bottle",
+    "level": 1
+   }
+  ],
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 20,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 5,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_type": "unit",
+     "boost_amount": 10,
+     "boost_unit": "AFIT",
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "description": "What's a workout without water? Grab this virtual water bottle, which boosts your AFIT rewards by 10 for 5 activity reports",
+  "count": 67,
+  "image": "water-v2.png"
+ },
+ {
+  "_id": "5eb93e03bb5c4e2c449ef2d6",
+  "name": "Sunglasses",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 5,
+  "requirements": [
+   {
+    "count": 1,
+    "item": "User Rank",
+    "level": 40
+   },
+   {
+    "count": 5,
+    "item": "Sunglasses",
+    "level": 4
+   }
+  ],
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 120,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 4,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_type": "percent_reward",
+     "boost_amount": 17,
+     "boost_unit": "AFIT",
+     "boost_beneficiary": "self"
+    },
+    {
+     "boost_type": "percent",
+     "boost_amount": 3,
+     "boost_unit": "SPORTS",
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "description": "Oh yeaaa, sunglasses, they increase your AFIT rewards by 17% & SPORTS rewards by 3% VP for 4 activity reports",
+  "count": 95,
+  "image": "sunglasses-v2.png"
+ },
+ {
+  "_id": "5db777c1e279c25040134949",
+  "name": "Sunglasses",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 3,
+  "requirements": [
+   {
+    "count": 1,
+    "item": "User Rank",
+    "level": 30
+   },
+   {
+    "count": 4,
+    "item": "Sunglasses",
+    "level": 2
+   }
+  ],
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 70,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 4,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_type": "percent_reward",
+     "boost_amount": 15,
+     "boost_unit": "AFIT",
+     "boost_beneficiary": "self"
+    },
+    {
+     "boost_type": "percent",
+     "boost_amount": 2,
+     "boost_unit": "SPORTS",
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "description": "Oh yeaaa, sunglasses, they increase your AFIT rewards by 15% & SPORTS rewards by 2% VP for 4 activity reports",
+  "count": 44,
+  "image": "sunglasses-v2.png"
+ },
+ {
+  "_id": "5eb93e03bb5c4e2c449ef2d5",
+  "name": "Sunglasses",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 4,
+  "requirements": [
+   {
+    "count": 1,
+    "item": "User Rank",
+    "level": 35
+   },
+   {
+    "count": 5,
+    "item": "Sunglasses",
+    "level": 3
+   }
+  ],
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 90,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 4,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_type": "percent_reward",
+     "boost_amount": 15,
+     "boost_unit": "AFIT",
+     "boost_beneficiary": "self"
+    },
+    {
+     "boost_type": "percent",
+     "boost_amount": 2.5,
+     "boost_unit": "SPORTS",
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "description": "Oh yeaaa, sunglasses, they increase your AFIT rewards by 15% & SPORTS rewards by 2.5% VP for 4 activity reports",
+  "count": 52,
+  "image": "sunglasses-v2.png"
+ },
+ {
+  "_id": "5db7777ae279c25040134948",
+  "name": "Sunglasses",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 2,
+  "requirements": [
+   {
+    "count": 1,
+    "item": "User Rank",
+    "level": 30
+   },
+   {
+    "count": 2,
+    "item": "Sunglasses",
+    "level": 1
+   }
+  ],
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 60,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 4,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_type": "percent_reward",
+     "boost_amount": 15,
+     "boost_unit": "AFIT",
+     "boost_beneficiary": "self"
+    },
+    {
+     "boost_type": "percent",
+     "boost_amount": 1.5,
+     "boost_unit": "SPORTS",
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "description": "Oh yeaaa, sunglasses, they increase your AFIT rewards by 15% & SPORTS rewards by 1.5% VP for 4 activity reports",
+  "count": 66,
+  "image": "sunglasses-v2.png"
+ },
+ {
+  "_id": "5db77716e279c25040134947",
+  "name": "Sunglasses",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 1,
+  "requirements": [
+   {
+    "count": 1,
+    "item": "User Rank",
+    "level": 30
+   }
+  ],
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 50,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 4,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_type": "percent_reward",
+     "boost_amount": 15,
+     "boost_unit": "AFIT",
+     "boost_beneficiary": "self"
+    },
+    {
+     "boost_type": "percent",
+     "boost_amount": 1,
+     "boost_unit": "SPORTS",
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "description": "Oh yeaaa, sunglasses, they increase your AFIT rewards by 15% & SPORTS rewards by 1% VP for 4 activity reports",
+  "count": 121,
+  "image": "sunglasses-v2.png"
+ },
+ {
+  "_id": "6b2d5cb6594470e55f093369",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 1,
+  "requirements": "",
+  "specialevent": true,
+  "event": "Christmas",
+  "event_id": "holiday_2026",
+  "reward_only": true,
+  "name": "Spotlight Star",
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 0,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 3,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_unit": "SPORTS",
+     "boost_type": "percent_reward",
+     "boost_amount": 25,
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "image": "holiday-2026/spotlight-star.png"
+ },
+ {
+  "_id": "5db7757fe279c25040134944",
+  "name": "Sports Hat",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 1,
+  "requirements": [
+   {}
+  ],
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 30,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 3,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_type": "percent_reward",
+     "boost_amount": 15,
+     "boost_unit": "AFIT",
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "description": "Your hat protects you from the sun, increasing your AFIT rewards by 15% for 3 activity reports",
+  "count": 90,
+  "image": "sports-hat-v2.png"
+ },
+ {
+  "_id": "5eb9305ebb5c4e2c449ef2c5",
+  "name": "Sports Hat",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 4,
+  "requirements": [
+   {
+    "count": 5,
+    "item": "Sports Hat",
+    "level": 3
+   }
+  ],
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 70,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 6,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_type": "percent_reward",
+     "boost_amount": 16,
+     "boost_unit": "AFIT",
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "description": "Your hat protects you from the sun, increasing your AFIT rewards by 16% for 6 activity reports",
+  "count": 127,
+  "image": "sports-hat-v2.png"
+ },
+ {
+  "_id": "5eb9305ebb5c4e2c449ef2c6",
+  "name": "Sports Hat",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 5,
+  "requirements": [
+   {
+    "count": 5,
+    "item": "Sports Hat",
+    "level": 4
+   }
+  ],
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 100,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 7,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_type": "percent_reward",
+     "boost_amount": 18,
+     "boost_unit": "AFIT",
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "description": "Your hat protects you from the sun, increasing your AFIT rewards by 18% for 7 activity reports",
+  "count": 87,
+  "image": "sports-hat-v2.png"
+ },
+ {
+  "_id": "5db775d5e279c25040134945",
+  "name": "Sports Hat",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 2,
+  "requirements": [
+   {
+    "count": 2,
+    "item": "Sports Hat",
+    "level": 1
+   }
+  ],
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 40,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 4,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_type": "percent_reward",
+     "boost_amount": 15,
+     "boost_unit": "AFIT",
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "description": "Your hat protects you from the sun, increasing your AFIT rewards by 15% for 4 activity reports",
+  "count": 136,
+  "image": "sports-hat-v2.png"
+ },
+ {
+  "_id": "5db77614e279c25040134946",
+  "name": "Sports Hat",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 3,
+  "requirements": [
+   {
+    "count": 4,
+    "item": "Sports Hat",
+    "level": 2
+   }
+  ],
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 50,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 5,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_type": "percent_reward",
+     "boost_amount": 15,
+     "boost_unit": "AFIT",
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "description": "Your hat protects you from the sun, increasing your AFIT rewards by 15% for 5 activity reports",
+  "count": 89,
+  "image": "sports-hat-v2.png"
+ },
+ {
+  "_id": "5eb93514bb5c4e2c449ef2ce",
+  "name": "Sports Drink",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 5,
+  "requirements": [
+   {
+    "count": 5,
+    "item": "Sports Drink",
+    "level": 4
+   }
+  ],
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 100,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 5,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_type": "percent",
+     "boost_amount": 7,
+     "boost_unit": "SPORTS",
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "description": "Proper virtual hydration gives you SPORTS rewards increase by 6% VP for 4 activity reports",
+  "count": 114,
+  "image": "sports-drink-actifit-v2.png"
+ },
+ {
+  "_id": "5db774d9e279c25040134942",
+  "name": "Sports Drink",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 2,
+  "requirements": [
+   {
+    "count": 2,
+    "item": "Sports Drink",
+    "level": 1
+   }
+  ],
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 35,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 3,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_type": "percent",
+     "boost_amount": 4.5,
+     "boost_unit": "SPORTS",
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "description": "Proper virtual hydration gives you SPORTS rewards increase by 4.5% VP for 3 activity reports",
+  "count": 53,
+  "image": "sports-drink-actifit-v2.png"
+ },
+ {
+  "_id": "5eb93514bb5c4e2c449ef2cd",
+  "name": "Sports Drink",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 4,
+  "requirements": [
+   {
+    "count": 5,
+    "item": "Sports Drink",
+    "level": 3
+   }
+  ],
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 65,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 4,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_type": "percent",
+     "boost_amount": 6.5,
+     "boost_unit": "SPORTS",
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "description": "Proper virtual hydration gives you SPORTS rewards increase by 6% VP for 4 activity reports",
+  "count": 141,
+  "image": "sports-drink-actifit-v2.png"
+ },
+ {
+  "_id": "5db774fde279c25040134943",
+  "name": "Sports Drink",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 3,
+  "requirements": [
+   {
+    "count": 4,
+    "item": "Sports Drink",
+    "level": 2
+   }
+  ],
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 45,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 4,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_type": "percent",
+     "boost_amount": 6,
+     "boost_unit": "SPORTS",
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "description": "Proper virtual hydration gives you SPORTS rewards increase by 6% VP for 4 activity reports",
+  "count": 98,
+  "image": "sports-drink-actifit-v2.png"
+ },
+ {
+  "_id": "5db7747de279c25040134941",
+  "name": "Sports Drink",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 1,
+  "requirements": [
+   {}
+  ],
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 25,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 3,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_type": "percent",
+     "boost_amount": 3,
+     "boost_unit": "SPORTS",
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "description": "Proper virtual hydration gives you SPORTS rewards increase by 3% VP for 3 activity reports",
+  "count": 88,
+  "image": "sports-drink-actifit-v2.png"
+ },
+ {
+  "_id": "5dfbf5cefb3ce020982828e8",
+  "name": "Sports Chimney",
+  "provider": "actifit",
+  "active": true,
+  "specialevent": true,
+  "event": "Christmas",
+  "type": "ingame",
+  "level": 1,
+  "requirements": "",
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 80,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 3,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_type": "percent_reward",
+     "boost_amount": 50,
+     "boost_unit": "SPORTS",
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "description": "You know Santa is a fitness guy at heart, right? although he has a big belly, yet he climbs chimneys! With our chimney gadget, boost your SPORTS rewards by a MEGA 50% for 3 reports!",
+  "count": 72,
+  "image": "holiday-2026/sports-chimney.png",
+  "event_id": "holiday_2026",
+  "sale_end": "2027-01-06T00:00:00Z",
+  "sale_start": "2026-12-17T00:00:00Z"
+ },
+ {
+  "_id": "60631128eec3ac36600028ed",
+  "name": "Sport Sweat Headband",
+  "prodUrl": "https://a.aliexpress.com/_mOsS5ZN",
+  "provider": "actifit",
+  "active": true,
+  "type": "real",
+  "requirements": [
+   {
+    "count": 50000,
+    "item": "AFIT"
+   }
+  ],
+  "price": [
+   {
+    "currency": "USD",
+    "price": 11.45,
+    "actifit_percent_cut": 100,
+    "percent_afit": 100,
+    "percent_hive": 0
+   }
+  ],
+  "description": "New Absorbent Cycling Yoga Sport Sweat Headband Men Sweatband For Men and Women Yoga Hair Bands Head Sweat Bands Sports Safety",
+  "count": 10,
+  "image": "https://ae01.alicdn.com/kf/H4328c4c191bf45d39c320b895409755ej/New-Absorbent-Cycling-Yoga-Sport-Sweat-Headband-Men-Sweatband-For-Men-and-Women-Yoga-Hair-Bands.jpg_Q90.jpg_.webp",
+  "countries": [
+   "USA",
+   "India",
+   "Italy",
+   "Germany",
+   "UK",
+   "Nigeria",
+   "Canada",
+   "Philippines",
+   "South Korea",
+   "Netherlands",
+   "Pakistan",
+   "Bulgaria",
+   "Australia",
+   "France",
+   "Russia"
+  ],
+  "allowedQuantity": 1,
+  "colorOptions": [
+   "Grey",
+   "Blue",
+   "Black",
+   "Red",
+   "Yellow"
+  ],
+  "prodImages": [
+   "https://ae01.alicdn.com/kf/H4a92cba0259b44db87751844cf31ab16I/New-Absorbent-Cycling-Yoga-Sport-Sweat-Headband-Men-Sweatband-For-Men-and-Women-Yoga-Hair-Bands.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H4328c4c191bf45d39c320b895409755ej/New-Absorbent-Cycling-Yoga-Sport-Sweat-Headband-Men-Sweatband-For-Men-and-Women-Yoga-Hair-Bands.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H0be84458be9a4ed2b8afdd1397162c93D/New-Absorbent-Cycling-Yoga-Sport-Sweat-Headband-Men-Sweatband-For-Men-and-Women-Yoga-Hair-Bands.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H1abe895727fa4ca38910762dccb07beaB/New-Absorbent-Cycling-Yoga-Sport-Sweat-Headband-Men-Sweatband-For-Men-and-Women-Yoga-Hair-Bands.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/Hfeb972798e1448ff8e5bb69cabf2c734g/New-Absorbent-Cycling-Yoga-Sport-Sweat-Headband-Men-Sweatband-For-Men-and-Women-Yoga-Hair-Bands.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H24fd12a1134848b4a39446f82c5eb85fC/New-Absorbent-Cycling-Yoga-Sport-Sweat-Headband-Men-Sweatband-For-Men-and-Women-Yoga-Hair-Bands.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/Hdcb922609540428fbaa8d5e50ffbd9384/New-Absorbent-Cycling-Yoga-Sport-Sweat-Headband-Men-Sweatband-For-Men-and-Women-Yoga-Hair-Bands.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/H1ffb5be76f58405da6a005d042bc2789G/New-Absorbent-Cycling-Yoga-Sport-Sweat-Headband-Men-Sweatband-For-Men-and-Women-Yoga-Hair-Bands.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/Hea97e2ee99d24d25b26bac478e2aaa31x/New-Absorbent-Cycling-Yoga-Sport-Sweat-Headband-Men-Sweatband-For-Men-and-Women-Yoga-Hair-Bands.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/H7cdca3eddd5440dfbd868599745ec82f0/New-Absorbent-Cycling-Yoga-Sport-Sweat-Headband-Men-Sweatband-For-Men-and-Women-Yoga-Hair-Bands.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/Hc0783effe59a4de7bdf133cbbd916da15/New-Absorbent-Cycling-Yoga-Sport-Sweat-Headband-Men-Sweatband-For-Men-and-Women-Yoga-Hair-Bands.jpg_640x640.jpg"
+  ]
+ },
+ {
+  "_id": "60631139eec3ac36600028ee",
+  "name": "Sport Sweat Headband",
+  "prodUrl": "https://a.aliexpress.com/_mOsS5ZN",
+  "provider": "actifit",
+  "active": true,
+  "type": "real",
+  "requirements": [
+   {
+    "count": 50000,
+    "item": "AFIT"
+   }
+  ],
+  "price": [
+   {
+    "currency": "USD",
+    "price": 11.45,
+    "actifit_percent_cut": 100,
+    "percent_afit": 20,
+    "percent_hive": 80
+   }
+  ],
+  "description": "New Absorbent Cycling Yoga Sport Sweat Headband Men Sweatband For Men and Women Yoga Hair Bands Head Sweat Bands Sports Safety",
+  "count": 20,
+  "image": "https://ae01.alicdn.com/kf/H4328c4c191bf45d39c320b895409755ej/New-Absorbent-Cycling-Yoga-Sport-Sweat-Headband-Men-Sweatband-For-Men-and-Women-Yoga-Hair-Bands.jpg_Q90.jpg_.webp",
+  "countries": [
+   "USA",
+   "India",
+   "Italy",
+   "Germany",
+   "UK",
+   "Nigeria",
+   "Canada",
+   "Philippines",
+   "South Korea",
+   "Netherlands",
+   "Pakistan",
+   "Bulgaria",
+   "Australia",
+   "France",
+   "Russia"
+  ],
+  "allowedQuantity": 1,
+  "colorOptions": [
+   "Grey",
+   "Blue",
+   "Black",
+   "Red",
+   "Yellow"
+  ],
+  "prodImages": [
+   "https://ae01.alicdn.com/kf/H4a92cba0259b44db87751844cf31ab16I/New-Absorbent-Cycling-Yoga-Sport-Sweat-Headband-Men-Sweatband-For-Men-and-Women-Yoga-Hair-Bands.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H4328c4c191bf45d39c320b895409755ej/New-Absorbent-Cycling-Yoga-Sport-Sweat-Headband-Men-Sweatband-For-Men-and-Women-Yoga-Hair-Bands.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H0be84458be9a4ed2b8afdd1397162c93D/New-Absorbent-Cycling-Yoga-Sport-Sweat-Headband-Men-Sweatband-For-Men-and-Women-Yoga-Hair-Bands.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H1abe895727fa4ca38910762dccb07beaB/New-Absorbent-Cycling-Yoga-Sport-Sweat-Headband-Men-Sweatband-For-Men-and-Women-Yoga-Hair-Bands.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/Hfeb972798e1448ff8e5bb69cabf2c734g/New-Absorbent-Cycling-Yoga-Sport-Sweat-Headband-Men-Sweatband-For-Men-and-Women-Yoga-Hair-Bands.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H24fd12a1134848b4a39446f82c5eb85fC/New-Absorbent-Cycling-Yoga-Sport-Sweat-Headband-Men-Sweatband-For-Men-and-Women-Yoga-Hair-Bands.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/Hdcb922609540428fbaa8d5e50ffbd9384/New-Absorbent-Cycling-Yoga-Sport-Sweat-Headband-Men-Sweatband-For-Men-and-Women-Yoga-Hair-Bands.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/H1ffb5be76f58405da6a005d042bc2789G/New-Absorbent-Cycling-Yoga-Sport-Sweat-Headband-Men-Sweatband-For-Men-and-Women-Yoga-Hair-Bands.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/Hea97e2ee99d24d25b26bac478e2aaa31x/New-Absorbent-Cycling-Yoga-Sport-Sweat-Headband-Men-Sweatband-For-Men-and-Women-Yoga-Hair-Bands.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/H7cdca3eddd5440dfbd868599745ec82f0/New-Absorbent-Cycling-Yoga-Sport-Sweat-Headband-Men-Sweatband-For-Men-and-Women-Yoga-Hair-Bands.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/Hc0783effe59a4de7bdf133cbbd916da15/New-Absorbent-Cycling-Yoga-Sport-Sweat-Headband-Men-Sweatband-For-Men-and-Women-Yoga-Hair-Bands.jpg_640x640.jpg"
+  ]
+ },
+ {
+  "_id": "6b245bec74e7c4bdef8cd7f5",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 1,
+  "requirements": "",
+  "specialevent": true,
+  "event": "Winter",
+  "event_id": "winter_2026",
+  "sale_start": "2026-12-17T22:02:19Z",
+  "sale_end": "2027-03-01T00:00:00Z",
+  "name": "Snowshoes",
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 60,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "count": 168,
+  "max_per_user": 2,
+  "benefits": {
+   "time_span": 4,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_unit": "AFIT",
+     "boost_type": "percent_reward",
+     "boost_amount": 20,
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "image": "holiday-2026/snowshoes.png"
+ },
+ {
+  "_id": "6b2d5cb7594470e55f09336b",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 1,
+  "requirements": "",
+  "specialevent": true,
+  "event": "Christmas",
+  "event_id": "holiday_2026",
+  "name": "Snow Globe",
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 50,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "count": 494,
+  "max_per_user": 1,
+  "sale_start": "2026-12-24T17:56:00Z",
+  "sale_end": "2027-01-06T00:00:00Z",
+  "cosmetic": {
+   "kind": "frame",
+   "id": "snow_globe"
+  },
+  "cosmetic_until": "2027-02-01T00:00:00Z",
+  "benefits": {
+   "time_span": 1,
+   "time_unit": "activity reports",
+   "boosts": []
+  },
+  "image": "holiday-2026/snow-globe.png"
+ },
+ {
+  "_id": "6b2d5cb6594470e55f093368",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 1,
+  "requirements": "",
+  "specialevent": true,
+  "event": "Christmas",
+  "event_id": "holiday_2026",
+  "reward_only": true,
+  "name": "Sleigh Bell",
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 0,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 5,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_unit": "AFIT",
+     "boost_type": "percent_reward",
+     "boost_amount": 20,
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "image": "holiday-2026/sleigh-bell.png"
+ },
+ {
+  "_id": "6b245bec74e7c4bdef8cd7f6",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 1,
+  "requirements": "",
+  "specialevent": true,
+  "event": "Winter",
+  "event_id": "winter_2026",
+  "sale_start": "2026-12-17T22:02:19Z",
+  "sale_end": "2027-03-01T00:00:00Z",
+  "name": "Skis",
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 90,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "count": 173,
+  "max_per_user": 2,
+  "benefits": {
+   "time_span": 3,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_unit": "SPORTS",
+     "boost_type": "percent_reward",
+     "boost_amount": 40,
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "image": "holiday-2026/skis.png"
+ },
+ {
+  "_id": "5db77368e279c2504013493f",
+  "name": "Running Shoes",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 2,
+  "requirements": [
+   {
+    "count": 2,
+    "item": "Running Shoes",
+    "level": 1
+   }
+  ],
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 30,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 5,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_type": "unit",
+     "boost_amount": 15,
+     "boost_unit": "AFIT",
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "description": "With the right running shoes, you increase your AFIT rewards by 15 for 5 activity reports",
+  "count": 69,
+  "image": "shoes-v2.png"
+ },
+ {
+  "_id": "5eb9329cbb5c4e2c449ef2ca",
+  "name": "Running Shoes",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 5,
+  "requirements": [
+   {
+    "count": 5,
+    "item": "Running Shoes",
+    "level": 4
+   }
+  ],
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 100,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 6,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_type": "unit",
+     "boost_amount": 30,
+     "boost_unit": "AFIT",
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "description": "With the right running shoes, you increase your AFIT rewards by 30 for 6 activity reports",
+  "count": 111,
+  "image": "shoes-v2.png"
+ },
+ {
+  "_id": "5eb9329cbb5c4e2c449ef2c9",
+  "name": "Running Shoes",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 4,
+  "requirements": [
+   {
+    "count": 5,
+    "item": "Running Shoes",
+    "level": 3
+   }
+  ],
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 60,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 6,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_type": "unit",
+     "boost_amount": 25,
+     "boost_unit": "AFIT",
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "description": "With the right running shoes, you increase your AFIT rewards by 25 for 6 activity reports",
+  "count": 109,
+  "image": "shoes-v2.png"
+ },
+ {
+  "_id": "5db773f1e279c25040134940",
+  "name": "Running Shoes",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 3,
+  "requirements": [
+   {
+    "count": 4,
+    "item": "Running Shoes",
+    "level": 2
+   }
+  ],
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 40,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 6,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_type": "unit",
+     "boost_amount": 20,
+     "boost_unit": "AFIT",
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "description": "With the right running shoes, you increase your AFIT rewards by 20 for 6 activity reports",
+  "count": 80,
+  "image": "shoes-v2.png"
+ },
+ {
+  "_id": "5d9a4842d819452ff074ddd6",
+  "name": "Running Shoes",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 1,
+  "requirements": [
+   {}
+  ],
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 20,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 5,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_type": "unit",
+     "boost_amount": 10,
+     "boost_unit": "AFIT",
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "description": "With the right running shoes, you increase your AFIT rewards by 10 for 5 activity reports",
+  "count": 64,
+  "image": "shoes-v2.png"
+ },
+ {
+  "_id": "6063169feec3ac36600028ef",
+  "name": "Resistance Rubber Band",
+  "prodUrl": "https://a.aliexpress.com/_mOFLyH1",
+  "provider": "actifit",
+  "active": true,
+  "type": "real",
+  "requirements": [
+   {
+    "count": 50000,
+    "item": "AFIT"
+   }
+  ],
+  "price": [
+   {
+    "currency": "USD",
+    "price": 10.55,
+    "actifit_percent_cut": 100,
+    "percent_afit": 100,
+    "percent_hive": 0
+   }
+  ],
+  "description": "Training Fitness Bands 5 Levels Exercise Yoga Mini Resistance Rubber Bands Elastic Fitness Gum Pilates Sport Workout Equipment. Suitable for Fitness, Weightlifting, Yoga and so on. Unisex.",
+  "count": 10,
+  "image": "https://ae01.alicdn.com/kf/Hd81d9c4edd994a40a769b6b02cf1aa31s/Training-Fitness-Bands-5-Levels-Exercise-Yoga-Mini-Resistance-Rubber-Bands-Elastic-Fitness-Gum-Pilates-Sport.jpg_Q90.jpg_.webp",
+  "countries": [
+   "USA",
+   "Italy",
+   "Germany",
+   "UK",
+   "Nigeria",
+   "Canada",
+   "Philippines",
+   "South Korea",
+   "Netherlands",
+   "Pakistan",
+   "Bulgaria",
+   "Australia",
+   "France",
+   "Russia"
+  ],
+  "allowedQuantity": 1,
+  "colorOptions": [
+   "Light Pink",
+   "Green",
+   "Black",
+   "Red",
+   "Yellow",
+   "Blue",
+   "Wine Red",
+   "Pink",
+   "Purple"
+  ],
+  "prodImages": [
+   "https://ae01.alicdn.com/kf/H33dea9405f0a4358a17a3b748b422c86A/Training-Fitness-Bands-5-Levels-Exercise-Yoga-Mini-Resistance-Rubber-Bands-Elastic-Fitness-Gum-Pilates-Sport.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/Hd81d9c4edd994a40a769b6b02cf1aa31s/Training-Fitness-Bands-5-Levels-Exercise-Yoga-Mini-Resistance-Rubber-Bands-Elastic-Fitness-Gum-Pilates-Sport.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/Hda4a3f30af3549d1a0584f3b3d23e81dW/Training-Fitness-Bands-5-Levels-Exercise-Yoga-Mini-Resistance-Rubber-Bands-Elastic-Fitness-Gum-Pilates-Sport.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/Hda4a3f30af3549d1a0584f3b3d23e81dW/Training-Fitness-Bands-5-Levels-Exercise-Yoga-Mini-Resistance-Rubber-Bands-Elastic-Fitness-Gum-Pilates-Sport.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H4507f6316435406eba154e0642a167e8i/Training-Fitness-Bands-5-Levels-Exercise-Yoga-Mini-Resistance-Rubber-Bands-Elastic-Fitness-Gum-Pilates-Sport.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H98ba7f0576e24bdd94733b9466e974cf1/Training-Fitness-Bands-5-Levels-Exercise-Yoga-Mini-Resistance-Rubber-Bands-Elastic-Fitness-Gum-Pilates-Sport.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H5e3357f1c443442482d3614b312c4694x/Training-Fitness-Bands-5-Levels-Exercise-Yoga-Mini-Resistance-Rubber-Bands-Elastic-Fitness-Gum-Pilates-Sport.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/H9cbdf74d4cbe492981dccaf2c1b086ac4/Training-Fitness-Bands-5-Levels-Exercise-Yoga-Mini-Resistance-Rubber-Bands-Elastic-Fitness-Gum-Pilates-Sport.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/H3dbed8684f6d4922b52a45bfb8bd94c8R/Training-Fitness-Bands-5-Levels-Exercise-Yoga-Mini-Resistance-Rubber-Bands-Elastic-Fitness-Gum-Pilates-Sport.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/H6af8f8f77d7c4122999ad1d695f5a240N/Training-Fitness-Bands-5-Levels-Exercise-Yoga-Mini-Resistance-Rubber-Bands-Elastic-Fitness-Gum-Pilates-Sport.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/H4bb1a04cf4594157a7ddd365aee02da2w/Training-Fitness-Bands-5-Levels-Exercise-Yoga-Mini-Resistance-Rubber-Bands-Elastic-Fitness-Gum-Pilates-Sport.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/He9ad6e536b264a729b286810cafbd20aZ/Training-Fitness-Bands-5-Levels-Exercise-Yoga-Mini-Resistance-Rubber-Bands-Elastic-Fitness-Gum-Pilates-Sport.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/Hfbd15fa04f7d40bda7ba58594d835af3y/Training-Fitness-Bands-5-Levels-Exercise-Yoga-Mini-Resistance-Rubber-Bands-Elastic-Fitness-Gum-Pilates-Sport.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/H878b8d32167e42d9acc304c6e33db868q/Training-Fitness-Bands-5-Levels-Exercise-Yoga-Mini-Resistance-Rubber-Bands-Elastic-Fitness-Gum-Pilates-Sport.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/H368241191d2a4b599318bd0868a44b34b/Training-Fitness-Bands-5-Levels-Exercise-Yoga-Mini-Resistance-Rubber-Bands-Elastic-Fitness-Gum-Pilates-Sport.jpg_640x640.jpg"
+  ]
+ },
+ {
+  "_id": "606316b1eec3ac36600028f0",
+  "name": "Resistance Rubber Band",
+  "prodUrl": "https://a.aliexpress.com/_mOFLyH1",
+  "provider": "actifit",
+  "active": true,
+  "type": "real",
+  "requirements": [
+   {
+    "count": 50000,
+    "item": "AFIT"
+   }
+  ],
+  "price": [
+   {
+    "currency": "USD",
+    "price": 10.55,
+    "actifit_percent_cut": 100,
+    "percent_afit": 20,
+    "percent_hive": 80
+   }
+  ],
+  "description": "Training Fitness Bands 5 Levels Exercise Yoga Mini Resistance Rubber Bands Elastic Fitness Gum Pilates Sport Workout Equipment. Suitable for Fitness, Weightlifting, Yoga and so on. Unisex.",
+  "count": 20,
+  "image": "https://ae01.alicdn.com/kf/Hd81d9c4edd994a40a769b6b02cf1aa31s/Training-Fitness-Bands-5-Levels-Exercise-Yoga-Mini-Resistance-Rubber-Bands-Elastic-Fitness-Gum-Pilates-Sport.jpg_Q90.jpg_.webp",
+  "countries": [
+   "USA",
+   "Italy",
+   "Germany",
+   "UK",
+   "Nigeria",
+   "Canada",
+   "Philippines",
+   "South Korea",
+   "Netherlands",
+   "Pakistan",
+   "Bulgaria",
+   "Australia",
+   "France",
+   "Russia"
+  ],
+  "allowedQuantity": 1,
+  "colorOptions": [
+   "Light Pink",
+   "Green",
+   "Black",
+   "Red",
+   "Yellow",
+   "Blue",
+   "Wine Red",
+   "Pink",
+   "Purple"
+  ],
+  "prodImages": [
+   "https://ae01.alicdn.com/kf/H33dea9405f0a4358a17a3b748b422c86A/Training-Fitness-Bands-5-Levels-Exercise-Yoga-Mini-Resistance-Rubber-Bands-Elastic-Fitness-Gum-Pilates-Sport.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/Hd81d9c4edd994a40a769b6b02cf1aa31s/Training-Fitness-Bands-5-Levels-Exercise-Yoga-Mini-Resistance-Rubber-Bands-Elastic-Fitness-Gum-Pilates-Sport.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/Hda4a3f30af3549d1a0584f3b3d23e81dW/Training-Fitness-Bands-5-Levels-Exercise-Yoga-Mini-Resistance-Rubber-Bands-Elastic-Fitness-Gum-Pilates-Sport.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/Hda4a3f30af3549d1a0584f3b3d23e81dW/Training-Fitness-Bands-5-Levels-Exercise-Yoga-Mini-Resistance-Rubber-Bands-Elastic-Fitness-Gum-Pilates-Sport.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H4507f6316435406eba154e0642a167e8i/Training-Fitness-Bands-5-Levels-Exercise-Yoga-Mini-Resistance-Rubber-Bands-Elastic-Fitness-Gum-Pilates-Sport.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H98ba7f0576e24bdd94733b9466e974cf1/Training-Fitness-Bands-5-Levels-Exercise-Yoga-Mini-Resistance-Rubber-Bands-Elastic-Fitness-Gum-Pilates-Sport.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H5e3357f1c443442482d3614b312c4694x/Training-Fitness-Bands-5-Levels-Exercise-Yoga-Mini-Resistance-Rubber-Bands-Elastic-Fitness-Gum-Pilates-Sport.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/H9cbdf74d4cbe492981dccaf2c1b086ac4/Training-Fitness-Bands-5-Levels-Exercise-Yoga-Mini-Resistance-Rubber-Bands-Elastic-Fitness-Gum-Pilates-Sport.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/H3dbed8684f6d4922b52a45bfb8bd94c8R/Training-Fitness-Bands-5-Levels-Exercise-Yoga-Mini-Resistance-Rubber-Bands-Elastic-Fitness-Gum-Pilates-Sport.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/H6af8f8f77d7c4122999ad1d695f5a240N/Training-Fitness-Bands-5-Levels-Exercise-Yoga-Mini-Resistance-Rubber-Bands-Elastic-Fitness-Gum-Pilates-Sport.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/H4bb1a04cf4594157a7ddd365aee02da2w/Training-Fitness-Bands-5-Levels-Exercise-Yoga-Mini-Resistance-Rubber-Bands-Elastic-Fitness-Gum-Pilates-Sport.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/He9ad6e536b264a729b286810cafbd20aZ/Training-Fitness-Bands-5-Levels-Exercise-Yoga-Mini-Resistance-Rubber-Bands-Elastic-Fitness-Gum-Pilates-Sport.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/Hfbd15fa04f7d40bda7ba58594d835af3y/Training-Fitness-Bands-5-Levels-Exercise-Yoga-Mini-Resistance-Rubber-Bands-Elastic-Fitness-Gum-Pilates-Sport.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/H878b8d32167e42d9acc304c6e33db868q/Training-Fitness-Bands-5-Levels-Exercise-Yoga-Mini-Resistance-Rubber-Bands-Elastic-Fitness-Gum-Pilates-Sport.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/H368241191d2a4b599318bd0868a44b34b/Training-Fitness-Bands-5-Levels-Exercise-Yoga-Mini-Resistance-Rubber-Bands-Elastic-Fitness-Gum-Pilates-Sport.jpg_640x640.jpg"
+  ]
+ },
+ {
+  "_id": "5fda7e37da92d238a49f52a6",
+  "name": "Resistance Band",
+  "prodUrl": "https://a.aliexpress.com/_mtzt5nF",
+  "provider": "actifit",
+  "active": true,
+  "type": "real",
+  "requirements": [
+   {
+    "count": 50000,
+    "item": "AFIT"
+   }
+  ],
+  "price": [
+   {
+    "currency": "USD",
+    "price": 3.8,
+    "actifit_percent_cut": 100,
+    "percent_afit": 20,
+    "percent_hive": 80
+   }
+  ],
+  "description": "1PC Home Fitness Resistance Bands Over Door Anchor Elastic Bands Accessories",
+  "count": 20,
+  "image": "https://ae01.alicdn.com/kf/HTB1_F.HMAvoK1RjSZFDq6xY3pXaA/1PC-Home-Fitness-Resistance-Bands-Over-Door-Anchor-Elastic-Bands-Accessories.jpg_Q90.jpg_.webp",
+  "countries": [
+   "USA",
+   "Italy",
+   "Germany",
+   "UK",
+   "Canada",
+   "Philippines",
+   "South Korea",
+   "Netherlands",
+   "Australia",
+   "UAE",
+   "France",
+   "Russia",
+   "Brazil"
+  ],
+  "allowedQuantity": 1,
+  "prodImages": [
+   "https://ae01.alicdn.com/kf/HTB1_F.HMAvoK1RjSZFDq6xY3pXaA/1PC-Home-Fitness-Resistance-Bands-Over-Door-Anchor-Elastic-Bands-Accessories.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/HTB1WLcyMCrqK1RjSZK9q6xyypXaC/1PC-Home-Fitness-Resistance-Bands-Over-Door-Anchor-Elastic-Bands-Accessories.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/HTB1kjhFXK3tHKVjSZSgq6x4QFXaQ/1PC-Home-Fitness-Resistance-Bands-Over-Door-Anchor-Elastic-Bands-Accessories.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/HTB1C6cPMAvoK1RjSZFwq6AiCFXan/1PC-Home-Fitness-Resistance-Bands-Over-Door-Anchor-Elastic-Bands-Accessories.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/HTB1BL.CMBLoK1RjSZFuq6xn0XXaE/1PC-Home-Fitness-Resistance-Bands-Over-Door-Anchor-Elastic-Bands-Accessories.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/HTB1.t.DMrvpK1RjSZPiq6zmwXXa3/1PC-Home-Fitness-Resistance-Bands-Over-Door-Anchor-Elastic-Bands-Accessories.jpg_Q90.jpg_.webp"
+  ]
+ },
+ {
+  "_id": "5fda7e1fda92d238a49f52a5",
+  "name": "Resistance Band",
+  "prodUrl": "https://a.aliexpress.com/_mtzt5nF",
+  "provider": "actifit",
+  "active": true,
+  "type": "real",
+  "requirements": [
+   {
+    "count": 50000,
+    "item": "AFIT"
+   }
+  ],
+  "price": [
+   {
+    "currency": "USD",
+    "price": 3.8,
+    "actifit_percent_cut": 100,
+    "percent_afit": 100,
+    "percent_hive": 0
+   }
+  ],
+  "description": "1PC Home Fitness Resistance Bands Over Door Anchor Elastic Bands Accessories",
+  "count": 4,
+  "image": "https://ae01.alicdn.com/kf/HTB1_F.HMAvoK1RjSZFDq6xY3pXaA/1PC-Home-Fitness-Resistance-Bands-Over-Door-Anchor-Elastic-Bands-Accessories.jpg_Q90.jpg_.webp",
+  "countries": [
+   "USA",
+   "Italy",
+   "Germany",
+   "UK",
+   "Canada",
+   "Philippines",
+   "South Korea",
+   "Netherlands",
+   "Australia",
+   "UAE",
+   "France",
+   "Russia",
+   "Brazil"
+  ],
+  "allowedQuantity": 1,
+  "prodImages": [
+   "https://ae01.alicdn.com/kf/HTB1_F.HMAvoK1RjSZFDq6xY3pXaA/1PC-Home-Fitness-Resistance-Bands-Over-Door-Anchor-Elastic-Bands-Accessories.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/HTB1WLcyMCrqK1RjSZK9q6xyypXaC/1PC-Home-Fitness-Resistance-Bands-Over-Door-Anchor-Elastic-Bands-Accessories.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/HTB1kjhFXK3tHKVjSZSgq6x4QFXaQ/1PC-Home-Fitness-Resistance-Bands-Over-Door-Anchor-Elastic-Bands-Accessories.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/HTB1C6cPMAvoK1RjSZFwq6AiCFXan/1PC-Home-Fitness-Resistance-Bands-Over-Door-Anchor-Elastic-Bands-Accessories.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/HTB1BL.CMBLoK1RjSZFuq6xn0XXaE/1PC-Home-Fitness-Resistance-Bands-Over-Door-Anchor-Elastic-Bands-Accessories.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/HTB1.t.DMrvpK1RjSZPiq6zmwXXa3/1PC-Home-Fitness-Resistance-Bands-Over-Door-Anchor-Elastic-Bands-Accessories.jpg_Q90.jpg_.webp"
+  ]
+ },
+ {
+  "_id": "5dfbf173fb3ce020982828e7",
+  "name": "Ranker Tree",
+  "provider": "actifit",
+  "active": true,
+  "specialevent": true,
+  "event": "Christmas",
+  "type": "ingame",
+  "level": 1,
+  "requirements": "",
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 80,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 3,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_type": "unit",
+     "boost_amount": 15,
+     "boost_unit": "User Rank",
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "description": "Our Christmas Ranker Tree is the best way to boost your Actifit Rank! Get a +15 MEGA boost to your rank for 3 reports!",
+  "count": 81,
+  "image": "holiday-2026/ranker-tree.png",
+  "event_id": "holiday_2026",
+  "sale_end": "2027-01-06T00:00:00Z",
+  "sale_start": "2026-12-17T00:00:00Z"
+ },
+ {
+  "_id": "5db7797be279c2504013494b",
+  "name": "Rank Bag",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 2,
+  "requirements": [
+   {
+    "count": 1,
+    "item": "User Rank",
+    "level": 20
+   },
+   {
+    "count": 2,
+    "item": "Rank Bag",
+    "level": 1
+   }
+  ],
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 80,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 6,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_type": "percent",
+     "boost_amount": 10,
+     "boost_unit": "User Rank",
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "description": "Once you put on your rank bag, it boosts your overall User Rank by 10% for 6 activity reports",
+  "count": 95,
+  "image": "fitness-bag-v2.png"
+ },
+ {
+  "_id": "5db77920e279c2504013494a",
+  "name": "Rank Bag",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 1,
+  "requirements": [
+   {
+    "count": 1,
+    "item": "User Rank",
+    "level": 10
+   }
+  ],
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 60,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 5,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_type": "percent",
+     "boost_amount": 10,
+     "boost_unit": "User Rank",
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "description": "Once you put on your rank bag, it boosts your overall User Rank by 10% for 5 activity reports",
+  "count": 98,
+  "image": "fitness-bag-v2.png"
+ },
+ {
+  "_id": "5eb935efbb5c4e2c449ef2cf",
+  "name": "Rank Bag",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 4,
+  "requirements": [
+   {
+    "count": 1,
+    "item": "User Rank",
+    "level": 35
+   },
+   {
+    "count": 5,
+    "item": "Rank Bag",
+    "level": 3
+   }
+  ],
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 150,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 8,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_type": "percent",
+     "boost_amount": 11,
+     "boost_unit": "User Rank",
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "description": "Once you put on your rank bag, it boosts your overall User Rank by 11% for 8 activity reports",
+  "count": 77,
+  "image": "fitness-bag-v2.png"
+ },
+ {
+  "_id": "5eb935efbb5c4e2c449ef2d0",
+  "name": "Rank Bag",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 5,
+  "requirements": [
+   {
+    "count": 1,
+    "item": "User Rank",
+    "level": 40
+   },
+   {
+    "count": 5,
+    "item": "Rank Bag",
+    "level": 4
+   }
+  ],
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 200,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 8,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_type": "percent",
+     "boost_amount": 13,
+     "boost_unit": "User Rank",
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "description": "Once you put on your rank bag, it boosts your overall User Rank by 13% for 8 activity reports",
+  "count": 140,
+  "image": "fitness-bag-v2.png"
+ },
+ {
+  "_id": "5db779afe279c2504013494c",
+  "name": "Rank Bag",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 3,
+  "requirements": [
+   {
+    "count": 1,
+    "item": "User Rank",
+    "level": 30
+   },
+   {
+    "count": 4,
+    "item": "Rank Bag",
+    "level": 2
+   }
+  ],
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 100,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 7,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_type": "percent",
+     "boost_amount": 10,
+     "boost_unit": "User Rank",
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "description": "Once you put on your rank bag, it boosts your overall User Rank by 10% for 7 activity reports",
+  "count": 126,
+  "image": "fitness-bag-v2.png"
+ },
+ {
+  "_id": "5fda0939da92d238a49f52a3",
+  "name": "R-shape hand grip",
+  "prodUrl": "https://a.aliexpress.com/_mMPyGAN",
+  "provider": "actifit",
+  "active": true,
+  "type": "real",
+  "requirements": [
+   {
+    "count": 50000,
+    "item": "AFIT"
+   }
+  ],
+  "price": [
+   {
+    "currency": "USD",
+    "price": 6,
+    "actifit_percent_cut": 100,
+    "percent_afit": 20,
+    "percent_hive": 80
+   }
+  ],
+  "description": "R-Shape Grip Adjustable Hand Grip",
+  "count": 20,
+  "image": "https://ae01.alicdn.com/kf/H525398556d434e519c68a957145e882cT/R-Shape-Grip-Adjustable-Hand-Grip-Sports-Strength-Countable-Exercise-Strengthener-Spring-Pinch-Carpal.jpg_Q90.jpg_.webp",
+  "countries": [
+   "India",
+   "Italy",
+   "Germany",
+   "UK",
+   "Nigeria",
+   "Canada",
+   "Philippines",
+   "South Korea",
+   "Netherlands",
+   "Pakistan",
+   "Bulgaria",
+   "Australia",
+   "UAE",
+   "France",
+   "Russia",
+   "Brazil"
+  ],
+  "allowedQuantity": 2,
+  "colorOptions": [
+   "Beige",
+   "Black",
+   "Blue",
+   "Brown",
+   "Gold",
+   "Gray",
+   "Green",
+   "Ivory"
+  ],
+  "prodImages": [
+   "https://ae01.alicdn.com/kf/H525398556d434e519c68a957145e882cT/R-Shape-Grip-Adjustable-Hand-Grip-Sports-Strength-Countable-Exercise-Strengthener-Spring-Pinch-Carpal.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H54556497d79a4a32abe4385c4912d5ec6/R-Shape-Grip-Adjustable-Hand-Grip-Sports-Strength-Countable-Exercise-Strengthener-Spring-Pinch-Carpal.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/Hdacf96afb5a64267bf787a055c5262e24/R-Shape-Grip-Adjustable-Hand-Grip-Sports-Strength-Countable-Exercise-Strengthener-Spring-Pinch-Carpal.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H5715dc5bb4a54d76a39a9b06b6c4b406D/R-Shape-Grip-Adjustable-Hand-Grip-Sports-Strength-Countable-Exercise-Strengthener-Spring-Pinch-Carpal.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H039d80b687ee4fb58c257f9e17582932J/R-Shape-Grip-Adjustable-Hand-Grip-Sports-Strength-Countable-Exercise-Strengthener-Spring-Pinch-Carpal.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/Hc317fde9aaa54de6955af8942156613bc/R-Shape-Grip-Adjustable-Hand-Grip-Sports-Strength-Countable-Exercise-Strengthener-Spring-Pinch-Carpal.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H44615fb84cc643e9aa4cb162a74899d6p/R-Shape-Grip-Adjustable-Hand-Grip-Sports-Strength-Countable-Exercise-Strengthener-Spring-Pinch-Carpal.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/H8085fd95b1114c4e99ae5925c4fd7b09C/R-Shape-Grip-Adjustable-Hand-Grip-Sports-Strength-Countable-Exercise-Strengthener-Spring-Pinch-Carpal.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/He2f978a88bc44f3696315e257703811b8/R-Shape-Grip-Adjustable-Hand-Grip-Sports-Strength-Countable-Exercise-Strengthener-Spring-Pinch-Carpal.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/Hbdd99932dac6458c9ba214efe04d608a6/R-Shape-Grip-Adjustable-Hand-Grip-Sports-Strength-Countable-Exercise-Strengthener-Spring-Pinch-Carpal.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/H4caa96a04aa44cf595328e9d6b6cde1cy/R-Shape-Grip-Adjustable-Hand-Grip-Sports-Strength-Countable-Exercise-Strengthener-Spring-Pinch-Carpal.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/He40b64a8afb248f19cac2cbcf623b016j/R-Shape-Grip-Adjustable-Hand-Grip-Sports-Strength-Countable-Exercise-Strengthener-Spring-Pinch-Carpal.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/Ha03c9cf55fd745ccba0791643009b874u/R-Shape-Grip-Adjustable-Hand-Grip-Sports-Strength-Countable-Exercise-Strengthener-Spring-Pinch-Carpal.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/H63272a5e1e104a5fbb9193dae7ed4d10t/R-Shape-Grip-Adjustable-Hand-Grip-Sports-Strength-Countable-Exercise-Strengthener-Spring-Pinch-Carpal.jpg_640x640.jpg"
+  ]
+ },
+ {
+  "_id": "5fda3e22da92d238a49f52a4",
+  "name": "R-shape hand grip",
+  "prodUrl": "https://a.aliexpress.com/_mMPyGAN",
+  "provider": "actifit",
+  "active": true,
+  "type": "real",
+  "requirements": [
+   {
+    "count": 50000,
+    "item": "AFIT"
+   }
+  ],
+  "price": [
+   {
+    "currency": "USD",
+    "price": 6,
+    "actifit_percent_cut": 100,
+    "percent_afit": 100,
+    "percent_hive": 0
+   }
+  ],
+  "description": "R-Shape Grip Adjustable Hand Grip",
+  "count": 7,
+  "image": "https://ae01.alicdn.com/kf/H525398556d434e519c68a957145e882cT/R-Shape-Grip-Adjustable-Hand-Grip-Sports-Strength-Countable-Exercise-Strengthener-Spring-Pinch-Carpal.jpg_Q90.jpg_.webp",
+  "countries": [
+   "India",
+   "Italy",
+   "Germany",
+   "UK",
+   "Nigeria",
+   "Canada",
+   "Philippines",
+   "South Korea",
+   "Netherlands",
+   "Pakistan",
+   "Bulgaria",
+   "Australia",
+   "UAE",
+   "France",
+   "Russia",
+   "Brazil"
+  ],
+  "allowedQuantity": 2,
+  "colorOptions": [
+   "Beige",
+   "Black",
+   "Blue",
+   "Brown",
+   "Gold",
+   "Gray",
+   "Green",
+   "Ivory"
+  ],
+  "prodImages": [
+   "https://ae01.alicdn.com/kf/H525398556d434e519c68a957145e882cT/R-Shape-Grip-Adjustable-Hand-Grip-Sports-Strength-Countable-Exercise-Strengthener-Spring-Pinch-Carpal.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H54556497d79a4a32abe4385c4912d5ec6/R-Shape-Grip-Adjustable-Hand-Grip-Sports-Strength-Countable-Exercise-Strengthener-Spring-Pinch-Carpal.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/Hdacf96afb5a64267bf787a055c5262e24/R-Shape-Grip-Adjustable-Hand-Grip-Sports-Strength-Countable-Exercise-Strengthener-Spring-Pinch-Carpal.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H5715dc5bb4a54d76a39a9b06b6c4b406D/R-Shape-Grip-Adjustable-Hand-Grip-Sports-Strength-Countable-Exercise-Strengthener-Spring-Pinch-Carpal.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H039d80b687ee4fb58c257f9e17582932J/R-Shape-Grip-Adjustable-Hand-Grip-Sports-Strength-Countable-Exercise-Strengthener-Spring-Pinch-Carpal.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/Hc317fde9aaa54de6955af8942156613bc/R-Shape-Grip-Adjustable-Hand-Grip-Sports-Strength-Countable-Exercise-Strengthener-Spring-Pinch-Carpal.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H44615fb84cc643e9aa4cb162a74899d6p/R-Shape-Grip-Adjustable-Hand-Grip-Sports-Strength-Countable-Exercise-Strengthener-Spring-Pinch-Carpal.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/H8085fd95b1114c4e99ae5925c4fd7b09C/R-Shape-Grip-Adjustable-Hand-Grip-Sports-Strength-Countable-Exercise-Strengthener-Spring-Pinch-Carpal.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/He2f978a88bc44f3696315e257703811b8/R-Shape-Grip-Adjustable-Hand-Grip-Sports-Strength-Countable-Exercise-Strengthener-Spring-Pinch-Carpal.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/Hbdd99932dac6458c9ba214efe04d608a6/R-Shape-Grip-Adjustable-Hand-Grip-Sports-Strength-Countable-Exercise-Strengthener-Spring-Pinch-Carpal.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/H4caa96a04aa44cf595328e9d6b6cde1cy/R-Shape-Grip-Adjustable-Hand-Grip-Sports-Strength-Countable-Exercise-Strengthener-Spring-Pinch-Carpal.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/He40b64a8afb248f19cac2cbcf623b016j/R-Shape-Grip-Adjustable-Hand-Grip-Sports-Strength-Countable-Exercise-Strengthener-Spring-Pinch-Carpal.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/Ha03c9cf55fd745ccba0791643009b874u/R-Shape-Grip-Adjustable-Hand-Grip-Sports-Strength-Countable-Exercise-Strengthener-Spring-Pinch-Carpal.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/H63272a5e1e104a5fbb9193dae7ed4d10t/R-Shape-Grip-Adjustable-Hand-Grip-Sports-Strength-Countable-Exercise-Strengthener-Spring-Pinch-Carpal.jpg_640x640.jpg"
+  ]
+ },
+ {
+  "_id": "5fda8c53da92d238a49f52a8",
+  "name": "Pull Ropes Chest",
+  "prodUrl": "https://a.aliexpress.com/_mLNnFQd",
+  "provider": "actifit",
+  "active": true,
+  "type": "real",
+  "requirements": [
+   {
+    "count": 50000,
+    "item": "AFIT"
+   }
+  ],
+  "price": [
+   {
+    "currency": "USD",
+    "price": 10,
+    "actifit_percent_cut": 100,
+    "percent_afit": 100,
+    "percent_hive": 0
+   }
+  ],
+  "description": "Arms Training Rope, Pull Ropes Chest, Yoga Pilates Pull Rope, Gym Fitness Resistance Elastic Rubber Bands Training",
+  "count": 8,
+  "image": "https://ae01.alicdn.com/kf/Hc361831214d44521bfdf03324955177df/Arms-Training-Rope-Pull-Ropes-Chest-Developer-Yoga-Pilates-Pull-Rope-Gym-Fitness-Resistance-Elastic-Rubber.jpg_Q90.jpg_.webp",
+  "countries": [
+   "Nigeria",
+   "Canada",
+   "Philippines",
+   "South Korea",
+   "Pakistan",
+   "Bulgaria",
+   "Australia",
+   "Russia"
+  ],
+  "allowedQuantity": 1,
+  "colorOptions": [
+   "Blue",
+   "Green",
+   "Red",
+   "Yellow",
+   "Purple"
+  ],
+  "prodImages": [
+   "https://ae01.alicdn.com/kf/Hc361831214d44521bfdf03324955177df/Arms-Training-Rope-Pull-Ropes-Chest-Developer-Yoga-Pilates-Pull-Rope-Gym-Fitness-Resistance-Elastic-Rubber.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H02c317b46dc84a27951d39a542aeb266A/Arms-Training-Rope-Pull-Ropes-Chest-Developer-Yoga-Pilates-Pull-Rope-Gym-Fitness-Resistance-Elastic-Rubber.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H4ace8aefd1de48779022701024b094fcE/Arms-Training-Rope-Pull-Ropes-Chest-Developer-Yoga-Pilates-Pull-Rope-Gym-Fitness-Resistance-Elastic-Rubber.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H2cb452e2166443a89d9067de07898567C/Arms-Training-Rope-Pull-Ropes-Chest-Developer-Yoga-Pilates-Pull-Rope-Gym-Fitness-Resistance-Elastic-Rubber.png_.webp",
+   "https://ae01.alicdn.com/kf/H56a058fbd965490cae554671aaee05daQ/Arms-Training-Rope-Pull-Ropes-Chest-Developer-Yoga-Pilates-Pull-Rope-Gym-Fitness-Resistance-Elastic-Rubber.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/Ha03c1d002c0f40f688b32162c535c69cJ/Arms-Training-Rope-Pull-Ropes-Chest-Developer-Yoga-Pilates-Pull-Rope-Gym-Fitness-Resistance-Elastic-Rubber.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H44b7111d549149dc86f847cb34847625o/Arms-Training-Rope-Pull-Ropes-Chest-Developer-Yoga-Pilates-Pull-Rope-Gym-Fitness-Resistance-Elastic-Rubber.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/H0a1ec805a38d4028aa79b2326b84858eo/Arms-Training-Rope-Pull-Ropes-Chest-Developer-Yoga-Pilates-Pull-Rope-Gym-Fitness-Resistance-Elastic-Rubber.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/H3b5829d13e9349d180710a9b25a5773aF/Arms-Training-Rope-Pull-Ropes-Chest-Developer-Yoga-Pilates-Pull-Rope-Gym-Fitness-Resistance-Elastic-Rubber.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/H943ccd7899834d22bad2b22a78b63062C/Arms-Training-Rope-Pull-Ropes-Chest-Developer-Yoga-Pilates-Pull-Rope-Gym-Fitness-Resistance-Elastic-Rubber.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/H29e9a424c6cf45158814889d191c6c5af/Arms-Training-Rope-Pull-Ropes-Chest-Developer-Yoga-Pilates-Pull-Rope-Gym-Fitness-Resistance-Elastic-Rubber.jpg_640x640.jpg"
+  ]
+ },
+ {
+  "_id": "5fda86d5da92d238a49f52a7",
+  "name": "Pull Ropes Chest",
+  "prodUrl": "https://a.aliexpress.com/_mLNnFQd",
+  "provider": "actifit",
+  "active": true,
+  "type": "real",
+  "requirements": [
+   {
+    "count": 50000,
+    "item": "AFIT"
+   }
+  ],
+  "price": [
+   {
+    "currency": "USD",
+    "price": 10,
+    "actifit_percent_cut": 100,
+    "percent_afit": 20,
+    "percent_hive": 80
+   }
+  ],
+  "description": "Arms Training Rope, Pull Ropes Chest, Yoga Pilates Pull Rope, Gym Fitness Resistance Elastic Rubber Bands Training",
+  "count": 20,
+  "image": "https://ae01.alicdn.com/kf/Hc361831214d44521bfdf03324955177df/Arms-Training-Rope-Pull-Ropes-Chest-Developer-Yoga-Pilates-Pull-Rope-Gym-Fitness-Resistance-Elastic-Rubber.jpg_Q90.jpg_.webp",
+  "countries": [
+   "Nigeria",
+   "Canada",
+   "Philippines",
+   "South Korea",
+   "Pakistan",
+   "Bulgaria",
+   "Australia",
+   "Russia"
+  ],
+  "allowedQuantity": 1,
+  "colorOptions": [
+   "Blue",
+   "Green",
+   "Red",
+   "Yellow",
+   "Purple"
+  ],
+  "prodImages": [
+   "https://ae01.alicdn.com/kf/Hc361831214d44521bfdf03324955177df/Arms-Training-Rope-Pull-Ropes-Chest-Developer-Yoga-Pilates-Pull-Rope-Gym-Fitness-Resistance-Elastic-Rubber.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H02c317b46dc84a27951d39a542aeb266A/Arms-Training-Rope-Pull-Ropes-Chest-Developer-Yoga-Pilates-Pull-Rope-Gym-Fitness-Resistance-Elastic-Rubber.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H4ace8aefd1de48779022701024b094fcE/Arms-Training-Rope-Pull-Ropes-Chest-Developer-Yoga-Pilates-Pull-Rope-Gym-Fitness-Resistance-Elastic-Rubber.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H2cb452e2166443a89d9067de07898567C/Arms-Training-Rope-Pull-Ropes-Chest-Developer-Yoga-Pilates-Pull-Rope-Gym-Fitness-Resistance-Elastic-Rubber.png_.webp",
+   "https://ae01.alicdn.com/kf/H56a058fbd965490cae554671aaee05daQ/Arms-Training-Rope-Pull-Ropes-Chest-Developer-Yoga-Pilates-Pull-Rope-Gym-Fitness-Resistance-Elastic-Rubber.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/Ha03c1d002c0f40f688b32162c535c69cJ/Arms-Training-Rope-Pull-Ropes-Chest-Developer-Yoga-Pilates-Pull-Rope-Gym-Fitness-Resistance-Elastic-Rubber.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H44b7111d549149dc86f847cb34847625o/Arms-Training-Rope-Pull-Ropes-Chest-Developer-Yoga-Pilates-Pull-Rope-Gym-Fitness-Resistance-Elastic-Rubber.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/H0a1ec805a38d4028aa79b2326b84858eo/Arms-Training-Rope-Pull-Ropes-Chest-Developer-Yoga-Pilates-Pull-Rope-Gym-Fitness-Resistance-Elastic-Rubber.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/H3b5829d13e9349d180710a9b25a5773aF/Arms-Training-Rope-Pull-Ropes-Chest-Developer-Yoga-Pilates-Pull-Rope-Gym-Fitness-Resistance-Elastic-Rubber.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/H943ccd7899834d22bad2b22a78b63062C/Arms-Training-Rope-Pull-Ropes-Chest-Developer-Yoga-Pilates-Pull-Rope-Gym-Fitness-Resistance-Elastic-Rubber.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/H29e9a424c6cf45158814889d191c6c5af/Arms-Training-Rope-Pull-Ropes-Chest-Developer-Yoga-Pilates-Pull-Rope-Gym-Fitness-Resistance-Elastic-Rubber.jpg_640x640.jpg"
+  ]
+ },
+ {
+  "_id": "5db77ae2e279c2504013494f",
+  "name": "Protein Shake",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 3,
+  "requirements": [
+   {
+    "count": 1,
+    "item": "User Rank",
+    "level": 30
+   },
+   {
+    "count": 4,
+    "item": "Protein Shake",
+    "level": 2
+   }
+  ],
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 120,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 10,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_type": "percent_reward",
+     "boost_amount": 15,
+     "boost_unit": "AFIT",
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "description": "We know protein boosts your muscle growth, here it boosts your AFIT rewards by 15% for 10 activity reports",
+  "count": 47,
+  "image": "protein-shake-v2.png"
+ },
+ {
+  "_id": "5eb92fbabb5c4e2c449ef2c3",
+  "name": "Protein Shake",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 4,
+  "requirements": [
+   {
+    "count": 1,
+    "item": "User Rank",
+    "level": 35
+   },
+   {
+    "count": 5,
+    "item": "Protein Shake",
+    "level": 3
+   }
+  ],
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 160,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 11,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_type": "percent_reward",
+     "boost_amount": 16,
+     "boost_unit": "AFIT",
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "description": "We know protein boosts your muscle growth, here it boosts your AFIT rewards by 16% for 11 activity reports",
+  "count": 46,
+  "image": "protein-shake-v2.png"
+ },
+ {
+  "_id": "5db77a34e279c2504013494d",
+  "name": "Protein Shake",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 1,
+  "requirements": [
+   {
+    "count": 1,
+    "item": "User Rank",
+    "level": 30
+   }
+  ],
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 80,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 8,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_type": "percent_reward",
+     "boost_amount": 15,
+     "boost_unit": "AFIT",
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "description": "We know protein boosts your muscle growth, here it boosts your AFIT rewards by 15% for 8 activity reports",
+  "count": 118,
+  "image": "protein-shake-v2.png"
+ },
+ {
+  "_id": "5eb92fbabb5c4e2c449ef2c4",
+  "name": "Protein Shake",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 5,
+  "requirements": [
+   {
+    "count": 1,
+    "item": "User Rank",
+    "level": 40
+   },
+   {
+    "count": 5,
+    "item": "Protein Shake",
+    "level": 4
+   }
+  ],
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 220,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 12,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_type": "percent_reward",
+     "boost_amount": 18,
+     "boost_unit": "AFIT",
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "description": "We know protein boosts your muscle growth, here it boosts your AFIT rewards by 18% for 12 activity reports",
+  "count": 59,
+  "image": "protein-shake-v2.png"
+ },
+ {
+  "_id": "5db77aa3e279c2504013494e",
+  "name": "Protein Shake",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 2,
+  "requirements": [
+   {
+    "count": 1,
+    "item": "User Rank",
+    "level": 30
+   },
+   {
+    "count": 2,
+    "item": "Protein Shake",
+    "level": 1
+   }
+  ],
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 100,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 9,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_type": "percent_reward",
+     "boost_amount": 15,
+     "boost_unit": "AFIT",
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "description": "We know protein boosts your muscle growth, here it boosts your AFIT rewards by 15% for 9 activity reports",
+  "count": 79,
+  "image": "protein-shake-v2.png"
+ },
+ {
+  "_id": "5fdbdbd2d5709420a03a2822",
+  "name": "Jump Ropes",
+  "prodUrl": "https://a.aliexpress.com/_mqgvE7L",
+  "provider": "actifit",
+  "active": true,
+  "type": "real",
+  "requirements": [
+   {
+    "count": 50000,
+    "item": "AFIT"
+   }
+  ],
+  "price": [
+   {
+    "currency": "USD",
+    "price": 13.5,
+    "actifit_percent_cut": 100,
+    "percent_afit": 20,
+    "percent_hive": 80
+   }
+  ],
+  "description": "Adjustable Skipping rope for exercise",
+  "count": 20,
+  "image": "https://ae01.alicdn.com/kf/Hec52c3bf4455417e888fd3cda503f3afN/Skipping-Rope-Jump-Ropes-Kids-Adults-Sport-Exercise-Speed-Crossfit-Gym-Home-Fitness-MMA-Boxing-Training.jpg_Q90.jpg_.webp",
+  "countries": [
+   "USA",
+   "Italy",
+   "Germany",
+   "UK",
+   "Canada",
+   "Philippines",
+   "South Korea",
+   "Netherlands",
+   "Pakistan",
+   "Bulgaria",
+   "Australia",
+   "France",
+   "Russia"
+  ],
+  "allowedQuantity": 1,
+  "colorOptions": [
+   "Blue",
+   "Green",
+   "Red",
+   "Black"
+  ],
+  "prodImages": [
+   "https://ae01.alicdn.com/kf/Hec52c3bf4455417e888fd3cda503f3afN/Skipping-Rope-Jump-Ropes-Kids-Adults-Sport-Exercise-Speed-Crossfit-Gym-Home-Fitness-MMA-Boxing-Training.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H46c88fec38104c4b82b1860fc5eea49dD/Skipping-Rope-Jump-Ropes-Kids-Adults-Sport-Exercise-Speed-Crossfit-Gym-Home-Fitness-MMA-Boxing-Training.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H39aebe17806c492383e03143c1f8dae1c/Skipping-Rope-Jump-Ropes-Kids-Adults-Sport-Exercise-Speed-Crossfit-Gym-Home-Fitness-MMA-Boxing-Training.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H5452e80e2a094f9780ba66befd669e33s/Skipping-Rope-Jump-Ropes-Kids-Adults-Sport-Exercise-Speed-Crossfit-Gym-Home-Fitness-MMA-Boxing-Training.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H2ecbab1a8f6d4fce97436c2e38ece5c1D/Skipping-Rope-Jump-Ropes-Kids-Adults-Sport-Exercise-Speed-Crossfit-Gym-Home-Fitness-MMA-Boxing-Training.jpg_Q90.jpg_.webp"
+  ]
+ },
+ {
+  "_id": "5fdbdbc1d5709420a03a2821",
+  "name": "Jump Ropes",
+  "prodUrl": "https://a.aliexpress.com/_mqgvE7L",
+  "provider": "actifit",
+  "active": true,
+  "type": "real",
+  "requirements": [
+   {
+    "count": 50000,
+    "item": "AFIT"
+   }
+  ],
+  "price": [
+   {
+    "currency": "USD",
+    "price": 13.5,
+    "actifit_percent_cut": 100,
+    "percent_afit": 100,
+    "percent_hive": 0
+   }
+  ],
+  "description": "Adjustable Skipping rope for exercise",
+  "count": 10,
+  "image": "https://ae01.alicdn.com/kf/Hec52c3bf4455417e888fd3cda503f3afN/Skipping-Rope-Jump-Ropes-Kids-Adults-Sport-Exercise-Speed-Crossfit-Gym-Home-Fitness-MMA-Boxing-Training.jpg_Q90.jpg_.webp",
+  "countries": [
+   "USA",
+   "Italy",
+   "Germany",
+   "UK",
+   "Canada",
+   "Philippines",
+   "South Korea",
+   "Netherlands",
+   "Pakistan",
+   "Bulgaria",
+   "Australia",
+   "France",
+   "Russia"
+  ],
+  "allowedQuantity": 1,
+  "colorOptions": [
+   "Blue",
+   "Green",
+   "Red",
+   "Black"
+  ],
+  "prodImages": [
+   "https://ae01.alicdn.com/kf/Hec52c3bf4455417e888fd3cda503f3afN/Skipping-Rope-Jump-Ropes-Kids-Adults-Sport-Exercise-Speed-Crossfit-Gym-Home-Fitness-MMA-Boxing-Training.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H46c88fec38104c4b82b1860fc5eea49dD/Skipping-Rope-Jump-Ropes-Kids-Adults-Sport-Exercise-Speed-Crossfit-Gym-Home-Fitness-MMA-Boxing-Training.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H39aebe17806c492383e03143c1f8dae1c/Skipping-Rope-Jump-Ropes-Kids-Adults-Sport-Exercise-Speed-Crossfit-Gym-Home-Fitness-MMA-Boxing-Training.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H5452e80e2a094f9780ba66befd669e33s/Skipping-Rope-Jump-Ropes-Kids-Adults-Sport-Exercise-Speed-Crossfit-Gym-Home-Fitness-MMA-Boxing-Training.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H2ecbab1a8f6d4fce97436c2e38ece5c1D/Skipping-Rope-Jump-Ropes-Kids-Adults-Sport-Exercise-Speed-Crossfit-Gym-Home-Fitness-MMA-Boxing-Training.jpg_Q90.jpg_.webp"
+  ]
+ },
+ {
+  "_id": "6b245bed74e7c4bdef8cd7f7",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 1,
+  "requirements": "",
+  "specialevent": true,
+  "event": "Winter",
+  "event_id": "winter_2026",
+  "sale_start": "2026-12-17T22:02:19Z",
+  "sale_end": "2027-03-01T00:00:00Z",
+  "name": "Ice Skates",
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 75,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "count": 177,
+  "max_per_user": 2,
+  "benefits": {
+   "time_span": 4,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_unit": "User Rank",
+     "boost_type": "unit",
+     "boost_amount": 10,
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "image": "holiday-2026/ice-skates.png"
+ },
+ {
+  "_id": "6b2514ce78ec2d9a872a316f",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 1,
+  "requirements": "",
+  "specialevent": true,
+  "event": "Christmas",
+  "event_id": "holiday_2026",
+  "sale_start": "2026-12-18T11:11:09Z",
+  "sale_end": "2027-01-06T00:00:00Z",
+  "name": "Frosty Friend",
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 60,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "count": 182,
+  "max_per_user": 3,
+  "gift_pair": true,
+  "benefits": {
+   "time_span": 3,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_unit": "AFIT",
+     "boost_type": "percent_reward",
+     "boost_amount": 25,
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "image": "holiday-2026/frosty-friend.png"
+ },
+ {
+  "_id": "5db77d54e279c25040134955",
+  "name": "Friend Ranker",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 3,
+  "requirements": [
+   {
+    "count": 10,
+    "item": "Friend Ranker",
+    "level": 2
+   }
+  ],
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 70,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 3,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_type": "unit",
+     "boost_amount": 2,
+     "boost_unit": "User Rank",
+     "boost_beneficiary": "friend"
+    }
+   ]
+  },
+  "description": "Care for boosting your friend's rewards? this gadget allows you to boost your friend's User Rank by 2 for 3 activity reports",
+  "count": 82,
+  "image": "friend-ranker-v2.png"
+ },
+ {
+  "_id": "5db77cb5e279c25040134953",
+  "name": "Friend Ranker",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 1,
+  "requirements": [
+   {}
+  ],
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 50,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 3,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_type": "unit",
+     "boost_amount": 1,
+     "boost_unit": "User Rank",
+     "boost_beneficiary": "friend"
+    }
+   ]
+  },
+  "description": "Care for boosting your friend's rewards? this gadget allows you to boost your friend's User Rank by 1 for 3 activity reports",
+  "count": 90,
+  "image": "friend-ranker-v2.png"
+ },
+ {
+  "_id": "5eb9370dbb5c4e2c449ef2d1",
+  "name": "Friend Ranker",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 4,
+  "requirements": [
+   {
+    "count": 10,
+    "item": "Friend Ranker",
+    "level": 3
+   }
+  ],
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 90,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 3,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_type": "unit",
+     "boost_amount": 2.5,
+     "boost_unit": "User Rank",
+     "boost_beneficiary": "friend"
+    }
+   ]
+  },
+  "description": "Care for boosting your friend's rewards? this gadget allows you to boost your friend's User Rank by 2.5 for 3 activity reports",
+  "count": 81,
+  "image": "friend-ranker-v2.png"
+ },
+ {
+  "_id": "5db77d15e279c25040134954",
+  "name": "Friend Ranker",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 2,
+  "requirements": [
+   {
+    "count": 5,
+    "item": "Friend Ranker",
+    "level": 1
+   }
+  ],
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 60,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 3,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_type": "unit",
+     "boost_amount": 1.5,
+     "boost_unit": "User Rank",
+     "boost_beneficiary": "friend"
+    }
+   ]
+  },
+  "description": "Care for boosting your friend's rewards? this gadget allows you to boost your friend's User Rank by 1.5 for 3 activity reports",
+  "count": 65,
+  "image": "friend-ranker-v2.png"
+ },
+ {
+  "_id": "5eb9370dbb5c4e2c449ef2d2",
+  "name": "Friend Ranker",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 5,
+  "requirements": [
+   {
+    "count": 10,
+    "item": "Friend Ranker",
+    "level": 4
+   }
+  ],
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 110,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 3,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_type": "unit",
+     "boost_amount": 3,
+     "boost_unit": "User Rank",
+     "boost_beneficiary": "friend"
+    }
+   ]
+  },
+  "description": "Care for boosting your friend's rewards? this gadget allows you to boost your friend's User Rank by 3 for 3 activity reports",
+  "count": 137,
+  "image": "friend-ranker-v2.png"
+ },
+ {
+  "_id": "5db77c70e279c25040134952",
+  "name": "Friend Boost",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 3,
+  "requirements": [
+   {
+    "count": 10,
+    "item": "Friend Boost",
+    "level": 2
+   }
+  ],
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 50,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 3,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_type": "percent_reward",
+     "boost_amount": 15,
+     "boost_unit": "AFIT",
+     "boost_beneficiary": "friend"
+    },
+    {
+     "boost_type": "percent_reward",
+     "boost_amount": 10,
+     "boost_unit": "AFIT",
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "description": "Care for boosting your friend's rewards? this gadget allows you to boost your friend's AFIT rewards by 15% as well as your AFIT rewards by 10% for 3 activity reports",
+  "count": 109,
+  "image": "friend-boost-v2.png"
+ },
+ {
+  "_id": "5eb93376bb5c4e2c449ef2cc",
+  "name": "Friend Boost",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 5,
+  "requirements": [
+   {
+    "count": 10,
+    "item": "Friend Boost",
+    "level": 4
+   }
+  ],
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 120,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 6,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_type": "percent_reward",
+     "boost_amount": 18,
+     "boost_unit": "AFIT",
+     "boost_beneficiary": "friend"
+    },
+    {
+     "boost_type": "percent_reward",
+     "boost_amount": 14,
+     "boost_unit": "AFIT",
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "description": "Care for boosting your friend's rewards? this gadget allows you to boost your friend's AFIT rewards by 18% as well as your AFIT rewards by 14% for 6 activity reports",
+  "count": 120,
+  "image": "friend-boost-v2.png"
+ },
+ {
+  "_id": "5db77b45e279c25040134950",
+  "name": "Friend Boost",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 1,
+  "requirements": [
+   {}
+  ],
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 30,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 3,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_type": "percent_reward",
+     "boost_amount": 10,
+     "boost_unit": "AFIT",
+     "boost_beneficiary": "friend"
+    }
+   ]
+  },
+  "description": "Care for boosting your friend's rewards? this gadget allows you to boost your friend's AFIT rewards by 10% for 3 activity reports",
+  "count": 97,
+  "image": "friend-boost-v2.png"
+ },
+ {
+  "_id": "5db77c39e279c25040134951",
+  "name": "Friend Boost",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 2,
+  "requirements": [
+   {
+    "count": 5,
+    "item": "Friend Boost",
+    "level": 1
+   }
+  ],
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 40,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 3,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_type": "percent_reward",
+     "boost_amount": 12,
+     "boost_unit": "AFIT",
+     "boost_beneficiary": "friend"
+    },
+    {
+     "boost_type": "percent_reward",
+     "boost_amount": 5,
+     "boost_unit": "AFIT",
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "description": "Care for boosting your friend's rewards? this gadget allows you to boost your friend's AFIT rewards by 12% as well as your AFIT rewards by 5% for 3 activity reports",
+  "count": 104,
+  "image": "friend-boost-v2.png"
+ },
+ {
+  "_id": "5eb93376bb5c4e2c449ef2cb",
+  "name": "Friend Boost",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "level": 4,
+  "requirements": [
+   {
+    "count": 10,
+    "item": "Friend Boost",
+    "level": 3
+   }
+  ],
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 80,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 5,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_type": "percent_reward",
+     "boost_amount": 16,
+     "boost_unit": "AFIT",
+     "boost_beneficiary": "friend"
+    },
+    {
+     "boost_type": "percent_reward",
+     "boost_amount": 12,
+     "boost_unit": "AFIT",
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "description": "Care for boosting your friend's rewards? this gadget allows you to boost your friend's AFIT rewards by 16% as well as your AFIT rewards by 12% for 5 activity reports",
+  "count": 90,
+  "image": "friend-boost-v2.png"
+ },
+ {
+  "_id": "60631efaeec3ac36600028f2",
+  "name": "Finger Hand Grip",
+  "prodUrl": "https://a.aliexpress.com/_mOB8jLD",
+  "provider": "actifit",
+  "active": true,
+  "type": "real",
+  "requirements": [
+   {
+    "count": 30000,
+    "item": "AFIT"
+   }
+  ],
+  "price": [
+   {
+    "currency": "USD",
+    "price": 7.7,
+    "actifit_percent_cut": 100,
+    "percent_afit": 20,
+    "percent_hive": 80
+   }
+  ],
+  "description": "By using the silicon finger bands,you can not only stretch the muscles in your palms and wrists but also strengthen the individual fingers. The hand yoga's ergonomic design allows it to be a perfect device for rehabilitation purpose as well as for baseball players, golfers, tennis players，surgeons, mechanics, musicians, keyboarders, and so on. Professional design for fitness club, home or gym center.Super quality and best service.Fun and easy to use.Smooth and quick with every rotation. Comfortable grips, Fast moving bearings. It is high elastic,its size can be extended. Specification: Name: Finger stretcher size:8X4.2CM Material: Silicone.",
+  "count": 20,
+  "image": "https://ae01.alicdn.com/kf/H78ab3783a4d74b2da116cd36abe397e4P/1PC-Finger-Hand-Grip-3KG-5KG-Silicone-Strength-Trainer-Ring-Gripper-Expander-Finger-Workout-Fitness-Training.jpg_Q90.jpg_.webp",
+  "countries": [
+   "India",
+   "Nigeria",
+   "Philippines",
+   "South Korea",
+   "Pakistan",
+   "Bulgaria",
+   "Russia",
+   "Venezuela"
+  ],
+  "allowedQuantity": 1,
+  "colorOptions": [
+   "Blue",
+   "Black",
+   "Green",
+   "Gray",
+   "Orange"
+  ],
+  "prodImages": [
+   "https://ae01.alicdn.com/kf/H46e097976ce04a84a03b4e0e4077388aR/1PC-Finger-Hand-Grip-3KG-5KG-Silicone-Strength-Trainer-Ring-Gripper-Expander-Finger-Workout-Fitness-Training.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H78ab3783a4d74b2da116cd36abe397e4P/1PC-Finger-Hand-Grip-3KG-5KG-Silicone-Strength-Trainer-Ring-Gripper-Expander-Finger-Workout-Fitness-Training.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H48e57f6132544a83b9ba6b7d02da79992/1PC-Finger-Hand-Grip-3KG-5KG-Silicone-Strength-Trainer-Ring-Gripper-Expander-Finger-Workout-Fitness-Training.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H063fc963f97647868206f2b3edf47ff3F/1PC-Finger-Hand-Grip-3KG-5KG-Silicone-Strength-Trainer-Ring-Gripper-Expander-Finger-Workout-Fitness-Training.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H82b64a3edb45498299d07e0596d3c011Q/1PC-Finger-Hand-Grip-3KG-5KG-Silicone-Strength-Trainer-Ring-Gripper-Expander-Finger-Workout-Fitness-Training.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H7ea0f5db772a42b08402838781215919d/1PC-Finger-Hand-Grip-3KG-5KG-Silicone-Strength-Trainer-Ring-Gripper-Expander-Finger-Workout-Fitness-Training.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H07d3fd07fec441e5840ccfe8ab47e4e8r/1PC-Finger-Hand-Grip-3KG-5KG-Silicone-Strength-Trainer-Ring-Gripper-Expander-Finger-Workout-Fitness-Training.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/H3fbc4f227d7d4d84a89468167646d2f1Q/1PC-Finger-Hand-Grip-3KG-5KG-Silicone-Strength-Trainer-Ring-Gripper-Expander-Finger-Workout-Fitness-Training.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/H20f9505481d849db9a44c915d2c2e14cB/1PC-Finger-Hand-Grip-3KG-5KG-Silicone-Strength-Trainer-Ring-Gripper-Expander-Finger-Workout-Fitness-Training.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/Hfc7704731d404fd78c102571efce736fz/1PC-Finger-Hand-Grip-3KG-5KG-Silicone-Strength-Trainer-Ring-Gripper-Expander-Finger-Workout-Fitness-Training.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/He79a2989df0741ad8badd595124ae6b9i/1PC-Finger-Hand-Grip-3KG-5KG-Silicone-Strength-Trainer-Ring-Gripper-Expander-Finger-Workout-Fitness-Training.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/H910482ca87154a73b377b3aacd9e51c1I/1PC-Finger-Hand-Grip-3KG-5KG-Silicone-Strength-Trainer-Ring-Gripper-Expander-Finger-Workout-Fitness-Training.jpg_640x640.jpg"
+  ]
+ },
+ {
+  "_id": "60631ef0eec3ac36600028f1",
+  "name": "Finger Hand Grip",
+  "prodUrl": "https://a.aliexpress.com/_mOB8jLD",
+  "provider": "actifit",
+  "active": true,
+  "type": "real",
+  "requirements": [
+   {
+    "count": 30000,
+    "item": "AFIT"
+   }
+  ],
+  "price": [
+   {
+    "currency": "USD",
+    "price": 7.7,
+    "actifit_percent_cut": 100,
+    "percent_afit": 100,
+    "percent_hive": 0
+   }
+  ],
+  "description": "By using the silicon finger bands,you can not only stretch the muscles in your palms and wrists but also strengthen the individual fingers. The hand yoga's ergonomic design allows it to be a perfect device for rehabilitation purpose as well as for baseball players, golfers, tennis players，surgeons, mechanics, musicians, keyboarders, and so on. Professional design for fitness club, home or gym center.Super quality and best service.Fun and easy to use.Smooth and quick with every rotation. Comfortable grips, Fast moving bearings. It is high elastic,its size can be extended. Specification: Name: Finger stretcher size:8X4.2CM Material: Silicone.",
+  "count": 10,
+  "image": "https://ae01.alicdn.com/kf/H78ab3783a4d74b2da116cd36abe397e4P/1PC-Finger-Hand-Grip-3KG-5KG-Silicone-Strength-Trainer-Ring-Gripper-Expander-Finger-Workout-Fitness-Training.jpg_Q90.jpg_.webp",
+  "countries": [
+   "India",
+   "Nigeria",
+   "Philippines",
+   "South Korea",
+   "Pakistan",
+   "Bulgaria",
+   "Russia",
+   "Venezuela"
+  ],
+  "allowedQuantity": 1,
+  "colorOptions": [
+   "Blue",
+   "Black",
+   "Green",
+   "Gray",
+   "Orange"
+  ],
+  "prodImages": [
+   "https://ae01.alicdn.com/kf/H46e097976ce04a84a03b4e0e4077388aR/1PC-Finger-Hand-Grip-3KG-5KG-Silicone-Strength-Trainer-Ring-Gripper-Expander-Finger-Workout-Fitness-Training.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H78ab3783a4d74b2da116cd36abe397e4P/1PC-Finger-Hand-Grip-3KG-5KG-Silicone-Strength-Trainer-Ring-Gripper-Expander-Finger-Workout-Fitness-Training.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H48e57f6132544a83b9ba6b7d02da79992/1PC-Finger-Hand-Grip-3KG-5KG-Silicone-Strength-Trainer-Ring-Gripper-Expander-Finger-Workout-Fitness-Training.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H063fc963f97647868206f2b3edf47ff3F/1PC-Finger-Hand-Grip-3KG-5KG-Silicone-Strength-Trainer-Ring-Gripper-Expander-Finger-Workout-Fitness-Training.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H82b64a3edb45498299d07e0596d3c011Q/1PC-Finger-Hand-Grip-3KG-5KG-Silicone-Strength-Trainer-Ring-Gripper-Expander-Finger-Workout-Fitness-Training.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H7ea0f5db772a42b08402838781215919d/1PC-Finger-Hand-Grip-3KG-5KG-Silicone-Strength-Trainer-Ring-Gripper-Expander-Finger-Workout-Fitness-Training.jpg_Q90.jpg_.webp",
+   "https://ae01.alicdn.com/kf/H07d3fd07fec441e5840ccfe8ab47e4e8r/1PC-Finger-Hand-Grip-3KG-5KG-Silicone-Strength-Trainer-Ring-Gripper-Expander-Finger-Workout-Fitness-Training.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/H3fbc4f227d7d4d84a89468167646d2f1Q/1PC-Finger-Hand-Grip-3KG-5KG-Silicone-Strength-Trainer-Ring-Gripper-Expander-Finger-Workout-Fitness-Training.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/H20f9505481d849db9a44c915d2c2e14cB/1PC-Finger-Hand-Grip-3KG-5KG-Silicone-Strength-Trainer-Ring-Gripper-Expander-Finger-Workout-Fitness-Training.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/Hfc7704731d404fd78c102571efce736fz/1PC-Finger-Hand-Grip-3KG-5KG-Silicone-Strength-Trainer-Ring-Gripper-Expander-Finger-Workout-Fitness-Training.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/He79a2989df0741ad8badd595124ae6b9i/1PC-Finger-Hand-Grip-3KG-5KG-Silicone-Strength-Trainer-Ring-Gripper-Expander-Finger-Workout-Fitness-Training.jpg_640x640.jpg",
+   "https://ae01.alicdn.com/kf/H910482ca87154a73b377b3aacd9e51c1I/1PC-Finger-Hand-Grip-3KG-5KG-Silicone-Strength-Trainer-Ring-Gripper-Expander-Finger-Workout-Fitness-Training.jpg_640x640.jpg"
+  ]
+ },
+ {
+  "_id": "5dfbdb8bfb3ce020982828e6",
+  "name": "Double Raindeer",
+  "provider": "actifit",
+  "active": true,
+  "specialevent": true,
+  "event": "Christmas",
+  "type": "ingame",
+  "level": 1,
+  "requirements": "",
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 40,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "benefits": {
+   "time_span": 3,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_type": "percent_reward",
+     "boost_amount": 100,
+     "boost_unit": "AFIT",
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "description": "It's the good ol' raindeers leading the way to deliver the gifts! With the Double Deer gadget, you double your total AFIT rewards for 3 activity reports!",
+  "count": 62,
+  "image": "holiday-2026/double-raindeer.png",
+  "event_id": "holiday_2026",
+  "sale_end": "2027-01-06T00:00:00Z",
+  "sale_start": "2026-12-17T00:00:00Z"
+ },
+ {
+  "_id": "6b2514e578ec2d9a872a3173",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "specialevent": true,
+  "event": "Christmas",
+  "event_id": "holiday_2026",
+  "level": 3,
+  "name": "Countdown Candle",
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 60,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "count": 300,
+  "max_per_user": 1,
+  "sale_start": "2026-12-25T00:00:00Z",
+  "sale_end": "2027-01-06T00:00:00Z",
+  "requirements": [
+   {
+    "item": "Countdown Candle",
+    "level": 2,
+    "count": 1
+   }
+  ],
+  "benefits": {
+   "time_span": 3,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_unit": "AFIT",
+     "boost_type": "unit",
+     "boost_amount": 20,
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "image": "holiday-2026/countdown-candle-3.png"
+ },
+ {
+  "_id": "6b2514e578ec2d9a872a3172",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "specialevent": true,
+  "event": "Christmas",
+  "event_id": "holiday_2026",
+  "level": 2,
+  "name": "Countdown Candle",
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 45,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "count": 300,
+  "max_per_user": 1,
+  "sale_start": "2026-12-25T00:00:00Z",
+  "sale_end": "2027-01-06T00:00:00Z",
+  "requirements": [
+   {
+    "item": "Countdown Candle",
+    "level": 1,
+    "count": 1
+   }
+  ],
+  "benefits": {
+   "time_span": 3,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_unit": "AFIT",
+     "boost_type": "unit",
+     "boost_amount": 15,
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "image": "holiday-2026/countdown-candle-2.png"
+ },
+ {
+  "_id": "6b2514e478ec2d9a872a3171",
+  "provider": "actifit",
+  "active": true,
+  "type": "ingame",
+  "specialevent": true,
+  "event": "Christmas",
+  "event_id": "holiday_2026",
+  "level": 1,
+  "name": "Countdown Candle",
+  "price": [
+   {
+    "currency": "AFIT",
+    "price": 30,
+    "actifit_percent_cut": 100
+   }
+  ],
+  "count": 289,
+  "max_per_user": 1,
+  "sale_start": "2026-12-25T00:00:00Z",
+  "sale_end": "2027-01-06T00:00:00Z",
+  "requirements": "",
+  "benefits": {
+   "time_span": 3,
+   "time_unit": "activity reports",
+   "boosts": [
+    {
+     "boost_unit": "AFIT",
+     "boost_type": "unit",
+     "boost_amount": 10,
+     "boost_beneficiary": "self"
+    }
+   ]
+  },
+  "image": "holiday-2026/countdown-candle-1.png"
+ }
+]

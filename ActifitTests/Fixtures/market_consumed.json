@@ -1,0 +1,134 @@
+[
+ {
+  "_id": "62d913c7ac5c0fe56cc041a1",
+  "gadget": "5db7757fe279c25040134944",
+  "product_type": "ingame",
+  "gadget_name": "Sports Hat",
+  "gadget_level": 1,
+  "status": "consumed",
+  "span": 3,
+  "span_unit": "activity reports",
+  "consumed": 3
+ },
+ {
+  "_id": "62d913d8ac5c0fe56cc041a2",
+  "gadget": "5db7757fe279c25040134944",
+  "product_type": "ingame",
+  "gadget_name": "Sports Hat",
+  "gadget_level": 1,
+  "status": "consumed",
+  "span": 3,
+  "span_unit": "activity reports",
+  "consumed": 3
+ },
+ {
+  "_id": "62d913e0ac5c0fe56cc041a3",
+  "gadget": "5db7757fe279c25040134944",
+  "product_type": "ingame",
+  "gadget_name": "Sports Hat",
+  "gadget_level": 1,
+  "status": "consumed",
+  "span": 3,
+  "span_unit": "activity reports",
+  "consumed": 3
+ },
+ {
+  "_id": "62d913eaac5c0fe56cc041a4",
+  "gadget": "5db7757fe279c25040134944",
+  "product_type": "ingame",
+  "gadget_name": "Sports Hat",
+  "gadget_level": 1,
+  "status": "consumed",
+  "span": 3,
+  "span_unit": "activity reports",
+  "consumed": 3
+ },
+ {
+  "_id": "62d91457ac5c0fe56cc041a5",
+  "gadget": "5d9a4842d819452ff074ddd6",
+  "product_type": "ingame",
+  "gadget_name": "Running Shoes",
+  "gadget_level": 1,
+  "status": "consumed",
+  "span": 5,
+  "span_unit": "activity reports",
+  "consumed": 5
+ },
+ {
+  "_id": "62d9147bac5c0fe56cc041a6",
+  "gadget": "5d9a4842d819452ff074ddd6",
+  "product_type": "ingame",
+  "gadget_name": "Running Shoes",
+  "gadget_level": 1,
+  "status": "consumed",
+  "span": 5,
+  "span_unit": "activity reports",
+  "consumed": 5
+ },
+ {
+  "_id": "62d9147bac5c0fe56cc041a7",
+  "gadget": "5d9a4842d819452ff074ddd6",
+  "product_type": "ingame",
+  "gadget_name": "Running Shoes",
+  "gadget_level": 1,
+  "status": "consumed",
+  "span": 5,
+  "span_unit": "activity reports",
+  "consumed": 5
+ },
+ {
+  "_id": "62d9147bac5c0fe56cc041a8",
+  "gadget": "5d9a4842d819452ff074ddd6",
+  "product_type": "ingame",
+  "gadget_name": "Running Shoes",
+  "gadget_level": 1,
+  "status": "consumed",
+  "span": 5,
+  "span_unit": "activity reports",
+  "consumed": 5
+ },
+ {
+  "_id": "62d914adac5c0fe56cc041a9",
+  "gadget": "5db7777ae279c25040134948",
+  "product_type": "ingame",
+  "gadget_name": "Sunglasses",
+  "gadget_level": 2,
+  "status": "consumed",
+  "span": 4,
+  "span_unit": "activity reports",
+  "consumed": 4
+ },
+ {
+  "_id": "62d914adac5c0fe56cc041aa",
+  "gadget": "5db7777ae279c25040134948",
+  "product_type": "ingame",
+  "gadget_name": "Sunglasses",
+  "gadget_level": 2,
+  "status": "consumed",
+  "span": 4,
+  "span_unit": "activity reports",
+  "consumed": 4
+ },
+ {
+  "_id": "62d914adac5c0fe56cc041ab",
+  "gadget": "5db7777ae279c25040134948",
+  "product_type": "ingame",
+  "gadget_name": "Sunglasses",
+  "gadget_level": 2,
+  "status": "consumed",
+  "span": 4,
+  "span_unit": "activity reports",
+  "consumed": 4
+ },
+ {
+  "_id": "62d914adac5c0fe56cc041ac",
+  "gadget": "5db7777ae279c25040134948",
+  "product_type": "ingame",
+  "gadget_name": "Sunglasses",
+  "gadget_level": 2,
+  "status": "consumed",
+  "span": 4,
+  "span_unit": "activity reports",
+  "consumed": 4
+ }
+]

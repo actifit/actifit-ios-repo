@@ -244,6 +244,7 @@
 		A6E0B1A1C0DE4A6E00000001 /* AgeBracket.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6E0B1A1C0DE4A6E00000002 /* AgeBracket.swift */; };
 		A6E0B1A1C0DE4A6E00000003 /* AgeGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6E0B1A1C0DE4A6E00000004 /* AgeGate.swift */; };
 		E667FBD6D86994182B322D88 /* GadgetRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = F31DF0294CF9825F701EA70F /* GadgetRules.swift */; };
+		1F038FCE4A2D0818DAC4A716 /* MarketAvailability.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80818C2FB4C7305532066907 /* MarketAvailability.swift */; };
 		9103AF70BD44349EDED1013C /* GadgetService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40A0DB9D1FA433190E63D93A /* GadgetService.swift */; };
 		F668ADDF1ED7381CAAACA507 /* HiveTx.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B600DE78A68D6520AD41C52 /* HiveTx.swift */; };
 		19570EA3F68B8AB1C45292AD /* HiveCrypto.swift in Sources */ = {isa = PBXBuildFile; fileRef = 145FCB9D365A74FE309F8A85 /* HiveCrypto.swift */; };
@@ -543,6 +544,7 @@
 		A6E0B1A1C0DE4A6E00000002 /* AgeBracket.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AgeBracket.swift; path = Actifit/AgeGate/AgeBracket.swift; sourceTree = "<group>"; };
 		A6E0B1A1C0DE4A6E00000004 /* AgeGate.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AgeGate.swift; path = Actifit/AgeGate/AgeGate.swift; sourceTree = "<group>"; };
 		F31DF0294CF9825F701EA70F /* GadgetRules.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = GadgetRules.swift; path = Actifit/Hive/GadgetRules.swift; sourceTree = "<group>"; };
+		80818C2FB4C7305532066907 /* MarketAvailability.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = MarketAvailability.swift; path = Actifit/Controllers/Market/MarketAvailability.swift; sourceTree = "<group>"; };
 		40A0DB9D1FA433190E63D93A /* GadgetService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = GadgetService.swift; path = Actifit/Hive/GadgetService.swift; sourceTree = "<group>"; };
 		4B600DE78A68D6520AD41C52 /* HiveTx.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = HiveTx.swift; path = Actifit/Hive/HiveTx.swift; sourceTree = "<group>"; };
 		145FCB9D365A74FE309F8A85 /* HiveCrypto.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = HiveCrypto.swift; path = Actifit/Hive/HiveCrypto.swift; sourceTree = "<group>"; };
@@ -1736,6 +1738,7 @@
 				A6E0B1A1C0DE4A6E00000002 /* AgeBracket.swift */,
 				A6E0B1A1C0DE4A6E00000004 /* AgeGate.swift */,
 				F31DF0294CF9825F701EA70F /* GadgetRules.swift */,
+				80818C2FB4C7305532066907 /* MarketAvailability.swift */,
 				40A0DB9D1FA433190E63D93A /* GadgetService.swift */,
 				4B600DE78A68D6520AD41C52 /* HiveTx.swift */,
 				145FCB9D365A74FE309F8A85 /* HiveCrypto.swift */,
@@ -2277,6 +2280,7 @@
 				A6E0B1A1C0DE4A6E00000001 /* AgeBracket.swift in Sources */,
 				A6E0B1A1C0DE4A6E00000003 /* AgeGate.swift in Sources */,
 				E667FBD6D86994182B322D88 /* GadgetRules.swift in Sources */,
+				1F038FCE4A2D0818DAC4A716 /* MarketAvailability.swift in Sources */,
 				9103AF70BD44349EDED1013C /* GadgetService.swift in Sources */,
 				F668ADDF1ED7381CAAACA507 /* HiveTx.swift in Sources */,
 				19570EA3F68B8AB1C45292AD /* HiveCrypto.swift in Sources */,
