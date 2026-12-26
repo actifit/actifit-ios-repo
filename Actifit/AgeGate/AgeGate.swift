@@ -385,8 +385,18 @@ enum AgeSignalEndpoint: Endpoint {
     var baseURLType: BaseURLTypes { return .appURL }
 }
 
-/// The one screen an under-18 user sees: a neutral line, no age field, no retry, no appeal.
+/// The one screen an under-18 user sees: a neutral line, no age field, no retry. Someone blocked
+/// by mistake gets our public support channels: the email address, which opens a new email (or is
+/// copied without a mail app), and Discord and Telegram, which open outside the app.
 final class AgeBlockedViewController: UIViewController {
+    static let supportEmail = "info@actifit.io"
+    static let discordURL = URL(string: "https://links.actifit.io/discord")!
+    static let telegramURL = URL(string: "https://t.me/actifit")!
+    /// Discord and Telegram side by side; stacked at accessibility text sizes so neither is cut off.
+    private let channels = UIStackView()
+    /// Puts the address back after "copied"; a new tap replaces it so each message gets its 2 s.
+    private var restoreTitle: DispatchWorkItem?
+
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .systemBackground
@@ -394,14 +404,38 @@ final class AgeBlockedViewController: UIViewController {
         logo.contentMode = .scaleAspectFit
         let message = UILabel()
         message.text = Copy.text("age_blocked_message", "Actifit is for users 18 and over")
-        message.font = UIFont.systemFont(ofSize: 20, weight: .semibold)
+        // title3 is 20 pt at the default size, as before, and grows with Dynamic Type like the lines below
+        message.font = UIFontMetrics(forTextStyle: .title3).scaledFont(for: UIFont.systemFont(ofSize: 20, weight: .semibold))
+        message.adjustsFontForContentSizeCategory = true
         message.textColor = .label
         message.textAlignment = .center
         message.numberOfLines = 0
-        let stack = UIStackView(arrangedSubviews: [logo, message])
+        let contact = UILabel()
+        contact.text = Copy.text("age_blocked_contact", "Blocked by mistake? Contact us:")
+        contact.font = UIFont.preferredFont(forTextStyle: .subheadline)
+        contact.adjustsFontForContentSizeCategory = true
+        contact.textColor = .secondaryLabel
+        contact.textAlignment = .center
+        contact.numberOfLines = 0
+        let email = UIButton(type: .system)
+        email.setTitle(Self.supportEmail, for: .normal)
+        email.titleLabel?.font = UIFont.preferredFont(forTextStyle: .headline)
+        email.titleLabel?.adjustsFontForContentSizeCategory = true
+        email.titleLabel?.numberOfLines = 0
+        email.titleLabel?.lineBreakMode = .byCharWrapping
+        email.titleLabel?.textAlignment = .center
+        email.addTarget(self, action: #selector(emailTapped(_:)), for: .touchUpInside)
+        channels.addArrangedSubview(linkButton("Discord", #selector(discordTapped)))
+        channels.addArrangedSubview(linkButton("Telegram", #selector(telegramTapped)))
+        channels.alignment = .center
+        channels.spacing = 24
+        layoutChannels()
+        let stack = UIStackView(arrangedSubviews: [logo, message, contact, email, channels])
         stack.axis = .vertical
         stack.alignment = .center
         stack.spacing = 24
+        stack.setCustomSpacing(8, after: contact)
+        stack.setCustomSpacing(12, after: email)
         stack.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(stack)
         NSLayoutConstraint.activate([
@@ -411,5 +445,43 @@ final class AgeBlockedViewController: UIViewController {
             stack.leadingAnchor.constraint(equalTo: view.layoutMarginsGuide.leadingAnchor, constant: 16),
             stack.trailingAnchor.constraint(equalTo: view.layoutMarginsGuide.trailingAnchor, constant: -16)
         ])
+    }
+
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        layoutChannels()
+    }
+
+    private func layoutChannels() {
+        channels.axis = traitCollection.preferredContentSizeCategory.isAccessibilityCategory ? .vertical : .horizontal
+    }
+
+    private func linkButton(_ title: String, _ action: Selector) -> UIButton {
+        let button = UIButton(type: .system)
+        button.setTitle(title, for: .normal)
+        button.titleLabel?.font = UIFont.preferredFont(forTextStyle: .headline)
+        button.titleLabel?.adjustsFontForContentSizeCategory = true
+        button.addTarget(self, action: action, for: .touchUpInside)
+        return button
+    }
+
+    @objc private func discordTapped() { UIApplication.shared.open(Self.discordURL, options: [:]) }
+
+    @objc private func telegramTapped() { UIApplication.shared.open(Self.telegramURL, options: [:]) }
+
+    /// Opens a new email to support; with no mail app, copies the address and says so briefly.
+    @objc private func emailTapped(_ sender: UIButton) {
+        guard let url = URL(string: "mailto:\(Self.supportEmail)") else { return }
+        UIApplication.shared.open(url, options: [:]) { [weak self, weak sender] opened in
+            guard !opened, let self = self, let sender = sender else { return }
+            UIPasteboard.general.string = Self.supportEmail
+            let copied = Copy.text("age_blocked_copied", "Email address copied")
+            sender.setTitle(copied, for: .normal)
+            UIAccessibilityPostNotification(UIAccessibilityAnnouncementNotification, copied)  // the app builds as Swift 4
+            self.restoreTitle?.cancel()
+            let restore = DispatchWorkItem { [weak sender] in sender?.setTitle(Self.supportEmail, for: .normal) }
+            self.restoreTitle = restore
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2, execute: restore)
+        }
     }
 }

@@ -20,6 +20,8 @@ import AVFoundation
 @UIApplicationMain
 class AFAppDelegate: UIResponder, UIApplicationDelegate {
     
+    /// The scene's window, handed over by SceneDelegate. Screens that swap the root controller
+    /// (login, logout) still reach for it here.
     var window: UIWindow?
     let notificationCenter = UNUserNotificationCenter.current()
     
@@ -91,12 +93,7 @@ class AFAppDelegate: UIResponder, UIApplicationDelegate {
             }
         }
 
-        // Branded animated splash (Android parity), then hand off to login / dashboard.
-        let splash = AnimatedSplashViewController()
-        splash.onFinish = { [weak self] in self?.swapToMainRoot() }
-        window = UIWindow(frame: UIScreen.main.bounds)
-        window?.rootViewController = splash
-        window?.makeKeyAndVisible()
+        // The window and the splash come from SceneDelegate (attachWindow) once the scene connects.
         TokenManager.shared.refreshToken()
       configureAudioSession()
        // UITabBar.appearance().barTintColor = .gray
@@ -128,14 +125,6 @@ class AFAppDelegate: UIResponder, UIApplicationDelegate {
         }
     }
     
-    func application(_ app: UIApplication, open url: URL, options: [UIApplicationOpenURLOptionsKey : Any]) -> Bool {
-        let notification = Notification(
-            name: Notification.Name(rawValue: "ACTIFIT"),
-            object:nil,
-            userInfo:[UIApplicationLaunchOptionsKey.url:url])
-        NotificationCenter.default.post(notification)
-        return true
-    }
     func applicationWillResignActive(_ application: UIApplication) {
         // Sent when the application is about to move from active to inactive state. This can occur for certain types of temporary interruptions (such as an incoming phone call or SMS message) or when the user quits the application and it begins the transition to the background state.
         // Use this method to pause ongoing tasks, disable timers, and invalidate graphics rendering callbacks. Games should use this method to pause the game.
@@ -392,6 +381,16 @@ extension AFAppDelegate {
         }
     }
 
+    /// Takes the scene's window and shows the branded animated splash (Android parity) in it,
+    /// then hands off to login / dashboard.
+    func attachWindow(_ window: UIWindow) {
+        self.window = window
+        let splash = AnimatedSplashViewController()
+        splash.onFinish = { [weak self] in self?.swapToMainRoot() }
+        window.rootViewController = splash
+        window.makeKeyAndVisible()
+    }
+
     func swapToMainRoot() {
         guard let window = window else { return }
         // Actifit is for users 18 and over: a block this run (or the device flag) stays up
@@ -403,6 +402,39 @@ extension AFAppDelegate {
         UIView.transition(with: window, duration: 0.3, options: .transitionCrossDissolve, animations: {
             window.rootViewController = root
         }, completion: { _ in AgeGate.atLaunch(on: root) })
+    }
+}
+
+// MARK: - Scene life cycle
+
+/// Apps built with the iOS 27 SDK must use the UIScene life cycle, or they quit at launch on
+/// iOS 27. The app has one scene. UIKit then sends foreground events here instead of to the
+/// app delegate, so this forwards them to AFAppDelegate unchanged. The app registers no URL
+/// scheme, so there are no URL opens to handle.
+final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+
+    var window: UIWindow?
+    /// sceneWillEnterForeground also fires at launch, which applicationWillEnterForeground never
+    /// did (launch already refreshes the token). Skip only that first one. This is static
+    /// because iOS may drop a backgrounded scene and connect a new one (a new SceneDelegate):
+    /// that return must still refresh.
+    private static var launchForegroundSkipped = false
+
+    private var appDelegate: AFAppDelegate? { return UIApplication.shared.delegate as? AFAppDelegate }
+
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
+        guard let windowScene = scene as? UIWindowScene else { return }
+        let window = UIWindow(windowScene: windowScene)
+        self.window = window
+        appDelegate?.attachWindow(window)
+    }
+
+    func sceneWillEnterForeground(_ scene: UIScene) {
+        guard SceneDelegate.launchForegroundSkipped else {
+            SceneDelegate.launchForegroundSkipped = true
+            return
+        }
+        appDelegate?.applicationWillEnterForeground(UIApplication.shared)
     }
 }
 
