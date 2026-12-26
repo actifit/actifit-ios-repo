@@ -78,7 +78,7 @@ enum HiveBroadcaster {
 
     /// The posting key saved at login ("" when there is none).
     static var storedPostingKey: String {
-        return User.current()?.private_posting_key ?? ""
+        return User.postingKey
     }
 
     /// Signs with the stored posting key (or `explicitKey`, e.g. the active key from Settings or
