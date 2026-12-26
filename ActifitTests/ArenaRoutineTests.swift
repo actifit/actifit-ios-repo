@@ -102,9 +102,11 @@ final class ArenaRoutineTests: XCTestCase {
 
     func testSharedRanksIsFastOnBigBoards() {
         let big = (0..<200_000).map { Double($0 % 15) }
-        let t0 = Date()
+        // CPU time of this thread, not wall clock: other jobs on a shared build Mac don't count.
+        let t0 = clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)
         let r = ArenaLogic.sharedRanks(big)
-        XCTAssertLessThan(Date().timeIntervalSince(t0), 1.5)
+        let cpuSeconds = Double(clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID) - t0) / 1e9
+        XCTAssertLessThan(cpuSeconds, 1.5)
         XCTAssertEqual(r[14], 1)
     }
 
