@@ -2077,10 +2077,13 @@ extension ActivityTrackingVC {
         userImage = avatar   // re-point
 
         let name = User.current()?.steemit_username.byTrimming(string: "@") ?? ""
-        let nameLabel = UILabel()
+        // Hive names run to 16 characters: shrink to fit on one line, wrap only below 11pt, never cut.
+        let nameLabel = ShrinkThenWrapLabel()
         nameLabel.text = "@\(name)"
         nameLabel.font = .systemFont(ofSize: 20, weight: .bold)
         nameLabel.textColor = revampRed
+        nameLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        nameLabel.accessibilityIdentifier = "dashboardUsername"
 
         let trophy = UILabel()
         trophy.text = "🏆"
@@ -2126,7 +2129,7 @@ extension ActivityTrackingVC {
 
         let header = UIStackView(arrangedSubviews: [avatar, identity, bell, walletBtn, settingsBtn])
         header.axis = .horizontal
-        header.spacing = 12
+        header.spacing = 8
         header.alignment = .center
         return header
     }
@@ -2940,3 +2943,47 @@ extension ActivityTrackingVC {
 }
 
 
+
+/// A one-line label that shrinks its font to fit the width it is given, down to `minimumSize`.
+/// When even that is too wide, it wraps onto a second line at `minimumSize` rather than cutting
+/// letters off. Used for the dashboard's @name, which can be 16 characters long.
+final class ShrinkThenWrapLabel: UILabel {
+    var minimumSize: CGFloat = 11
+    private var baseFont: UIFont?
+    private var fittedWidth: CGFloat = -1
+
+    /// The size to draw at, and whether two lines are needed, for text `textWidth` points wide at
+    /// `fullSize` in a space `available` points wide.
+    static func fit(textWidth: CGFloat, fullSize: CGFloat, minimumSize: CGFloat, available: CGFloat) -> (size: CGFloat, twoLines: Bool) {
+        guard textWidth > available, textWidth > 0 else { return (fullSize, false) }
+        let size = floor(fullSize * available / textWidth * 2) / 2   // half-point steps, rounded down
+        return size >= minimumSize ? (size, false) : (minimumSize, true)
+    }
+
+    override var font: UIFont! {
+        didSet { if !fitting { baseFont = font; fittedWidth = -1; setNeedsLayout() } }
+    }
+    override var text: String? {
+        didSet { fittedWidth = -1; setNeedsLayout() }
+    }
+    private var fitting = false
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        // Measure against the space the stack gives the name, not this label's own width: with
+        // leading alignment the label hugs its text, so its own width would never grow back.
+        let available = superview?.bounds.width ?? bounds.width
+        guard available > 0, abs(available - fittedWidth) > 0.5, let base = baseFont ?? font else { return }
+        fittedWidth = available
+        let textWidth = ((text ?? "") as NSString).size(withAttributes: [.font: base]).width
+        let result = ShrinkThenWrapLabel.fit(textWidth: ceil(textWidth), fullSize: base.pointSize,
+                                             minimumSize: minimumSize, available: available)
+        fitting = true
+        font = base.withSize(result.size)
+        fitting = false
+        numberOfLines = result.twoLines ? 2 : 1
+        lineBreakMode = result.twoLines ? .byCharWrapping : .byTruncatingTail
+        preferredMaxLayoutWidth = result.twoLines ? available : 0
+        invalidateIntrinsicContentSize()
+    }
+}
