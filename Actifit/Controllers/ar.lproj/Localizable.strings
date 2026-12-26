@@ -623,6 +623,10 @@
 "gadget_limited_until" = "لفترة محدودة، حتى %1$@";
 "gadget_max_per_user" = "الحد: %1$ld لكل شخص";
 "gadget_reward_only" = "مكافأة، لا تُباع";
+/* Market "Available to me" filter (same keys as Android) */
+"market_available_toggle" = "المتاح لي";
+"market_available_empty" = "لا توجد أداة متاحة لك الآن: لا شيء يمكنك تفعيله أو إيقافه، ولا شيء يمكنك شراؤه بعد.";
+"market_available_show_all" = "عرض الكل";
 "gadget_boost_arena_checkin_day" = "فقط في الأيام التي تسجّل فيها حضورك في الساحة";
 "boost_match_note" = "+ _AMOUNT_ _TYPE_ _UNIT_ مكافآت لكل تقرير _RECIPIENT_";
 "to_friend" = "إلى صديق";

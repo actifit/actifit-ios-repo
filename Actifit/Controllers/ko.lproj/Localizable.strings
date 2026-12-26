@@ -574,6 +574,10 @@
 "gadget_limited_until" = "한정판, %1$@까지";
 "gadget_max_per_user" = "한도: 1인당 %1$ld개";
 "gadget_reward_only" = "보상 전용, 판매하지 않음";
+/* Market "Available to me" filter (same keys as Android) */
+"market_available_toggle" = "나에게 사용 가능";
+"market_available_empty" = "지금 사용할 수 있는 가젯이 없습니다. 켜거나 끌 수 있는 것도, 아직 살 수 있는 것도 없습니다.";
+"market_available_show_all" = "모두 보기";
 "gadget_boost_arena_checkin_day" = "아레나에 체크인한 날에만";
 "boost_match_note" = "+ _AMOUNT_ _TYPE_ _UNIT_ 보상 보고서별 _RECIPIENT_";
 "to_friend" = "친구에게";

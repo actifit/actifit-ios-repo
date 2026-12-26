@@ -211,14 +211,14 @@ enum GadgetDisplay {
     /// Belt's {item: "Arena Challenge", count: 1}. They don't grey out the buy buttons:
     /// productBuyCheck refuses before payment if one isn't met.
     static func checkedByServer(item: String) -> Bool {
-        return item == "Arena Challenge"
+        return MarketAvailability.isArenaRequirement(item)
     }
 
     /// One requirement line, never a raw item name for the server-checked kinds.
     static func requirement(item: String, level: String, count: String, isAfit: Bool) -> String {
-        if item == "User Rank" { return "User Rank > \(level)" }
+        if MarketAvailability.isRankRequirement(item) { return "User Rank > \(level)" }
         if isAfit { return "AFIT balance >= \(count) AFIT" }
-        if item == "Arena Challenge" {
+        if MarketAvailability.isArenaRequirement(item) {
             let n = max(Int(count) ?? 1, 1)
             return n == 1 ? Copy.text("gadget_req_arena_one", "Finish 1 Arena challenge")
                           : Copy.format("gadget_req_arena_many", "Finish %1$ld Arena challenges", n)

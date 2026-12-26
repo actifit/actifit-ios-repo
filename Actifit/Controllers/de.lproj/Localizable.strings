@@ -604,6 +604,10 @@
 "gadget_limited_until" = "Limitiert, bis %1$@";
 "gadget_max_per_user" = "Limit: %1$ld pro Person";
 "gadget_reward_only" = "Belohnung, nicht käuflich";
+/* Market "Available to me" filter (same keys as Android) */
+"market_available_toggle" = "Für mich verfügbar";
+"market_available_empty" = "Gerade ist kein Gadget für dich verfügbar: keins, das du ein- oder ausschalten kannst, und keins, das du schon kaufen kannst.";
+"market_available_show_all" = "Alle zeigen";
 "gadget_boost_arena_checkin_day" = "nur an Tagen, an denen du in der Arena eincheckst";
 "boost_match_note" = "+ _AMOUNT_ _TYPE_ _UNIT_ Belohnungen pro Bericht _RECIPIENT_";
 "to_friend" = "an einen Freund";
