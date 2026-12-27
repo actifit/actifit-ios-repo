@@ -373,25 +373,37 @@ enum GadgetDisplay {
 
     /// "5 Jan" for the Limited line, in the phone's time zone and the language picked in Settings
     /// (the formatter's own default is the phone's language, so Arabic text got an English date).
-    static func saleDay(_ date: Date, locale: Locale = Copy.locale) -> String {
-        if saleDayFormat?.locale != locale {
+    static func saleDay(_ date: Date, locale: Locale = saleDayLocale()) -> String {
+        if saleDayFormat?.id != locale.identifier {
             let f = DateFormatter()
             f.locale = locale
             f.setLocalizedDateFormatFromTemplate("d MMM")
-            saleDayFormat = f
+            saleDayFormat = (locale.identifier, f)
         }
-        return saleDayFormat!.string(from: date)
+        return saleDayFormat!.formatter.string(from: date)
     }
 
-    /// Kept for the last language used (cells ask on the main thread).
-    private static var saleDayFormat: DateFormatter?
+    /// Kept for the last locale used (cells ask on the main thread).
+    private static var saleDayFormat: (id: String, formatter: DateFormatter)?
+
+    /// The language picked in Settings with the phone's region, so English picked in the UK still
+    /// reads "5 Jan", not "Jan 5"; Arabic with Western digits, like the counts and prices on the card.
+    static func saleDayLocale(language: Locale = Copy.locale, phone: Locale = .current) -> Locale {
+        let code = language.languageCode ?? "en"
+        var id = code
+        if let region = language.regionCode ?? phone.regionCode { id += "_" + region }
+        if code == "ar" { id += "@numbers=latn" }
+        return Locale(identifier: id)
+    }
 
     /// benefits.time_span + time_unit for "Valid: …". The server's unit is English text; the one it
-    /// sends ("activity reports") is translated, with the language's plural form. Any other unit
-    /// shows as sent. nil when there's nothing to show.
+    /// sends ("activity reports", or singular) is translated, with the language's plural form. Any
+    /// other unit shows as sent. nil when there's nothing to show.
     static func validity(span: String, unit: String) -> String? {
-        let span = span.trimmingCharacters(in: .whitespaces), unit = unit.trimmingCharacters(in: .whitespaces)
-        if let n = Int(span), MarketAvailability.key(unit) == "activityreports" {
+        let span = span.trimmingCharacters(in: .whitespacesAndNewlines), unit = unit.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let d = MarketAvailability.number(span), d >= 0, d == d.rounded(), d < Double(Int32.max),
+           ["activityreport", "activityreports"].contains(MarketAvailability.key(unit)) {
+            let n = Int(d)
             return Copy.plural("gadget_validity_reports", n, one: "%1$ld activity report", other: "%1$ld activity reports", n)
         }
         let text = [span, unit].filter { !$0.isEmpty }.joined(separator: " ")

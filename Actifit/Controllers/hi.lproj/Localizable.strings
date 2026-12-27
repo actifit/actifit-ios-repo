@@ -656,3 +656,6 @@
 "user_afit_balance" = "AFIT बैलेंस >= _VAL_ AFIT";
 "activ_key_error" = "कृपया सुनिश्चित करें कि आपने सेटिंग्स के तहत अपनी सक्रिय कुंजी सेट कर ली है";
 "gadget_no_requirements" = "कोई आवश्यकताएं नहीं";
+"gadget_valid" = "वैधता: %1$@";
+"gadget_validity_reports_one" = "%1$ld गतिविधि रिपोर्ट";
+"gadget_validity_reports_other" = "%1$ld गतिविधि रिपोर्ट";

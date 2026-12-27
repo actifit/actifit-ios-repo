@@ -126,8 +126,9 @@ final class MarketProduct {
         var boostList: [MarketBoost] = []
         var friendRewarding = false
         if let benefits = dict["benefits"] as? [String: Any] {
-            span = "\(benefits["time_span"] ?? "")"
-            unit = "\(benefits["time_unit"] ?? "")"
+            // A null shows as nothing, never as "<null>".
+            span = benefits["time_span"].flatMap { $0 is NSNull ? nil : "\($0)" } ?? ""
+            unit = benefits["time_unit"] as? String ?? ""
             validityValue = Int(span) ?? 0
             if let boosts = benefits["boosts"] as? [[String: Any]] {
                 for b in boosts {
@@ -470,20 +471,33 @@ final class MarketViewController: UIViewController {
             askingServer.insert(id)
             let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
             URLSession.shared.dataTask(with: request) { data, response, _ in
-                MarketBuyCheckCache.shared.noteRateLimited(if: response)
-                let json = data.flatMap { (try? JSONSerialization.jsonObject(with: $0)) as? [String: Any] }
-                let answer = MarketAvailability.buyCheckAnswer(json)
+                let answer = MarketViewController.buyCheckAnswer(data, response)
                 MarketBuyCheckCache.shared.store(user: user, gadgetId: id, buyable: answer)
                 DispatchQueue.main.async { [weak self] in
                     guard let self = self else { return }
                     self.askingServer.remove(id)
-                    guard self.availableOnly && self.username == user else { return }
-                    // A no hides it; a yes or no verdict leaves the list as it is. Either way the
-                    // next gadget waiting is asked (applyFilter asks too).
-                    if answer == false { self.applyFilter() } else { self.askServer(self.availabilityContext()) }
+                    guard self.availableOnly else { return }
+                    // A no hides it (applyFilter also asks the next gadget); a yes or no verdict leaves
+                    // the list as it is. The next one is asked for whoever is logged in now.
+                    let hide = answer == false && self.username == user
+                    if hide { self.applyFilter() }
+                    // Rate limited: asked again when the pause ends, even if this was the last one due
+                    // (its no-verdict entry keeps it out of askServer's list until then).
+                    if let wait = MarketBuyCheckCache.shared.pauseRemaining() {
+                        self.askAgain(after: wait)
+                    } else if !hide {
+                        self.askServer(self.availabilityContext())
+                    }
                 }
             }.resume()
         }
+    }
+
+    /// A /productBuyCheck reply as the cache keeps it. A 429 is never a verdict, whatever its body
+    /// says, and pauses all background asking.
+    private static func buyCheckAnswer(_ data: Data?, _ response: URLResponse?) -> Bool? {
+        if MarketBuyCheckCache.shared.noteRateLimited(if: response) { return nil }
+        return MarketAvailability.buyCheckAnswer(data.flatMap { (try? JSONSerialization.jsonObject(with: $0)) as? [String: Any] })
     }
 
     private func askAgain(after wait: TimeInterval) {
@@ -738,10 +752,9 @@ final class MarketViewController: UIViewController {
         let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
         let user = username
         URLSession.shared.dataTask(with: request) { data, response, _ in
-            MarketBuyCheckCache.shared.noteRateLimited(if: response)
             let json = data.flatMap { (try? JSONSerialization.jsonObject(with: $0)) as? [String: Any] }
             // The filter reuses this answer rather than asking again (shared 60-a-minute limit).
-            MarketBuyCheckCache.shared.store(user: user, gadgetId: product.id, buyable: MarketAvailability.buyCheckAnswer(json))
+            MarketBuyCheckCache.shared.store(user: user, gadgetId: product.id, buyable: MarketViewController.buyCheckAnswer(data, response))
             DispatchQueue.main.async { [weak self] in
                 guard let self = self else { return }
                 self.showLoader(false)

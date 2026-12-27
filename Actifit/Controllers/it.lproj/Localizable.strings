@@ -661,3 +661,6 @@
 "user_afit_balance" = "Saldo AFIT >= _VAL_ AFIT";
 "activ_key_error" = "Per favore assicurati di impostare la tua chiave attiva nelle impostazioni";
 "gadget_no_requirements" = "Nessun Requisito";
+"gadget_valid" = "Validità: %1$@";
+"gadget_validity_reports_one" = "%1$ld report di attività";
+"gadget_validity_reports_other" = "%1$ld report di attività";

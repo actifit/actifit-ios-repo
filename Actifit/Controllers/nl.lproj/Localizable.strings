@@ -659,3 +659,6 @@
 "user_afit_balance" = "AFIT-saldo >= _VAL_ AFIT";
 "activ_key_error" = "Stel uw actieve sleutel in onder instellingen";
 "gadget_no_requirements" = "Geen vereisten";
+"gadget_valid" = "Geldig: %1$@";
+"gadget_validity_reports_one" = "%1$ld activiteitenrapport";
+"gadget_validity_reports_other" = "%1$ld activiteitenrapporten";
