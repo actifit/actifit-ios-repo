@@ -401,13 +401,18 @@ enum GadgetDisplay {
     /// other unit shows as sent. nil when there's nothing to show.
     static func validity(span: String, unit: String) -> String? {
         let span = span.trimmingCharacters(in: .whitespacesAndNewlines), unit = unit.trimmingCharacters(in: .whitespacesAndNewlines)
-        if let d = MarketAvailability.number(span), d >= 0, d == d.rounded(), d < Double(Int32.max),
-           ["activityreport", "activityreports"].contains(MarketAvailability.key(unit)) {
-            let n = Int(d)
+        if let n = validityCount(span), ["activityreport", "activityreports"].contains(MarketAvailability.key(unit)) {
             return Copy.plural("gadget_validity_reports", n, one: "%1$ld activity report", other: "%1$ld activity reports", n)
         }
         let text = [span, unit].filter { !$0.isEmpty }.joined(separator: " ")
         return text.isEmpty ? nil : text
+    }
+
+    /// benefits.time_span as a whole count ("3", "3.0", 3); nil when it isn't one.
+    static func validityCount(_ span: String) -> Int? {
+        guard let d = MarketAvailability.number(span.trimmingCharacters(in: .whitespacesAndNewlines)),
+              d >= 0, d == d.rounded(), d < Double(Int32.max) else { return nil }
+        return Int(d)
     }
 
     /// max_per_user, 0 when the gadget has no limit. Copies received as a gift don't count
