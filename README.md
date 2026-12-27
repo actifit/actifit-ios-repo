@@ -48,14 +48,14 @@ You can create your actifit account for as low as 2$, and get following extra be
 
 ### Requirements
 - macOS with **Xcode** (project builds on current Xcode toolchains)
-- **CocoaPods** (`sudo gem install cocoapods`)
+- **CocoaPods 1.16.2** (`sudo gem install cocoapods -v 1.16.2`), the version in `Podfile.lock`, the release Mac and CI
 
 ### Setup
 1. **Clone** the repository.
 
 2. **Install pods** (the `Pods/` directory is not checked in):
    ```sh
-   pod install
+   pod _1.16.2_ install
    ```
 
 3. **Create the local secrets file.** Copy the template and fill in your own values:
