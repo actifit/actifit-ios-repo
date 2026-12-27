@@ -503,6 +503,8 @@
 //VoiceOver labels
 "a11y_back"  = "Zurück";
 "a11y_profile"  = "Profil";
+"a11y_wallet"  = "Wallet";
+"a11y_notifications"  = "Benachrichtigungen";
 //Dashboard: badges to claim card
 "badges_card_title" = "Abzeichen zum Abholen";
 "badges_card_claim_now" = "Jetzt abholen";

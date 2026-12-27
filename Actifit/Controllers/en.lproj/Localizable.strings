@@ -271,6 +271,8 @@ Power (HP)
 //VoiceOver labels
 "a11y_back"  = "Back";
 "a11y_profile"  = "Profile";
+"a11y_wallet"  = "Wallet";
+"a11y_notifications"  = "Notifications";
 
 /* Share screen */
 "share_screen_title" = "Share Your Success!";
