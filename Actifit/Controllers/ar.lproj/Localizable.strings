@@ -677,7 +677,7 @@
 "activ_key_error" = "يرجى التأكد من تعيين مفتاحك النشط تحت الإعدادات";
 "gadget_no_requirements" = "لا توجد متطلبات";
 "market_no_gadgets" = "لا توجد أدوات متاحة";
-"gadget_valid" = "الصلاحية: %1$@";
+"gadget_valid" = "%1$@";
 "gadget_validity_reports_other" = "%1$ld تقارير النشاط";
 "gadget_owned" = "مملوكة: %1$ld";
 "gadget_consumed" = "مستهلكة: %1$ld";
