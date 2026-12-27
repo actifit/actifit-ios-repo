@@ -433,7 +433,10 @@ final class MarketAvailabilityTests: XCTestCase {
         XCTAssertEqual(GadgetDisplay.saleDayLocale(language: Locale(identifier: "pt-PT"), phone: uk).regionCode, "PT")
         XCTAssertEqual(GadgetDisplay.saleDay(jan5, locale: GadgetDisplay.saleDayLocale(language: Locale(identifier: "en"), phone: uk)), "5 Jan")
         let arabic = GadgetDisplay.saleDay(jan5, locale: GadgetDisplay.saleDayLocale(language: Locale(identifier: "ar"), phone: uk))
-        XCTAssertTrue(arabic.contains("يناير") && arabic.contains("5") && !arabic.contains("٥"), arabic)
+        // By scalar: the date may carry a direction mark next to the digit, which joins its character.
+        XCTAssertTrue(arabic.contains("يناير"), arabic)
+        XCTAssertTrue(arabic.unicodeScalars.contains("5") && !arabic.unicodeScalars.contains("٥"),
+                      arabic.unicodeScalars.map { String($0.value, radix: 16) }.joined(separator: " "))
         XCTAssertTrue(GadgetDisplay.saleDay(jan5, locale: Locale(identifier: "de_DE")).contains("Jan"))
         // The default follows the language picked in Settings.
         let saved = UserDefaults.standard.string(forKey: "Localizr_current_locale")
