@@ -371,6 +371,33 @@ enum GadgetDisplay {
         return "❄️ " + Copy.format("gadget_limited_until", "Limited, until %1$@", day)
     }
 
+    /// "5 Jan" for the Limited line, in the phone's time zone and the language picked in Settings
+    /// (the formatter's own default is the phone's language, so Arabic text got an English date).
+    static func saleDay(_ date: Date, locale: Locale = Copy.locale) -> String {
+        if saleDayFormat?.locale != locale {
+            let f = DateFormatter()
+            f.locale = locale
+            f.setLocalizedDateFormatFromTemplate("d MMM")
+            saleDayFormat = f
+        }
+        return saleDayFormat!.string(from: date)
+    }
+
+    /// Kept for the last language used (cells ask on the main thread).
+    private static var saleDayFormat: DateFormatter?
+
+    /// benefits.time_span + time_unit for "Valid: …". The server's unit is English text; the one it
+    /// sends ("activity reports") is translated, with the language's plural form. Any other unit
+    /// shows as sent. nil when there's nothing to show.
+    static func validity(span: String, unit: String) -> String? {
+        let span = span.trimmingCharacters(in: .whitespaces), unit = unit.trimmingCharacters(in: .whitespaces)
+        if let n = Int(span), MarketAvailability.key(unit) == "activityreports" {
+            return Copy.plural("gadget_validity_reports", n, one: "%1$ld activity report", other: "%1$ld activity reports", n)
+        }
+        let text = [span, unit].filter { !$0.isEmpty }.joined(separator: " ")
+        return text.isEmpty ? nil : text
+    }
+
     /// max_per_user, 0 when the gadget has no limit. Copies received as a gift don't count
     /// toward it (bot #285).
     static func maxPerUser(_ value: Any?) -> Int {

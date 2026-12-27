@@ -42,7 +42,9 @@ final class MarketProduct {
     let level: Int
     let priceAfit: Double
     var priceHive: Double
-    let validity: String
+    /// benefits.time_span and time_unit as sent ("3", "activity reports"): GadgetDisplay.validity.
+    let validitySpan: String
+    let validityUnit: String
     let validityVal: Int
     let count: Int
     let active: Bool
@@ -119,14 +121,13 @@ final class MarketProduct {
         self.priceHive = afitPrice > 0 ? (afit * afitPrice * 1000).rounded() / 1000 : 0
 
         // Benefits: validity + boosts
-        var validityStr = ""
+        var span = "", unit = ""
         var validityValue = 0
         var boostList: [MarketBoost] = []
         var friendRewarding = false
         if let benefits = dict["benefits"] as? [String: Any] {
-            let span = "\(benefits["time_span"] ?? "")"
-            let unit = "\(benefits["time_unit"] ?? "")"
-            validityStr = "\(span) \(unit)"
+            span = "\(benefits["time_span"] ?? "")"
+            unit = "\(benefits["time_unit"] ?? "")"
             validityValue = Int(span) ?? 0
             if let boosts = benefits["boosts"] as? [[String: Any]] {
                 for b in boosts {
@@ -140,7 +141,8 @@ final class MarketProduct {
                 }
             }
         }
-        self.validity = validityStr
+        self.validitySpan = span
+        self.validityUnit = unit
         self.validityVal = validityValue
         self.boosts = boostList
         self.isFriendRewarding = friendRewarding
@@ -178,6 +180,11 @@ final class MarketViewController: UIViewController {
     private let emptyFilterView = UIView()
     /// Gadgets whose /productBuyCheck is on its way, so each is asked once at a time.
     private var askingServer = Set<String>()
+    /// Background checks on their way at once, at most: the next starts when one returns, so a
+    /// 429 stops the rest instead of arriving after every request was already sent.
+    private static let maxBackgroundChecks = 2
+    /// A retry is waiting for the pause after a 429 to end.
+    private var askAgainScheduled = false
 
     private var afitPrice: Double = 0
     private var afitBalance: Double = 0
@@ -278,7 +285,11 @@ final class MarketViewController: UIViewController {
         titleLabel.text = Copy.text("market_title", "Market")
         titleLabel.font = .systemFont(ofSize: 18, weight: .bold)
         titleLabel.textColor = .white
+        // A long translation shrinks before it can reach the close button.
+        titleLabel.adjustsFontSizeToFitWidth = true
+        titleLabel.minimumScaleFactor = 0.6
         headerBar.addSubview(titleLabel)
+        var titleEnd = titleLabel.trailingAnchor.constraint(lessThanOrEqualTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -15)
 
         NSLayoutConstraint.activate([
             headerBar.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
@@ -299,11 +310,14 @@ final class MarketViewController: UIViewController {
             closeButton.tintColor = .white
             closeButton.addTarget(self, action: #selector(closeTapped), for: .touchUpInside)
             headerBar.addSubview(closeButton)
+            closeButton.setContentCompressionResistancePriority(.required, for: .horizontal)
             NSLayoutConstraint.activate([
                 closeButton.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -15),
                 closeButton.centerYAnchor.constraint(equalTo: titleLabel.centerYAnchor)
             ])
+            titleEnd = titleLabel.trailingAnchor.constraint(lessThanOrEqualTo: closeButton.leadingAnchor, constant: -12)
         }
+        titleEnd.isActive = true
     }
 
     /// A single-select row of chips: Seasonal first (default), Lowest price, Highest price, A–Z.
@@ -439,13 +453,19 @@ final class MarketViewController: UIViewController {
     /// IP, across all gadgets): asked only with the filter on, only for a gadget that
     /// would otherwise show as buyable, and kept for five minutes (a reply with no verdict for one
     /// minute, so a rate-limited gadget isn't asked again on every sort tap: MarketBuyCheckCache).
+    /// A few at a time (maxBackgroundChecks); during the pause after a 429, asked again once it ends.
     private func askServer(_ context: MarketAvailability.Context) {
         let user = username
-        guard !user.isEmpty, !MarketBuyCheckCache.shared.isPaused() else { return }
-        for product in allProducts where MarketAvailability.shouldAskServer(product.raw, context: context) {
+        guard !user.isEmpty else { return }
+        let due = allProducts.filter {
+            MarketAvailability.shouldAskServer($0.raw, context: context) && !askingServer.contains($0.id)
+                && MarketBuyCheckCache.shared.needsAsking(user: user, gadgetId: $0.id)
+        }
+        guard !due.isEmpty else { return }
+        if let wait = MarketBuyCheckCache.shared.pauseRemaining() { return askAgain(after: wait) }
+        for product in due.prefix(max(0, MarketViewController.maxBackgroundChecks - askingServer.count)) {
             let id = product.id
-            guard MarketBuyCheckCache.shared.needsAsking(user: user, gadgetId: id), !askingServer.contains(id),
-                  let url = URL(string: "https://api.actifit.io/productBuyCheck/" + HiveURL.component(user) + "/"
+            guard let url = URL(string: "https://api.actifit.io/productBuyCheck/" + HiveURL.component(user) + "/"
                                     + HiveURL.component(id)) else { continue }
             askingServer.insert(id)
             let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
@@ -457,10 +477,22 @@ final class MarketViewController: UIViewController {
                 DispatchQueue.main.async { [weak self] in
                     guard let self = self else { return }
                     self.askingServer.remove(id)
-                    // A no hides it; a yes or no verdict leaves the list as it is.
-                    if answer == false && self.availableOnly && self.username == user { self.applyFilter() }
+                    guard self.availableOnly && self.username == user else { return }
+                    // A no hides it; a yes or no verdict leaves the list as it is. Either way the
+                    // next gadget waiting is asked (applyFilter asks too).
+                    if answer == false { self.applyFilter() } else { self.askServer(self.availabilityContext()) }
                 }
             }.resume()
+        }
+    }
+
+    private func askAgain(after wait: TimeInterval) {
+        guard !askAgainScheduled else { return }
+        askAgainScheduled = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + wait + 1) { [weak self] in
+            guard let self = self else { return }
+            self.askAgainScheduled = false
+            if self.availableOnly { self.askServer(self.availabilityContext()) }
         }
     }
 
@@ -1015,9 +1047,10 @@ final class MarketProductCell: UITableViewCell {
         nameLabel.text = product.name
         // As Android: no "Limited" line on a seasonal gadget that isn't on sale (a reward, or a kept copy).
         limitedLabel.isHidden = !product.specialEvent || !product.onSale
-        limitedLabel.text = GadgetDisplay.limitedLine(lastDay: product.saleEnd.map { MarketProductCell.day.string(from: GadgetDisplay.lastSaleMoment($0)) })
+        limitedLabel.text = GadgetDisplay.limitedLine(lastDay: product.saleEnd.map { GadgetDisplay.saleDay(GadgetDisplay.lastSaleMoment($0)) })
         starsLabel.text = String(repeating: "★", count: max(product.level, 0))
-        validityLabel.text = product.validity.trimmingCharacters(in: .whitespaces).isEmpty ? nil : Copy.format("gadget_valid", "Valid: %1$@", product.validity)
+        validityLabel.text = GadgetDisplay.validity(span: product.validitySpan, unit: product.validityUnit)
+            .map { Copy.format("gadget_valid", "Valid: %1$@", $0) }
 
         // Requirements with check/cross
         if product.requirements.isEmpty {
@@ -1070,13 +1103,6 @@ final class MarketProductCell: UITableViewCell {
 
         loadImage(name: product.image)
     }
-
-    /// "5 Jan", in the phone's time zone.
-    static let day: DateFormatter = {
-        let f = DateFormatter()
-        f.setLocalizedDateFormatFromTemplate("d MMM")
-        return f
-    }()
 
     private func formatted(_ value: Double) -> String {
         return String(format: "%g", (value * 1000).rounded() / 1000)
