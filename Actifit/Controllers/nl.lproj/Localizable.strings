@@ -506,6 +506,8 @@
 //VoiceOver labels
 "a11y_back"  = "Terug";
 "a11y_profile"  = "Profiel";
+"a11y_wallet"  = "Wallet";
+"a11y_notifications"  = "Meldingen";
 //Dashboard: badges to claim card
 "badges_card_title" = "Badges om te claimen";
 "badges_card_claim_now" = "Nu claimen";

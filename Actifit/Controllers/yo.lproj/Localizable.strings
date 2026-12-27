@@ -485,6 +485,8 @@
 //VoiceOver labels
 "a11y_back"  = "Padà";
 "a11y_profile"  = "Profaili";
+"a11y_wallet"  = "Apo owo";
+"a11y_notifications"  = "Awọn ifitonileti";
 //Dashboard: badges to claim card
 "badges_card_title" = "Àmì-ẹ̀yẹ láti gbà";
 "badges_card_claim_now" = "Gbà á báyìí";

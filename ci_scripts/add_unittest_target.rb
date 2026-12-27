@@ -18,7 +18,8 @@ TEST_FILES   = ["ActifitTests/ArenaLogicTests.swift", "ActifitTests/FriendsLogic
                 "ActifitTests/MarketAvailabilityTests.swift",
                 "ActifitTests/ArenaFeaturedTests.swift",
                 "ActifitTests/StoredSecretTests.swift",
-                "ActifitTests/AgeBracketTests.swift"]
+                "ActifitTests/AgeBracketTests.swift",
+                "ActifitTests/ShrinkThenWrapLabelTests.swift"]
 APP_SOURCES  = [
   "Actifit/Controllers/Arena/ArenaLogic.swift",
   "Actifit/Controllers/Arena/ArenaRoutine.swift",
@@ -37,7 +38,8 @@ APP_SOURCES  = [
   "Actifit/Models/Notifications/NotificationsModel.swift",
   "Actifit/Controllers/Settings/SettingsLogic.swift",
   "Actifit/ApplicationHelpers/StoredSecret.swift",
-  "Actifit/AgeGate/AgeBracket.swift"
+  "Actifit/AgeGate/AgeBracket.swift",
+  "Actifit/Controllers/Dashboard/ShrinkThenWrapLabel.swift"
 ]
 
 project = Xcodeproj::Project.open(PROJECT_PATH)

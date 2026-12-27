@@ -515,6 +515,8 @@
 //VoiceOver labels
 "a11y_back"  = "رجوع";
 "a11y_profile"  = "الملف الشخصي";
+"a11y_wallet"  = "المحفظة";
+"a11y_notifications"  = "الإشعارات";
 //Dashboard: badges to claim card
 "badges_card_title" = "شارات للاستلام";
 "badges_card_claim_now" = "استلم الآن";

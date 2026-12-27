@@ -545,6 +545,8 @@
 //VoiceOver labels
 "a11y_back"  = "Voltar";
 "a11y_profile"  = "Perfil";
+"a11y_wallet"  = "Carteira";
+"a11y_notifications"  = "Notificações";
 //Dashboard: badges to claim card
 "badges_card_title" = "Insígnias por reclamar";
 "badges_card_claim_now" = "Reclamar agora";
