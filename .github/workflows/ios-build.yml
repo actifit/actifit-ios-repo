@@ -76,10 +76,10 @@ jobs:
           PLIST
           echo "Wrote Secrets.swift and a launchable dummy GoogleService-Info.plist"
 
-      - name: Install CocoaPods 1.15.2 (matches Podfile.lock)
+      - name: Install CocoaPods 1.16.2 (matches Podfile.lock and the release Mac)
         run: |
-          sudo gem install cocoapods -v 1.15.2 --no-document
-          pod _1.15.2_ --version
+          sudo gem install cocoapods -v 1.16.2 --no-document
+          pod _1.16.2_ --version
 
       # The committed Pods/ is incomplete (Realm's core xcframework binaries are
       # gitignored) and was committed from Windows (no +x on scripts). Remove it
@@ -87,7 +87,7 @@ jobs:
       - name: Clean install CocoaPods dependencies
         run: |
           rm -rf Pods
-          pod _1.15.2_ install --repo-update
+          pod _1.16.2_ install --repo-update
 
       # Safety: ensure all CocoaPods build-phase scripts are executable.
       - name: Fix Pods script permissions
