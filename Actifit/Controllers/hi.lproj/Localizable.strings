@@ -503,7 +503,7 @@
 //VoiceOver labels
 "a11y_back"  = "वापस";
 "a11y_profile"  = "प्रोफ़ाइल";
-"a11y_wallet"  = "बटुआ";
+"a11y_wallet"  = "वॉलेट";
 "a11y_notifications"  = "अधिसूचनाएँ";
 //Dashboard: badges to claim card
 "badges_card_title" = "क्लेम के लिए बैज";
