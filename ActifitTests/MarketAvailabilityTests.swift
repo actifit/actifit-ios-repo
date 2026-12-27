@@ -393,14 +393,56 @@ final class MarketAvailabilityTests: XCTestCase {
         XCTAssertEqual(cache.answer(user: "u", gadgetId: "g", now: t0.addingTimeInterval(20)), true)
     }
 
-    /// A 429 pauses all background asking for a minute (the limit is per IP, not per gadget).
+    /// A 429 pauses all background asking for a minute (the limit is per IP, not per gadget);
+    /// the Market waits out what's left of it before asking again.
     func testRateLimitPausesAllAsking() {
         let cache = MarketBuyCheckCache()
         let t0 = boxingDay
-        XCTAssertFalse(cache.isPaused(now: t0))
+        XCTAssertNil(cache.pauseRemaining(now: t0))
         cache.noteRateLimited(now: t0)
-        XCTAssertTrue(cache.isPaused(now: t0.addingTimeInterval(59)))
-        XCTAssertFalse(cache.isPaused(now: t0.addingTimeInterval(60)))
+        XCTAssertEqual(cache.pauseRemaining(now: t0.addingTimeInterval(45)), 15)
+        XCTAssertNotNil(cache.pauseRemaining(now: t0.addingTimeInterval(59)))
+        XCTAssertNil(cache.pauseRemaining(now: t0.addingTimeInterval(60)))
+    }
+
+    /// "Valid: …": the server's "activity reports" is counted in the app's own words (the
+    /// language's plural form; English here), other units as sent.
+    func testValidityText() {
+        let saved = UserDefaults.standard.string(forKey: "Localizr_current_locale")
+        defer { UserDefaults.standard.set(saved, forKey: "Localizr_current_locale") }
+        UserDefaults.standard.set("en", forKey: "Localizr_current_locale")
+        XCTAssertEqual(GadgetDisplay.validity(span: "3", unit: "activity reports"), "3 activity reports")
+        XCTAssertEqual(GadgetDisplay.validity(span: "1", unit: "activity reports"), "1 activity report")
+        XCTAssertEqual(GadgetDisplay.validity(span: " 12 ", unit: "Activity Reports"), "12 activity reports")
+        XCTAssertEqual(GadgetDisplay.validity(span: "3.0", unit: "activity report"), "3 activity reports")
+        XCTAssertEqual(GadgetDisplay.validity(span: "3\n", unit: "activity reports\n"), "3 activity reports")
+        XCTAssertEqual(GadgetDisplay.validity(span: "7", unit: "days"), "7 days")
+        XCTAssertEqual(GadgetDisplay.validity(span: "3", unit: ""), "3")
+        XCTAssertNil(GadgetDisplay.validity(span: " ", unit: ""))
+        // Every product in the live catalogue with a validity uses the unit that is translated.
+        let units = Set(MarketAvailabilityTests.products.compactMap { (($0["benefits"] as? [String: Any])?["time_unit"] as? String) })
+        XCTAssertEqual(units, ["activity reports"])
+    }
+
+    /// The Limited line's date: the language picked in Settings with the phone's region, Arabic
+    /// with Western digits like the rest of the card.
+    func testSaleDayFollowsTheAppLanguage() {
+        let jan5 = GadgetDisplay.date("2027-01-05T12:00:00Z")!
+        let uk = Locale(identifier: "en_GB")
+        XCTAssertEqual(GadgetDisplay.saleDayLocale(language: Locale(identifier: "en"), phone: uk).identifier, "en_GB")
+        XCTAssertEqual(GadgetDisplay.saleDayLocale(language: Locale(identifier: "pt-PT"), phone: uk).regionCode, "PT")
+        XCTAssertEqual(GadgetDisplay.saleDay(jan5, locale: GadgetDisplay.saleDayLocale(language: Locale(identifier: "en"), phone: uk)), "5 Jan")
+        let arabic = GadgetDisplay.saleDay(jan5, locale: GadgetDisplay.saleDayLocale(language: Locale(identifier: "ar"), phone: uk))
+        // By scalar: the date may carry a direction mark next to the digit, which joins its character.
+        XCTAssertTrue(arabic.contains("يناير"), arabic)
+        XCTAssertTrue(arabic.unicodeScalars.contains("5") && !arabic.unicodeScalars.contains("٥"),
+                      arabic.unicodeScalars.map { String($0.value, radix: 16) }.joined(separator: " "))
+        XCTAssertTrue(GadgetDisplay.saleDay(jan5, locale: Locale(identifier: "de_DE")).contains("Jan"))
+        // The default follows the language picked in Settings.
+        let saved = UserDefaults.standard.string(forKey: "Localizr_current_locale")
+        defer { UserDefaults.standard.set(saved, forKey: "Localizr_current_locale") }
+        UserDefaults.standard.set("ar", forKey: "Localizr_current_locale")
+        XCTAssertTrue(GadgetDisplay.saleDay(jan5).contains("يناير"))
     }
 
     func testRequirementLinesReadNamesLoosely() {

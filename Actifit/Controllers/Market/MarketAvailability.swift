@@ -244,14 +244,18 @@ final class MarketBuyCheckCache {
         pausedUntil = now.addingTimeInterval(MarketBuyCheckCache.rateLimitPause)
     }
 
-    func noteRateLimited(if response: URLResponse?) {
-        if (response as? HTTPURLResponse)?.statusCode == 429 { noteRateLimited() }
+    /// true when the response was a 429 (and the pause has started).
+    func noteRateLimited(if response: URLResponse?) -> Bool {
+        guard (response as? HTTPURLResponse)?.statusCode == 429 else { return false }
+        noteRateLimited()
+        return true
     }
 
-    func isPaused(now: Date = Date()) -> Bool {
+    /// How long the pause after a 429 still lasts; nil when there is none.
+    func pauseRemaining(now: Date = Date()) -> TimeInterval? {
         lock.lock(); defer { lock.unlock() }
-        guard let until = pausedUntil else { return false }
-        return now < until
+        guard let until = pausedUntil, now < until else { return nil }
+        return until.timeIntervalSince(now)
     }
 
     /// After a buy, activate or deactivate of this gadget: its answer may have changed.

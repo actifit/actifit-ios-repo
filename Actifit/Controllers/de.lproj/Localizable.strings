@@ -656,3 +656,6 @@
 "user_afit_balance" = "AFIT-Guthaben >= _VAL_ AFIT";
 "activ_key_error" = "Stellen Sie sicher, dass Sie Ihren aktiven Schlüssel unter Einstellungen festgelegt haben";
 "gadget_no_requirements" = "Keine Anforderungen";
+"gadget_valid" = "Gültig: %1$@";
+"gadget_validity_reports_one" = "%1$ld Aktivitätsbericht";
+"gadget_validity_reports_other" = "%1$ld Aktivitätsberichte";

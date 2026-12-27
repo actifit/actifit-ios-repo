@@ -627,3 +627,5 @@
 "user_afit_balance" = "AFIT 잔액 >= _VAL_ AFIT";
 "activ_key_error" = "설정에서 활성 키를 설정해 주세요";
 "gadget_no_requirements" = "요구 사항 없음";
+"gadget_valid" = "유효 기간: %1$@";
+"gadget_validity_reports_other" = "활동 보고서 %1$ld개";

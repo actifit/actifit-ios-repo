@@ -371,6 +371,50 @@ enum GadgetDisplay {
         return "❄️ " + Copy.format("gadget_limited_until", "Limited, until %1$@", day)
     }
 
+    /// "5 Jan" for the Limited line, in the phone's time zone and the language picked in Settings
+    /// (the formatter's own default is the phone's language, so Arabic text got an English date).
+    static func saleDay(_ date: Date, locale: Locale = saleDayLocale()) -> String {
+        if saleDayFormat?.id != locale.identifier {
+            let f = DateFormatter()
+            f.locale = locale
+            f.setLocalizedDateFormatFromTemplate("d MMM")
+            saleDayFormat = (locale.identifier, f)
+        }
+        return saleDayFormat!.formatter.string(from: date)
+    }
+
+    /// Kept for the last locale used (cells ask on the main thread).
+    private static var saleDayFormat: (id: String, formatter: DateFormatter)?
+
+    /// The language picked in Settings with the phone's region, so English picked in the UK still
+    /// reads "5 Jan", not "Jan 5"; Arabic with Western digits, like the counts and prices on the card.
+    static func saleDayLocale(language: Locale = Copy.locale, phone: Locale = .current) -> Locale {
+        let code = language.languageCode ?? "en"
+        var id = code
+        if let region = language.regionCode ?? phone.regionCode { id += "_" + region }
+        if code == "ar" { id += "@numbers=latn" }
+        return Locale(identifier: id)
+    }
+
+    /// benefits.time_span + time_unit for "Valid: …". The server's unit is English text; the one it
+    /// sends ("activity reports", or singular) is translated, with the language's plural form. Any
+    /// other unit shows as sent. nil when there's nothing to show.
+    static func validity(span: String, unit: String) -> String? {
+        let span = span.trimmingCharacters(in: .whitespacesAndNewlines), unit = unit.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let n = validityCount(span), ["activityreport", "activityreports"].contains(MarketAvailability.key(unit)) {
+            return Copy.plural("gadget_validity_reports", n, one: "%1$ld activity report", other: "%1$ld activity reports", n)
+        }
+        let text = [span, unit].filter { !$0.isEmpty }.joined(separator: " ")
+        return text.isEmpty ? nil : text
+    }
+
+    /// benefits.time_span as a whole count ("3", "3.0", 3); nil when it isn't one.
+    static func validityCount(_ span: String) -> Int? {
+        guard let d = MarketAvailability.number(span.trimmingCharacters(in: .whitespacesAndNewlines)),
+              d >= 0, d == d.rounded(), d < Double(Int32.max) else { return nil }
+        return Int(d)
+    }
+
     /// max_per_user, 0 when the gadget has no limit. Copies received as a gift don't count
     /// toward it (bot #285).
     static func maxPerUser(_ value: Any?) -> Int {
