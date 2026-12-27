@@ -176,7 +176,7 @@ class TabbarController: UITabBarController {
     }
 
     /// The app's root navigation controller only holds this tab bar, and every tab draws its own
-    /// header under the status bar, so its bar stays hidden: shown, it was an empty white strip
+    /// header just below the status bar, so its bar stays hidden: shown, it was an empty white strip
     /// over the top of every tab that also swallowed taps there.
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
