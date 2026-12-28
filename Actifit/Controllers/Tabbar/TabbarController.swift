@@ -175,6 +175,14 @@ class TabbarController: UITabBarController {
         showInMoreTab(friendsVC)
     }
 
+    /// The app's root navigation controller only holds this tab bar, and every tab draws its own
+    /// header just below the status bar, so its bar stays hidden: shown, it was an empty white strip
+    /// over the top of every tab that also swallowed taps there.
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        navigationController?.setNavigationBarHidden(true, animated: false)
+    }
+
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         ArenaDeepLink.deliver()   // a notification tapped before the tab bar existed
@@ -217,18 +225,6 @@ class TabbarController: UITabBarController {
         } else if let red = UIColor(named: "primaryRed") {
             tabBar.tintColor = red
         }
-        // The app's root navigation bar is empty but sits over the top of every tab and swallows
-        // taps there, including the back arrow on the history charts. Let taps through while a
-        // More screen is showing (hiding the bar instead would shift every header up).
-        navigationController?.navigationBar.isUserInteractionEnabled = !onMore
-        updateRootBar(showing: homeNav.topViewController)
-    }
-
-    /// Screens pushed from the dashboard have full-height headers of their own, so the root
-    /// navigation bar is hidden while one of them is on screen and restored otherwise.
-    private func updateRootBar(showing top: UIViewController?) {
-        let pushedInHome = selectedIndex == 0 && top != nil && top !== homeNav.viewControllers.first
-        navigationController?.setNavigationBarHidden(pushedInHome, animated: false)
     }
 }
 
@@ -236,7 +232,6 @@ extension TabbarController: UINavigationControllerDelegate {
     func navigationController(_ navigationController: UINavigationController, willShow viewController: UIViewController, animated: Bool) {
         guard navigationController === homeNav else { return }
         navigationController.setNavigationBarHidden(true, animated: false)
-        updateRootBar(showing: viewController)
     }
 }
 

@@ -357,7 +357,8 @@ class ActivityTrackingVC: UIViewController, UIImagePickerControllerDelegate,UINa
   }
   
   override var preferredStatusBarStyle: UIStatusBarStyle {
-    return .lightContent
+    // Dark text: the dashboard is light right up to the status bar.
+    return .darkContent
   }
 
   func checkForUpdates() {
