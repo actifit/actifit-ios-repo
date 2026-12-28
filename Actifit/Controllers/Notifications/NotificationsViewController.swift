@@ -50,7 +50,6 @@ class NotificationsViewController: UIViewController {
         tableView.refreshControl = refreshControl
 
         backButton.tintColor = UIColor.white
-        setLoaderStatus(showLoader: true)
         setBinding()
         tableView.register(UINib(nibName: "NotificationsCell", bundle: nil), forCellReuseIdentifier: "NotificationsCell")
         self.navigationController?.navigationBar.isHidden = true
