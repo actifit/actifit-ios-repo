@@ -13,7 +13,9 @@ class NotificationViewModel {
   var cancellables = Set<AnyCancellable>()
   var notificationsList: [NotificationModel] = []
   private let notificationDataReceivedSubject =  PassthroughSubject<Bool, Never>()
-  private let loaderStatus = PassthroughSubject<Bool, Never>()
+  // Holds the latest loader state, so the screen gets it even when it subscribes after loading
+  // has already started or ended (loading begins in init, before viewDidLoad binds).
+  private let loaderStatus = CurrentValueSubject<Bool, Never>(true)
   var loaderStatusPublisher: AnyPublisher<Bool, Never> {
     return loaderStatus.receive(on: DispatchQueue.main).eraseToAnyPublisher()
   }
@@ -29,7 +31,11 @@ class NotificationViewModel {
 
  func getNotifications() async {
     loaderStatus.send(true)
-    guard let username  = User.current()?.steemit_username else { return }
+    // Guests have no notifications: hide the loader instead of leaving it up forever.
+    guard let username  = User.current()?.steemit_username else {
+      loaderStatus.send(false)
+      return
+    }
     let notifications = await httpClient.getNotifications(username: username)
     self.loaderStatus.send(false)
     switch notifications {
