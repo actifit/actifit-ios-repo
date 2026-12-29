@@ -14,6 +14,8 @@ class NotificationsViewController: UIViewController {
 
     @IBOutlet weak var tableView: UITableView!
     let notificationModel = NotificationViewModel()
+    // This screen's own loader, so leaving never hides one that another screen has put up.
+    private var loaderShow: UUID?
     override func viewDidLoad() {
         super.viewDidLoad()
         setUI()
@@ -21,9 +23,21 @@ class NotificationsViewController: UIViewController {
         // Do any additional setup after loading the view.
     }
     
+    // The loader sits on the window, and once this screen is gone nothing else would hide it.
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        setLoaderStatus(showLoader: false)
+    }
+
+    // Covers a load that starts while the screen is already leaving.
+    deinit {
+        setLoaderStatus(showLoader: false)
+    }
+    
+    // The model keeps these subscriptions and this screen keeps the model, so they hold self weakly.
     private func setBinding() {
-        notificationModel.loaderStatusPublisher.sink { showLoader in
-            self.setLoaderStatus(showLoader: showLoader)
+        notificationModel.loaderStatusPublisher.sink { [weak self] showLoader in
+            self?.setLoaderStatus(showLoader: showLoader)
         }.store(in: &notificationModel.cancellables)
         
         // Rows already on screen are checked again when @hiveio's phishing list changes.
@@ -31,9 +45,9 @@ class NotificationsViewController: UIViewController {
             self?.tableView.reloadData()
         }.store(in: &notificationModel.cancellables)
 
-        notificationModel.notificationsPublisher.receive(on: DispatchQueue.main).sink { dataReceived in
+        notificationModel.notificationsPublisher.receive(on: DispatchQueue.main).sink { [weak self] dataReceived in
             if dataReceived {
-                self.tableView.reloadData()
+                self?.tableView.reloadData()
             }
         }.store(in: &notificationModel.cancellables)
     }
@@ -77,7 +91,14 @@ class NotificationsViewController: UIViewController {
     }
     
     private func setLoaderStatus(showLoader: Bool) {
-        showLoader ? SwiftLoader().sharedInstance.show(animated: true) : SwiftLoader().sharedInstance.hide()
+        let loader = SwiftLoader().sharedInstance
+        if showLoader {
+            loader.show(animated: true)
+            loaderShow = loader.currentShow
+        } else if let show = loaderShow {
+            loader.hide(ifStill: show)
+            loaderShow = nil
+        }
     }
     
 

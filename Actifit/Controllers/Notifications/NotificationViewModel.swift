@@ -17,8 +17,7 @@ class NotificationViewModel {
   // has already started or ended (loading begins in init, before viewDidLoad binds).
   private let loaderStatus = CurrentValueSubject<Bool, Never>(true)
   var loaderStatusPublisher: AnyPublisher<Bool, Never> {
-    // removeDuplicates: the replayed true and the load's own send(true) must not show the loader
-    // twice, because every SwiftLoader show adds a window tap recognizer and one hide removes only one.
+    // removeDuplicates: the replayed true and the load's own send(true) are one load, so one show.
     return loaderStatus.removeDuplicates().receive(on: DispatchQueue.main).eraseToAnyPublisher()
   }
   var notificationsPublisher: AnyPublisher<Bool, Never> {
