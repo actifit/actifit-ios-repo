@@ -70,6 +70,9 @@ public class SwiftLoader: UIView {
             // ...
        
 
+        // One recognizer at a time: a second show before a hide would otherwise leave the first one
+        // on the window for good, where it swallows table-row taps on every screen.
+        removeTapRecognizer()
         tapGestureRecognizer = UITapGestureRecognizer.init(target: self, action: #selector(handleTap))
         tapGestureRecognizer?.numberOfTapsRequired = 1
         currentWindow.addGestureRecognizer(tapGestureRecognizer!)
@@ -129,14 +132,19 @@ public class SwiftLoader: UIView {
     
     public func hide() {
         DispatchQueue.main.async {
-            if let tap = self.tapGestureRecognizer {
-                let currentWindow : UIWindow = UIApplication.shared.keyWindow!
-                currentWindow.removeGestureRecognizer(tap)
-            }
+            self.removeTapRecognizer()
             let loader = self.sharedInstance
             loader.stop()
             self.delegate?.loaderSetToHidden(goBack: self.goBack)
         }
+    }
+    
+    // Removes the recognizer from the window it was added to, which may no longer be the key window.
+    private func removeTapRecognizer() {
+        if let tap = tapGestureRecognizer {
+            tap.view?.removeGestureRecognizer(tap)
+        }
+        tapGestureRecognizer = nil
     }
     
     public func setConfig(config : Config) {
