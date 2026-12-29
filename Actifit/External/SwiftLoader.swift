@@ -32,6 +32,8 @@ public class SwiftLoader: UIView {
     private var tapGestureRecognizer : UITapGestureRecognizer?
     var delegate : SwiftLoaderDismissDelegate?
     private var goBack : Bool = false
+    // Identifies the latest show, and is nil once the loader is hidden or tapped away.
+    private(set) var currentShow : UUID?
     
     
     private var config : Config = Config() {
@@ -73,6 +75,7 @@ public class SwiftLoader: UIView {
         // One recognizer at a time: a second show before a hide would otherwise leave the first one
         // on the window for good, where it swallows table-row taps on every screen.
         removeTapRecognizer()
+        currentShow = UUID()
         tapGestureRecognizer = UITapGestureRecognizer.init(target: self, action: #selector(handleTap))
         tapGestureRecognizer?.numberOfTapsRequired = 1
         currentWindow.addGestureRecognizer(tapGestureRecognizer!)
@@ -132,11 +135,24 @@ public class SwiftLoader: UIView {
     
     public func hide() {
         DispatchQueue.main.async {
-            self.removeTapRecognizer()
-            let loader = self.sharedInstance
-            loader.stop()
-            self.delegate?.loaderSetToHidden(goBack: self.goBack)
+            self.hideNow()
         }
+    }
+
+    // Hides the loader only if that show is still the latest one, so a screen that is leaving
+    // never hides a loader another screen has put up since.
+    func hide(ifStill show: UUID) {
+        DispatchQueue.main.async {
+            if self.currentShow == show { self.hideNow() }
+        }
+    }
+
+    private func hideNow() {
+        removeTapRecognizer()
+        currentShow = nil
+        let loader = self.sharedInstance
+        loader.stop()
+        self.delegate?.loaderSetToHidden(goBack: self.goBack)
     }
     
     // Removes the recognizer from the window it was added to, which may no longer be the key window.

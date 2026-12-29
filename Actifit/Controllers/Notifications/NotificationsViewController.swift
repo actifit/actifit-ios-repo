@@ -14,8 +14,8 @@ class NotificationsViewController: UIViewController {
 
     @IBOutlet weak var tableView: UITableView!
     let notificationModel = NotificationViewModel()
-    // True while this screen's own loader is up, so leaving never hides another screen's loader.
-    private var isShowingLoader = false
+    // This screen's own loader, so leaving never hides one that another screen has put up.
+    private var loaderShow: UUID?
     override func viewDidLoad() {
         super.viewDidLoad()
         setUI()
@@ -26,6 +26,11 @@ class NotificationsViewController: UIViewController {
     // The loader sits on the window, and once this screen is gone nothing else would hide it.
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
+        setLoaderStatus(showLoader: false)
+    }
+
+    // Covers a load that starts while the screen is already leaving.
+    deinit {
         setLoaderStatus(showLoader: false)
     }
     
@@ -86,9 +91,14 @@ class NotificationsViewController: UIViewController {
     }
     
     private func setLoaderStatus(showLoader: Bool) {
-        guard showLoader != isShowingLoader else { return }
-        isShowingLoader = showLoader
-        showLoader ? SwiftLoader().sharedInstance.show(animated: true) : SwiftLoader().sharedInstance.hide()
+        let loader = SwiftLoader().sharedInstance
+        if showLoader {
+            loader.show(animated: true)
+            loaderShow = loader.currentShow
+        } else if let show = loaderShow {
+            loader.hide(ifStill: show)
+            loaderShow = nil
+        }
     }
     
 
