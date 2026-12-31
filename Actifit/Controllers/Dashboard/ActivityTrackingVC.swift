@@ -94,6 +94,9 @@ class ActivityTrackingVC: UIViewController, UIImagePickerControllerDelegate,UINa
   @IBOutlet weak var cloudBtn: UIButton!
   let activityManager = CMMotionActivityManager()
   private let pedometer = CMPedometer()
+  // The dashboard's own loader. Its requests finish while other screens are open, and must not
+  // hide a loader one of those has put up.
+  private var loaderShow: UUID?
   /// Real distance (metres) / active calories (kcal) from the active source; `-1` means the
   /// source didn't provide it, so the dashboard falls back to a step-derived estimate.
   private var liveDistanceMeters: Double = -1
@@ -772,8 +775,8 @@ class ActivityTrackingVC: UIViewController, UIImagePickerControllerDelegate,UINa
       }
     }.store(in: &cancellables)
 
-    viewModel.loaderVisibilityPublisher.receive(on: DispatchQueue.main).sink { showLoader in
-      self.changeLoaderStatus(showLoader: showLoader)
+    viewModel.loaderVisibilityPublisher.receive(on: DispatchQueue.main).sink { [weak self] showLoader in
+      self?.changeLoaderStatus(showLoader: showLoader)
     }.store(in: &cancellables)
 
     viewModel.bannerImagesPublisher.receive(on: DispatchQueue.main).sink { [weak self] bannerItems in
@@ -886,7 +889,14 @@ class ActivityTrackingVC: UIViewController, UIImagePickerControllerDelegate,UINa
 
   func changeLoaderStatus(showLoader: Bool) {
     DispatchQueue.main.async {
-      showLoader ? SwiftLoader().sharedInstance.show(title: "Loading", animated: true) : SwiftLoader().sharedInstance.hide()
+      let loader = SwiftLoader().sharedInstance
+      if showLoader {
+        loader.show(title: "Loading", animated: true)
+        self.loaderShow = loader.currentShow
+      } else if let show = self.loaderShow {
+        loader.hide(ifStill: show)
+        self.loaderShow = nil
+      }
     }
   }
 
