@@ -301,10 +301,10 @@ class ActivityTrackingVC: UIViewController, UIImagePickerControllerDelegate,UINa
           if success {
               print("Permission accepted.")
               HealthKitManager.shared.retrieveStepCount { (steps) in
-                  print("Steps Retrieved:", steps)
+                  print("Steps Retrieved:", steps ?? 0)
                   DispatchQueue.main.async {
-                    self.initialStepCount = Int(steps)
-                    self.showStepsCount(count: Int(steps))
+                    self.initialStepCount = steps ?? 0
+                    self.showStepsCount(count: steps ?? 0)
                   }
               }
           }

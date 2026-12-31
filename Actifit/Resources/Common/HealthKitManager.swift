@@ -40,16 +40,18 @@ class HealthKitManager {
         return NSCompoundPredicate(andPredicateWithSubpredicates: [predicate, notTyped])
     }
 
-    /// One day's total as the Health app counts it, or nil when Health has nothing for that day.
-    /// A reading that crosses midnight is split between the two days; a plain sum over the day
-    /// either drops it or counts all of it.
+    /// One day's recorded total so far, or nil when Health has nothing readable for that day.
+    /// A reading that crosses midnight is split between the two days, as the Health app does; a
+    /// plain sum over the day either drops it or counts all of it.
     func dayTotal(_ id: HKQuantityTypeIdentifier, unit: HKUnit, day: Date = Date(), completion: @escaping (Double?) -> Void) {
         let start = Calendar.current.startOfDay(for: day)
         guard let type = HKObjectType.quantityType(forIdentifier: id),
-              let end = Calendar.current.date(byAdding: .day, value: 1, to: start) else { return completion(nil) }
+              let nextDay = Calendar.current.date(byAdding: .day, value: 1, to: start) else { return completion(nil) }
+        // Where the clocks skip midnight a day starts at 01:00, so "one day later" is an hour too far.
+        let end = min(Calendar.current.startOfDay(for: nextDay), max(Date(), start.addingTimeInterval(1)))
         let predicate = HealthKitManager.recordedOnly(HKQuery.predicateForSamples(withStart: start, end: end, options: []))
         let query = HKStatisticsCollectionQuery(quantityType: type, quantitySamplePredicate: predicate, options: .cumulativeSum,
-                                                anchorDate: start, intervalComponents: DateComponents(day: 1))
+                                                anchorDate: start, intervalComponents: DateComponents(second: Int(end.timeIntervalSince(start).rounded(.up))))
         query.initialResultsHandler = { _, results, error in
             if let error = error { print("Failed to read \(id.rawValue): \(error.localizedDescription)") }
             completion(results?.statistics(for: start)?.sumQuantity()?.doubleValue(for: unit))
@@ -57,8 +59,9 @@ class HealthKitManager {
         healthStore.execute(query)
     }
 
-    func retrieveStepCount(day: Date = Date(), completion: @escaping (Double) -> Void) {
-        dayTotal(.stepCount, unit: .count(), day: day) { completion($0 ?? 0) }
+    /// Whole steps (a split reading leaves a fraction), or nil when Health has nothing readable.
+    func retrieveStepCount(day: Date = Date(), completion: @escaping (Int?) -> Void) {
+        dayTotal(.stepCount, unit: .count(), day: day) { completion($0.map { Int($0.rounded()) }) }
     }
 
     /// Today's steps plus real distance (metres) and active calories (kcal) from Health.
@@ -77,7 +80,7 @@ class HealthKitManager {
             }
         }
 
-        sum(.stepCount, unit: .count()) { steps = $0 }
+        sum(.stepCount, unit: .count()) { steps = $0.rounded() }
         sum(.distanceWalkingRunning, unit: .meter()) { distanceMeters = $0 }
         sum(.activeEnergyBurned, unit: .kilocalorie()) { kcal = $0 }
 

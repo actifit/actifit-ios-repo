@@ -176,6 +176,7 @@ class PostToSeemitViewModel2: ObservableObject {
         // Filter and find the activity for today
         if let activity = Activity.allWithoutCountZero().first(where: { resetTime(date: $0.date) == resetTime(date: todayStartDate) }) {
             stepCount = "\(activity.steps)"
+            isHealthStore = false
             self.makeTodayAllEnteriesAsDetailedActivityString()
             // The phone's own count only stands in until Health answers, when Health is the source.
             if ActivityTrackingViewModel.storedTrackingMode == .health { self.getHealthKitPermission() }
@@ -203,10 +204,12 @@ class PostToSeemitViewModel2: ObservableObject {
         activityDate = yesterday.dateString()
         activityDateToSave = yesterday
         detailedActivityStepsDataString = ""
+        stepCount = "0"   // never yesterday's date with today's steps while Health answers
         retrieveStepCount { steps in
             DispatchQueue.main.async {
                 guard !self.isToday else { return }   // Today was tapped meanwhile
-                self.stepCount = "\(Int(steps))"
+                self.isHealthStore = true
+                self.stepCount = "\(steps ?? 0)"
             }
         }
     }
@@ -224,7 +227,7 @@ class PostToSeemitViewModel2: ObservableObject {
     }
 
     /// The selected day's recorded steps from Apple Health.
-    func retrieveStepCount(completion: @escaping (_ stepRetrieved: Double) -> Void) {
+    func retrieveStepCount(completion: @escaping (_ stepRetrieved: Int?) -> Void) {
         let day = isToday ? Date() : AppDelegate.todayStartDate().yesterday
         HealthKitManager.shared.retrieveStepCount(day: day, completion: completion)
     }
@@ -242,8 +245,10 @@ class PostToSeemitViewModel2: ObservableObject {
                 self.retrieveStepCount { (steps) in
                     DispatchQueue.main.async{
                         guard self.isToday == wasToday else { return }   // the other day was tapped meanwhile
+                        // Nothing readable (empty, or access refused): keep the phone's own count.
+                        guard let steps = steps else { return }
                         self.isHealthStore = true
-                        self.stepCount = String(Int(steps))
+                        self.stepCount = String(steps)
                     }
                 }
             }
