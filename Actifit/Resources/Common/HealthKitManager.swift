@@ -48,10 +48,11 @@ class HealthKitManager {
         guard let type = HKObjectType.quantityType(forIdentifier: id),
               let nextDay = Calendar.current.date(byAdding: .day, value: 1, to: start) else { return completion(nil) }
         // Where the clocks skip midnight a day starts at 01:00, so "one day later" is an hour too far.
-        let end = min(Calendar.current.startOfDay(for: nextDay), max(Date(), start.addingTimeInterval(1)))
-        let predicate = HealthKitManager.recordedOnly(HKQuery.predicateForSamples(withStart: start, end: end, options: []))
+        let end = Calendar.current.startOfDay(for: nextDay)
+        // Up to now: a reading dated later today doesn't count yet.
+        let predicate = HealthKitManager.recordedOnly(HKQuery.predicateForSamples(withStart: start, end: min(end, Date()), options: []))
         let query = HKStatisticsCollectionQuery(quantityType: type, quantitySamplePredicate: predicate, options: .cumulativeSum,
-                                                anchorDate: start, intervalComponents: DateComponents(second: Int(end.timeIntervalSince(start).rounded(.up))))
+                                                anchorDate: start, intervalComponents: DateComponents(second: Int(end.timeIntervalSince(start))))
         query.initialResultsHandler = { _, results, error in
             if let error = error { print("Failed to read \(id.rawValue): \(error.localizedDescription)") }
             completion(results?.statistics(for: start)?.sumQuantity()?.doubleValue(for: unit))
