@@ -41,7 +41,7 @@ class TutorialVideoViewController: UIViewController {
                 }
             }
         } failure: { error in
-            
+            SwiftLoader().sharedInstance.hide()
         }
 
     }

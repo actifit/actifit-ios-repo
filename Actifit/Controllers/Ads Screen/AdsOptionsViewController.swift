@@ -56,10 +56,10 @@ class AdsOptionsViewController: UIViewController {
       DispatchQueue.main.asyncAfter(deadline: .now() + 1, execute: {
         SwiftLoader().sharedInstance.show(animated: true)
         GADRewardedAd.load(withAdUnitID: "ca-app-pub-2770948859841315/8644692724", request: GADRequest()) { ad, error in
+          SwiftLoader().sharedInstance.hide()
             if let error = error {
                 return
             }
-          SwiftLoader().sharedInstance.hide()
           self.rewardAd = ad
         }
       })
