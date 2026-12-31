@@ -87,7 +87,9 @@ class LoginViewModel {
       imageLoaderVisibilitySubject.send(false)
       switch banner {
       case .success(let banner):
-        self.loadImage(url: URL(string: banner.imgUrl ?? "")!)
+        // No usable address in the reply: keep the screen without a banner, as when the request fails.
+        guard let url = URL(string: banner.imgUrl ?? "") else { return }
+        self.loadImage(url: url)
       case .failure(let failure):
         print("Error decoding JSON: \(failure.localizedDescription)")
       }
