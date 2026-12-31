@@ -40,29 +40,25 @@ class HealthKitManager {
         return NSCompoundPredicate(andPredicateWithSubpredicates: [predicate, notTyped])
     }
 
-    func retrieveStepCount(completion: @escaping (Double) -> Void) {
-        let stepsCount = HKObjectType.quantityType(forIdentifier: HKQuantityTypeIdentifier.stepCount)!
-        let now = Date()
-        let startOfDay = Calendar.current.startOfDay(for: now)
-
-        let predicate = HealthKitManager.recordedOnly(HKQuery.predicateForSamples(withStart: startOfDay, end: now, options: .strictStartDate))
-        let query = HKStatisticsQuery(quantityType: stepsCount, quantitySamplePredicate: predicate, options: .cumulativeSum) { (_, result, error) in
-            var resultCount = 0.0
-
-            guard let result = result else {
-                print("Failed to fetch steps = \(String(describing: error?.localizedDescription))")
-                completion(resultCount)
-                return
-            }
-
-            if let sum = result.sumQuantity() {
-                resultCount = sum.doubleValue(for: HKUnit.count())
-            }
-
-            completion(resultCount)
+    /// One day's total as the Health app counts it, or nil when Health has nothing for that day.
+    /// A reading that crosses midnight is split between the two days; a plain sum over the day
+    /// either drops it or counts all of it.
+    func dayTotal(_ id: HKQuantityTypeIdentifier, unit: HKUnit, day: Date = Date(), completion: @escaping (Double?) -> Void) {
+        let start = Calendar.current.startOfDay(for: day)
+        guard let type = HKObjectType.quantityType(forIdentifier: id),
+              let end = Calendar.current.date(byAdding: .day, value: 1, to: start) else { return completion(nil) }
+        let predicate = HealthKitManager.recordedOnly(HKQuery.predicateForSamples(withStart: start, end: end, options: []))
+        let query = HKStatisticsCollectionQuery(quantityType: type, quantitySamplePredicate: predicate, options: .cumulativeSum,
+                                                anchorDate: start, intervalComponents: DateComponents(day: 1))
+        query.initialResultsHandler = { _, results, error in
+            if let error = error { print("Failed to read \(id.rawValue): \(error.localizedDescription)") }
+            completion(results?.statistics(for: start)?.sumQuantity()?.doubleValue(for: unit))
         }
-
         healthStore.execute(query)
+    }
+
+    func retrieveStepCount(day: Date = Date(), completion: @escaping (Double) -> Void) {
+        dayTotal(.stepCount, unit: .count(), day: day) { completion($0 ?? 0) }
     }
 
     /// Today's steps plus real distance (metres) and active calories (kcal) from Health.
@@ -70,20 +66,15 @@ class HealthKitManager {
     /// metric today, so callers can fall back to a step-derived estimate (Android parity).
     func retrieveTodayMetrics(completion: @escaping (_ steps: Double, _ distanceMeters: Double, _ kcal: Double) -> Void) {
         let now = Date()
-        let startOfDay = Calendar.current.startOfDay(for: now)
-        let predicate = HealthKitManager.recordedOnly(HKQuery.predicateForSamples(withStart: startOfDay, end: now, options: .strictStartDate))
-
         var steps = 0.0, distanceMeters = -1.0, kcal = -1.0
         let group = DispatchGroup()
 
         func sum(_ id: HKQuantityTypeIdentifier, unit: HKUnit, assign: @escaping (Double) -> Void) {
-            guard let type = HKObjectType.quantityType(forIdentifier: id) else { return }
             group.enter()
-            let query = HKStatisticsQuery(quantityType: type, quantitySamplePredicate: predicate, options: .cumulativeSum) { _, result, _ in
-                if let s = result?.sumQuantity() { assign(s.doubleValue(for: unit)) }
+            dayTotal(id, unit: unit, day: now) { total in
+                if let total = total { assign(total) }
                 group.leave()
             }
-            healthStore.execute(query)
         }
 
         sum(.stepCount, unit: .count()) { steps = $0 }
