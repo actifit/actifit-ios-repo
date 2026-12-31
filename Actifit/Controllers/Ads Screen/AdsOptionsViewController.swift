@@ -54,9 +54,12 @@ class AdsOptionsViewController: UIViewController {
   private func generateNewAd(isFirstTime: Bool) {
     if rewardAd == nil || isFirstTime == false {
       DispatchQueue.main.asyncAfter(deadline: .now() + 1, execute: {
-        SwiftLoader().sharedInstance.show(animated: true)
+        let loader = SwiftLoader().sharedInstance
+        loader.show(animated: true)
+        // The popup can be closed before the ad loads; by then the loader may be another screen's.
+        let show = loader.currentShow
         GADRewardedAd.load(withAdUnitID: "ca-app-pub-2770948859841315/8644692724", request: GADRequest()) { ad, error in
-          SwiftLoader().sharedInstance.hide()
+          if let show = show { loader.hide(ifStill: show) }
             if let error = error {
                 return
             }
