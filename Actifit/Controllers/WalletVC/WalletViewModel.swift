@@ -309,13 +309,14 @@ class WalletViewModel {
 
         let vestingFund = powerType == .hive ?  self.chainInfo?.hive?.totalVestingFundHive ?? "" : self.chainInfo?.blurt?.totalVestingFundHive ?? ""
         let entries = vestingFund.split(separator: " ")
-        powerVal = CGFloat(Double(entries.first ?? "0.0")!)
+        powerVal = CGFloat(Double(entries.first ?? "") ?? 0)
 
         let vestsList = (powerType == .hive ? self.chainInfo?.hive?.totalVestingShares ?? "" : self.chainInfo?.blurt?.totalVestingShares ?? "").split(separator: " ")
-        totalVests = CGFloat(Double(vestsList.first ?? "0.0")!)
+        totalVests = CGFloat(Double(vestsList.first ?? "") ?? 0)
 
         let newVestsValue = vestsValue.split(separator: " ").first
-        vests = CGFloat(Double(newVestsValue ?? "0.0")!)
+        vests = CGFloat(Double(newVestsValue ?? "") ?? 0)
+        guard totalVests > 0 else { return 0 }
         return ((powerVal * vests) / totalVests).truncatedToThreeDigitsAfterDecimal()
     }
     
