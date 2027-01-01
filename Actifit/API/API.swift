@@ -272,14 +272,14 @@ public class API : NSObject{
   func getLastNotificationRead(userName: String, completion: APICompletionHandler, failure: APIFailureHandler) {
     let url = URL(string: ApiUrls.notificationRead + userName)
     var request = URLRequest.init(url: url!)
-    request.addBasicHeaderFieldsForUpdateSettings()
+    request.addBasicHeaderFields()
     forwardRequest(request: request, httpMethod: HttpMethods.HttpMethod_GET, completion: completion, failure: failure)
   }
 
   func getNotificationStats(completion: APICompletionHandler, failure: APIFailureHandler) {
     let url = URL(string: ApiUrls.notificationStats)
     var request = URLRequest.init(url: url!)
-    request.addBasicHeaderFieldsForUpdateSettings()
+    request.addBasicHeaderFields()
     forwardRequest(request: request, httpMethod: HttpMethods.HttpMethod_GET, completion: completion, failure: failure)
   }
 
