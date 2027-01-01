@@ -11,6 +11,9 @@ final class ThreeSpeakVideoTests: XCTestCase {
         XCTAssertEqual(v.statusURL?.absoluteString, "https://embed2.3speak.tv/video/abc123")
         XCTAssertEqual(v.status, .unknown)
         XCTAssertEqual(video(["embed_url": "https://play.3speak.tv/embed?v=alice/x"]).embedURL, "https://play.3speak.tv/embed?v=alice/x")
+        for bad in ["", " ", "http://play.3speak.tv/x", "https://evil3speak.tv/x", "https://3speak.tv.evil.com/x", "x"] {
+            XCTAssertEqual(video(["embed_url": bad]).embedURL, v.embedURL)
+        }
         XCTAssertNil(ThreeSpeakVideo(owner: "alice", row: [:]))
         XCTAssertNil(ThreeSpeakVideo(owner: "alice", row: ["permlink": ""]))
         XCTAssertNil(ThreeSpeakVideo(owner: "", row: ["permlink": "abc123"]))
@@ -19,12 +22,11 @@ final class ThreeSpeakVideoTests: XCTestCase {
     func testStatus() {
         var v = video()
         v.apply(status: ["status": "processing", "encodingProgress": 42.5, "duration": "12.4",
-                         "thumbnail_url": NSNull(), "originalFilename": "walk.mov"])
+                         "thumbnail_url": NSNull()])
         XCTAssertEqual(v.status, .processing)
         XCTAssertEqual(v.encodingProgress, 42.5)
         XCTAssertEqual(v.duration, 12.4)
         XCTAssertNil(v.thumbnail)
-        XCTAssertEqual(v.title, "walk.mov")
         v.apply(status: ["error": "Video not found"])
         XCTAssertEqual(v.status, .missing)
         v.apply(status: nil)
@@ -33,6 +35,9 @@ final class ThreeSpeakVideoTests: XCTestCase {
         XCTAssertEqual(v.status, .unknown)
         XCTAssertEqual(v.duration, 0)
         XCTAssertEqual(v.encodingProgress, 0)
+        v.apply(status: ["status": "published", "duration": 1e30, "thumbnail_url": "https://img.3speak.tv/t"])
+        XCTAssertEqual(ThreeSpeakVideo.durationLabel(v.duration), "1440:00")
+        XCTAssertEqual(v.thumbnail, "https://img.3speak.tv/t")
     }
 
     func testCanAttach() {
@@ -50,7 +55,10 @@ final class ThreeSpeakVideoTests: XCTestCase {
 
     func testReportText() {
         var v = video()
-        v.thumbnail = "https://usermedia.actifit.io/f"
+        v.thumbnail = "https://img.3speak.tv/t"   // never the report's first image
+        XCTAssertEqual(v.reportSnippet, "https://play.3speak.tv/embed?v=alice/abc123\n\n"
+            + "▶ [Watch on 3speak.tv](https://3speak.tv/watch?v=alice/abc123)")
+        v.frame = "https://usermedia.actifit.io/f"
         let text = v.addedToTop(of: "My walk today")
         XCTAssertEqual(text, "https://play.3speak.tv/embed?v=alice/abc123\n\n"
             + "[![Watch on 3speak.tv](https://usermedia.actifit.io/f)](https://3speak.tv/watch?v=alice/abc123)\n\nMy walk today")
@@ -63,10 +71,9 @@ final class ThreeSpeakVideoTests: XCTestCase {
 
     func testPostFields() throws {
         var v = video()
-        v.thumbnail = "https://usermedia.actifit.io/f"
+        v.frame = "https://usermedia.actifit.io/f"
         v.duration = 8
-        v.title = "walk.mov"
-        let f = v.postFields
+        let f = v.postFields(title: "My report")
         XCTAssertEqual(f["spkPermlink"] as? String, "abc123")
         let shares = try XCTUnwrap(f["spkBenefic"] as? [[String: Any]])
         XCTAssertEqual(shares.map { $0["account"] as? String }, ["encoder.pay", "threespeakfund"])
@@ -74,7 +81,10 @@ final class ThreeSpeakVideoTests: XCTestCase {
         let json = try XCTUnwrap(f["video"] as? String)
         let doc = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any])
         XCTAssertEqual(doc["url"] as? String, v.embedURL)
+        XCTAssertEqual(doc["platform"] as? String, "3speak")
+        XCTAssertEqual(doc["thumbnail"] as? String, "https://usermedia.actifit.io/f")
         let info = try XCTUnwrap(doc["info"] as? [String: Any])
+        XCTAssertEqual(info["title"] as? String, "My report")
         XCTAssertEqual(info["author"] as? String, "alice")
         XCTAssertEqual(info["permlink"] as? String, "abc123")
         XCTAssertEqual(info["duration"] as? Double, 8)
@@ -84,7 +94,17 @@ final class ThreeSpeakVideoTests: XCTestCase {
     func testIsExistingPost() {
         XCTAssertEqual(ThreeSpeakVideo.isExistingPost(["result": ["author": "alice"]]), true)
         XCTAssertEqual(ThreeSpeakVideo.isExistingPost(["result": ["author": ""]]), false)
+        // what hiveapi.actifit.io, api.hive.blog and the others send for a post that isn't there
+        func refused(_ text: String) -> [String: Any] {
+            return ["jsonrpc": "2.0", "id": 1, "error": ["code": -32602, "message": "Invalid parameters", "data": [
+                "extension": ["assertion_expression": text], "message": "Assert Exception", "name": "assert_exception"]]]
+        }
+        XCTAssertEqual(ThreeSpeakVideo.isExistingPost(refused("Post alice/abc123 does not exist")), false)
+        XCTAssertEqual(ThreeSpeakVideo.isExistingPost(refused("Post alice/abc123 was deleted 1 time(s)")), false)
+        XCTAssertNil(ThreeSpeakVideo.isExistingPost(refused("Method does not exist")))
         XCTAssertNil(ThreeSpeakVideo.isExistingPost(["error": ["code": -32000]]))
+        XCTAssertNil(ThreeSpeakVideo.isExistingPost(["error": "busy"]))
+        XCTAssertNil(ThreeSpeakVideo.isExistingPost(["result": [String: Any]()]))
         XCTAssertNil(ThreeSpeakVideo.isExistingPost(nil))
     }
 
@@ -92,6 +112,7 @@ final class ThreeSpeakVideoTests: XCTestCase {
         XCTAssertEqual(ThreeSpeakVideo.durationLabel(8.2), "0:08")
         XCTAssertEqual(ThreeSpeakVideo.durationLabel(725), "12:05")
         let now = ThreeSpeakVideo.date("2026-11-21T12:00:00.000Z")!
+        XCTAssertEqual(now.timeIntervalSince1970, 1_795_262_400)
         let list = ["2026-11-21T11:00:00.000Z", "2026-11-20T12:00:01.000Z", "2026-11-20T11:59:59.000Z", "", "junk"]
             .map { video(["created": $0]) }
         XCTAssertEqual(ThreeSpeakVideo.uploadsInLastDay(list, now: now), 2)

@@ -46,7 +46,8 @@ final class ThreeSpeakVideoViewController: UIViewController, VideoPickerDelegate
         overrideUserInterfaceStyle = .light
         picker.delegate = self
 
-        refreshButton.setImage(UIImage(systemName: "arrow.clockwise"), for: .normal)
+        // A fixed size: the button doesn't grow with the text size, and the icon would stretch.
+        refreshButton.setImage(UIImage(systemName: "arrow.clockwise", withConfiguration: UIImage.SymbolConfiguration(pointSize: 18)), for: .normal)
         refreshButton.accessibilityLabel = VideoText.refresh
         refreshButton.addTarget(self, action: #selector(load), for: .touchUpInside)
         let bar = WorkoutUI.header(in: self, title: VideoText.title, back: #selector(close), trailing: refreshButton)
@@ -73,12 +74,15 @@ final class ThreeSpeakVideoViewController: UIViewController, VideoPickerDelegate
     @objc private func recordVideo() { picker.recordVideo(in: self) }
 
     func didSelect(videoUrl: URL) {
-        // The picker's file is temporary: move it before the picker closes.
+        guard uploader.current == nil else { return WorkoutUI.toast(self, VideoText.oneAtATime) }
+        // The picker's file is temporary, so take it before the picker closes. Copied, not moved:
+        // it can be in the picker's own folder, where an iPhone doesn't let the app move it.
         let file = FileManager.default.temporaryDirectory
             .appendingPathComponent("video-" + UUID().uuidString)
             .appendingPathExtension(videoUrl.pathExtension.isEmpty ? "mov" : videoUrl.pathExtension)
         do {
-            try FileManager.default.moveItem(at: videoUrl, to: file)
+            try FileManager.default.copyItem(at: videoUrl, to: file)
+            try? FileManager.default.removeItem(at: videoUrl)
             uploader.start(file: file, owner: owner)
         } catch {
             WorkoutUI.toast(self, VideoText.failed)
@@ -113,7 +117,8 @@ final class ThreeSpeakVideoViewController: UIViewController, VideoPickerDelegate
     }
 
     private func showUpload() {
-        let upload = uploader.current
+        // Another account's upload (the user switched meanwhile) isn't shown here.
+        let upload = uploader.current.flatMap { $0.owner == owner ? $0 : nil }
         uploadCard.0.isHidden = upload == nil
         [galleryButton, recordButton].forEach {
             $0.isEnabled = upload == nil
@@ -170,6 +175,8 @@ final class ThreeSpeakVideoViewController: UIViewController, VideoPickerDelegate
     }
 
     private func row(_ video: ThreeSpeakVideo) -> UIView {
+        let when = [created(video), video.duration > 0 ? ThreeSpeakVideo.durationLabel(video.duration) : ""]
+            .filter { !$0.isEmpty }.joined(separator: " · ")
         let playable = ![.missing, .failed, .deleted].contains(video.status)
         let thumb = UIButton(type: .custom)
         thumb.backgroundColor = playable ? UIColor(white: 0.2, alpha: 1) : WorkoutUI.fill
@@ -180,9 +187,9 @@ final class ThreeSpeakVideoViewController: UIViewController, VideoPickerDelegate
         thumb.widthAnchor.constraint(equalToConstant: 72).isActive = true
         thumb.heightAnchor.constraint(equalToConstant: 72).isActive = true
         if playable {
-            thumb.accessibilityLabel = VideoText.play
+            thumb.accessibilityLabel = VideoText.play + ", " + when
             thumb.addAction(UIAction { _ in ThreeSpeakVideoViewController.open(URL(string: video.embedURL)) }, for: .touchUpInside)
-            if let url = video.thumbnail.flatMap({ URL(string: $0) }) {
+            if let url = (video.frame ?? video.thumbnail).flatMap({ URL(string: $0) }) {
                 let picture = UIImageView(frame: CGRect(x: 0, y: 0, width: 72, height: 72))
                 picture.contentMode = .scaleAspectFill
                 picture.layer.zPosition = -1   // under the play icon
@@ -194,8 +201,6 @@ final class ThreeSpeakVideoViewController: UIViewController, VideoPickerDelegate
             thumb.isAccessibilityElement = false
         }
 
-        let when = [created(video), video.duration > 0 ? ThreeSpeakVideo.durationLabel(video.duration) : ""]
-            .filter { !$0.isEmpty }.joined(separator: " · ")
         let text = UIStackView(arrangedSubviews: [
             WorkoutUI.label(when, size: 14, weight: .semibold),
             WorkoutUI.label(VideoText.status(video), size: 13, weight: .semibold, color: color(video.status))
@@ -207,6 +212,7 @@ final class ThreeSpeakVideoViewController: UIViewController, VideoPickerDelegate
         line.spacing = 12
         line.alignment = .center
         if let button = button(video) {
+            button.accessibilityLabel = (button.currentTitle ?? "") + ", " + when
             button.setContentHuggingPriority(.required, for: .horizontal)
             button.setContentCompressionResistancePriority(.required, for: .horizontal)
             line.addArrangedSubview(button)

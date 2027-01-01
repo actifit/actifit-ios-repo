@@ -521,9 +521,10 @@ struct PostToSeemitView: View {
 
       // Toolbar
       HStack(spacing: 10) {
-        toolbarIcon("photo") { isPickerPresented = true }
-        toolbarIcon("video.fill") { isVideoPickerPresented = true }
-        toolbarIcon(isEditorExpanded ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right") {
+        toolbarIcon("photo", "Add photo") { isPickerPresented = true }
+        toolbarIcon("video.fill", "Add video") { isVideoPickerPresented = true }
+        toolbarIcon(isEditorExpanded ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right",
+                    isEditorExpanded ? "Smaller editor" : "Larger editor") {
           withAnimation(.easeInOut(duration: 0.2)) { isEditorExpanded.toggle() }
         }
         Spacer()
@@ -596,7 +597,7 @@ struct PostToSeemitView: View {
     .clipShape(RoundedRectangle(cornerRadius: 12))
   }
 
-  private func toolbarIcon(_ systemName: String, action: @escaping () -> Void) -> some View {
+  private func toolbarIcon(_ systemName: String, _ label: String, action: @escaping () -> Void) -> some View {
     Button(action: action, label: {
       Image(systemName: systemName)
         .font(.system(size: 15, weight: .semibold))
@@ -605,6 +606,7 @@ struct PostToSeemitView: View {
         .background(chipBg)
         .clipShape(RoundedRectangle(cornerRadius: 8))
     })
+    .accessibilityLabel(label)
   }
 
   // MARK: - Chip primitive

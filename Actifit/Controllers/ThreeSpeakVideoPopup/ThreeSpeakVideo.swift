@@ -29,10 +29,11 @@ struct ThreeSpeakVideo: Codable, Equatable {
     var owner: String
     var permlink: String
     var embedURL: String
-    var title = ""
     var duration: Double = 0
-    /// A frame of the video, or nil.
+    /// 3Speak's own picture of the video, or nil.
     var thumbnail: String?
+    /// The frame sent from this phone, or nil. Only this one goes in the report's text.
+    var frame: String?
     var status = Status.unknown
     var encodingProgress: Double = 0
     var created = ""
@@ -43,8 +44,14 @@ struct ThreeSpeakVideo: Codable, Equatable {
         self.owner = owner
         self.permlink = permlink
         let embed = row["embed_url"] as? String ?? ""
-        embedURL = embed.isEmpty ? "https://play.3speak.tv/embed?v=\(owner)/\(permlink)" : embed
+        embedURL = ThreeSpeakVideo.isPlayer(embed) ? embed : "https://play.3speak.tv/embed?v=\(owner)/\(permlink)"
         created = row["created"] as? String ?? ""
+    }
+
+    /// The link goes into the report and is searched for there, so only a real 3Speak one will do.
+    private static func isPlayer(_ link: String) -> Bool {
+        guard let url = URL(string: link), url.scheme == "https", let host = url.host else { return false }
+        return host == "3speak.tv" || host.hasSuffix(".3speak.tv")
     }
 
     var statusURL: URL? { return URL(string: ThreeSpeakVideo.embedBase + "/video/" + permlink) }
@@ -59,13 +66,12 @@ struct ThreeSpeakVideo: Codable, Equatable {
         status = Status(rawValue: name) ?? .unknown
         encodingProgress = ThreeSpeakVideo.number(reply["encodingProgress"])
         duration = ThreeSpeakVideo.number(reply["duration"])
-        title = reply["originalFilename"] as? String ?? reply["filename"] as? String ?? ""
         if let url = reply["thumbnail_url"] as? String, !url.isEmpty { thumbnail = url }
     }
 
     private static func number(_ value: Any?) -> Double {
         let n = (value as? NSNumber)?.doubleValue ?? Double(value as? String ?? "") ?? 0
-        return n.isFinite ? max(0, n) : 0
+        return n.isFinite ? min(max(0, n), 86_400) : 0   // a day; Int() crashes on a huge one
     }
 
     /// Only once 3Speak has the file, or right after this phone finished sending it (3Speak may
@@ -79,7 +85,7 @@ struct ThreeSpeakVideo: Codable, Equatable {
     /// The embed URL on its own line (Hive sites turn it into a player), then a link for apps
     /// that don't. With a frame the link is the frame: a report's first image is its cover.
     var reportSnippet: String {
-        let link = thumbnail.map { "[![Watch on 3speak.tv](\($0))](\(watchURL))" } ?? "▶ [Watch on 3speak.tv](\(watchURL))"
+        let link = frame.map { "[![Watch on 3speak.tv](\($0))](\(watchURL))" } ?? "▶ [Watch on 3speak.tv](\(watchURL))"
         return embedURL + "\n\n" + link
     }
 
@@ -104,14 +110,15 @@ struct ThreeSpeakVideo: Codable, Equatable {
     /// The fields the report post adds for its video: the json_metadata "video" object (PeakD
     /// and Ecency build the player from info.author and info.permlink), 3Speak's beneficiaries
     /// for regular accounts, and the permlink the post takes.
-    var postFields: [String: Any] {
+    func postFields(title: String) -> [String: Any] {
+        let picture = thumbnail ?? frame
         var info: [String: Any] = [
             "platform": "3speak", "author": owner, "permlink": permlink, "title": title,
-            "sourceMap": thumbnail.map { [["type": "thumbnail", "url": $0]] } ?? []
+            "sourceMap": picture.map { [["type": "thumbnail", "url": $0]] } ?? []
         ]
         if duration > 0 { info["duration"] = duration }
         var video: [String: Any] = ["platform": "3speak", "url": embedURL, "reusable": false, "info": info]
-        if let thumbnail = thumbnail { video["thumbnail"] = thumbnail }
+        if let picture = picture { video["thumbnail"] = picture }
         let json = (try? JSONSerialization.data(withJSONObject: video)).flatMap { String(data: $0, encoding: .utf8) }
         return [
             "video": json ?? "",
@@ -121,9 +128,14 @@ struct ThreeSpeakVideo: Codable, Equatable {
     }
 
     /// Whether a condenser_api.get_content reply is an existing post; nil when it isn't an answer.
+    /// For no such post, nodes answer with an error that says so, or (older ones) an empty author.
     static func isExistingPost(_ reply: [String: Any]?) -> Bool? {
-        guard let post = reply?["result"] as? [String: Any] else { return nil }
-        return !(post["author"] as? String ?? "").isEmpty
+        if let error = reply?["error"] as? [String: Any], let data = try? JSONSerialization.data(withJSONObject: error) {
+            let text = String(data: data, encoding: .utf8) ?? ""
+            return text.range(of: "Post \\S+ (does not exist|was deleted)", options: .regularExpression) == nil ? nil : false
+        }
+        guard let author = (reply?["result"] as? [String: Any])?["author"] as? String else { return nil }
+        return !author.isEmpty
     }
 
     // MARK: Draft
@@ -185,6 +197,10 @@ enum VideoText {
     static var done: String { return Copy.text("vid_upload_done", "Video uploaded! You can add it to your report now. 3Speak finishes processing it in a few minutes.") }
     static var failed: String { return Copy.text("vid_upload_failed", "Video upload failed. Please check your connection and try again.") }
     static var unavailable: String { return Copy.text("vid_upload_unavailable", "Video upload is not available right now. Please try again later.") }
+    static var oneAtATime: String { return Copy.text("vid_one_at_a_time", "One upload at a time") }
+    static var noPicture: String { return Copy.text("vid_no_picture_ios", "This file can't be read as a video. Please pick another one.") }
+    static var alreadyPosted: String { return Copy.text("vid_already_posted_ios", "This video is already in an earlier report, so it was taken out of this one. Tap Post again to post without it.") }
+    static var cannotCheck: String { return Copy.text("vid_cannot_check_ios", "Could not check if this video is already in another report. Please try again in a moment.") }
     static var loadFailed: String { return Copy.text("vids_list_load_failed", "Could not load your videos. Tap refresh to try again.") }
     static var emptyTitle: String { return Copy.text("vids_empty_title", "Show your workout") }
     static var emptyBody: String { return Copy.text("vids_empty_body", "Add a short clip to today’s report. It plays right inside your post on Hive.") }

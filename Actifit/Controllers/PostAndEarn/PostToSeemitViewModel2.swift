@@ -101,6 +101,8 @@ class PostToSeemitViewModel2: ObservableObject {
 
     func getInitialMarkdownContent() {
         markDownContent =  UserDefaults.standard.postContent ?? ""
+        // The draft is shared by the accounts on this phone; a video isn't.
+        if let video = ThreeSpeakVideo.saved, video.owner != arenaCurrentUser() { detach(video) }
         previewContent = markDownContent
     }
 
@@ -268,6 +270,11 @@ class PostToSeemitViewModel2: ObservableObject {
         UserDefaults.standard.postContent = markDownContent
     }
 
+    private func detach(_ video: ThreeSpeakVideo) {
+        ThreeSpeakVideo.saved = nil
+        updatePostContent(content: video.removed(from: markDownContent))
+    }
+
     /// What the user wrote: the video's lines don't count toward the minimum length.
     var writtenContent: String {
         return attachedVideo?.removed(from: markDownContent) ?? markDownContent
@@ -394,12 +401,19 @@ class PostToSeemitViewModel2: ObservableObject {
         Task { @MainActor in
             var json = finalJsonObject
             // The post takes the video's permlink, so a video already in an earlier report would
-            // overwrite that report. Only a clear "no such post" lets it in.
-            if let video = video, await ThreeSpeakUploader.isPosted(video) == false {
-                json.merge(video.postFields) { current, _ in current }
+            // overwrite that report. Only a clear "no such post" lets it in; otherwise nothing is
+            // posted, since a report can't be taken back to add its video.
+            defer { self.isPosting = false }
+            if let video = video {
+                let posted = await ThreeSpeakUploader.isPosted(video)
+                guard posted == false else {
+                    self.showLoader = false
+                    if posted == true { self.detach(video) }
+                    return ThreeSpeakUploader.tell(posted == true ? VideoText.alreadyPosted : VideoText.cannotCheck)
+                }
+                json.merge(video.postFields(title: self.postTitle)) { current, _ in current }
             }
             await self.postActvityWith(json: json)
-            self.isPosting = false
         }
     }
 

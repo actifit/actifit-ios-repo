@@ -48,13 +48,14 @@ final class ThreeSpeakUploader {
             try? FileManager.default.removeItem(at: file)
             self.transfer = nil
             self.current = nil
-            self.tell(error ?? VideoText.done)
+            if owner == arenaCurrentUser() { ThreeSpeakUploader.tell(error ?? VideoText.done) }
             UIApplication.shared.endBackgroundTask(background)
         }
     }
 
-    /// Whatever screen is open by then.
-    private func tell(_ message: String) {
+    /// On whatever screen is open by then, except the age block screen.
+    static func tell(_ message: String) {
+        guard !AgeGate.mustBlock else { return }
         var top = UIApplication.shared.keyWindow?.rootViewController
         while let next = top?.presentedViewController, !(next is UIAlertController) { top = next }
         if let top = top { WorkoutUI.toast(top, message) }
@@ -65,7 +66,8 @@ final class ThreeSpeakUploader {
     private func run(file: URL, owner: String) async -> String? {
         let size = (try? FileManager.default.attributesOfItem(atPath: file.path))?[.size] as? Int ?? 0
         guard size > 0 else { return VideoText.failed }
-        let (seconds, frame) = await ThreeSpeakUploader.preview(of: file)
+        // Checked before asking for a token: each one counts against the daily limit.
+        guard let (seconds, frame) = await ThreeSpeakUploader.preview(of: file) else { return VideoText.noPicture }
         current?.total = size
         current?.seconds = seconds
         current?.frame = frame
@@ -102,11 +104,13 @@ final class ThreeSpeakUploader {
         UserDefaults.standard.set(frames, forKey: ThreeSpeakUploader.framesKey)
     }
 
-    /// The length in seconds, and the frame a quarter into the video at most 1280 points wide.
-    private static func preview(of file: URL) async -> (Double, UIImage?) {
+    /// The length in seconds, and the frame a quarter into the video at most 1280 points wide;
+    /// nil when the file has no picture track.
+    private static func preview(of file: URL) async -> (Double, UIImage?)? {
         return await withCheckedContinuation { c in
             DispatchQueue.global(qos: .userInitiated).async {
                 let asset = AVURLAsset(url: file)
+                guard !asset.tracks(withMediaType: .video).isEmpty else { return c.resume(returning: nil) }
                 let seconds = asset.duration.seconds.isFinite ? asset.duration.seconds : 0
                 let generator = AVAssetImageGenerator(asset: asset)
                 generator.appliesPreferredTrackTransform = true
@@ -133,7 +137,7 @@ final class ThreeSpeakUploader {
                 group.addTask {
                     var v = row
                     v.apply(status: await ThreeSpeakUploader.json(v.statusURL.map { URLRequest(url: $0) }))
-                    if let frame = frames[v.permlink] { v.thumbnail = frame }
+                    v.frame = frames[v.permlink]
                     if v.canAttach(uploadedHere: here.contains(v.permlink)), await ThreeSpeakUploader.isPosted(v) == true {
                         v.status = .posted
                     }
@@ -206,7 +210,9 @@ private final class TusTransfer: TUSClientDelegate {
             done = { c.resume(returning: $0) }
             DispatchQueue.global(qos: .userInitiated).async {
                 do {
-                    let client = try TUSClient(server: server, sessionIdentifier: "3speak", sessionConfiguration: .default,
+                    let configuration = URLSessionConfiguration.default
+                    configuration.timeoutIntervalForRequest = 30   // without any byte moving
+                    let client = try TUSClient(server: server, sessionIdentifier: "3speak", sessionConfiguration: configuration,
                                                chunkSize: TusTransfer.chunk)
                     try client.reset()   // leftovers of an earlier run: their tokens are dead
                     client.start()
@@ -214,12 +220,21 @@ private final class TusTransfer: TUSClientDelegate {
                     DispatchQueue.main.sync { self.client = client }
                     var context = ["filename": file.lastPathComponent]
                     if seconds > 0 { context["duration"] = String(Int(seconds.rounded())) }
-                    _ = try client.uploadFileAt(filePath: file, customHeaders: ["Authorization": "Bearer " + token], context: context)
+                    let id = try client.uploadFileAt(filePath: file, customHeaders: ["Authorization": "Bearer " + token], context: context)
+                    DispatchQueue.main.async { self.watch(id) }
                 } catch {
                     DispatchQueue.main.async { self.finish(false) }
                 }
             }
         }
+    }
+
+    /// When only the reply to the last chunk was lost, a retry finds the file complete and TUSKit
+    /// drops its record without calling `didFinishUpload`. It drops it for no other reason.
+    private func watch(_ id: UUID) {
+        guard done != nil, let client = client else { return }
+        if let stored = try? client.getStoredUploads(), !stored.contains(where: { $0.id == id }) { return finish(true) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { self.watch(id) }
     }
 
     private func finish(_ ok: Bool) {
