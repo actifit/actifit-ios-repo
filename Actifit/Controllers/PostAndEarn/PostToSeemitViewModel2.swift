@@ -176,7 +176,10 @@ class PostToSeemitViewModel2: ObservableObject {
         // Filter and find the activity for today
         if let activity = Activity.allWithoutCountZero().first(where: { resetTime(date: $0.date) == resetTime(date: todayStartDate) }) {
             stepCount = "\(activity.steps)"
+            isHealthStore = false
             self.makeTodayAllEnteriesAsDetailedActivityString()
+            // The phone's own count only stands in until Health answers, when Health is the source.
+            if ActivityTrackingViewModel.storedTrackingMode == .health { self.getHealthKitPermission() }
         } else {
             self.getHealthKitPermission()
         }
@@ -201,9 +204,12 @@ class PostToSeemitViewModel2: ObservableObject {
         activityDate = yesterday.dateString()
         activityDateToSave = yesterday
         detailedActivityStepsDataString = ""
+        stepCount = "0"   // never yesterday's date with today's steps while Health answers
         retrieveStepCount { steps in
             DispatchQueue.main.async {
-                self.stepCount = "\(Int(steps))"
+                guard !self.isToday else { return }   // Today was tapped meanwhile
+                self.isHealthStore = true
+                self.stepCount = "\(steps ?? 0)"
             }
         }
     }
@@ -220,29 +226,11 @@ class PostToSeemitViewModel2: ObservableObject {
         UserDefaults.standard.set3SepakVideo(dictionary: videoData)
     }
 
-    func retrieveStepCount(completion: @escaping (_ stepRetrieved: Double) -> Void) {
-        var startFrom = Date()
-        var endUpto = Date()
-
-        if isToday{
-            startFrom = Calendar.current.startOfDay(for: Date())
-            endUpto = Date()
-        } else {
-            startFrom = self.resetTime(date: AppDelegate.todayStartDate().addingTimeInterval(-60*60*24))
-            endUpto = Calendar.current.startOfDay(for: Date())
-        }
-        let stepsQuantityType = HKQuantityType.quantityType(forIdentifier: .stepCount)!
-        let predicate = HealthKitManager.recordedOnly(HKQuery.predicateForSamples(withStart: startFrom, end: endUpto, options: .strictStartDate))
-        let query = HKStatisticsQuery(quantityType: stepsQuantityType, quantitySamplePredicate: predicate, options: .cumulativeSum) { _, result, _ in
-            guard let result = result, let sum = result.sumQuantity() else {
-                completion(0.0)
-                return
-            }
-            completion(sum.doubleValue(for: HKUnit.count()))
-        }
-        healthStore.execute(query)
+    /// The selected day's recorded steps from Apple Health.
+    func retrieveStepCount(completion: @escaping (_ stepRetrieved: Int?) -> Void) {
+        let day = isToday ? Date() : AppDelegate.todayStartDate().yesterday
+        HealthKitManager.shared.retrieveStepCount(day: day, completion: completion)
     }
-
 
     func getHealthKitPermission() {
         //TODO: use healthkit Manager
@@ -253,10 +241,14 @@ class PostToSeemitViewModel2: ObservableObject {
         let stepsCount = HKObjectType.quantityType(forIdentifier: HKQuantityTypeIdentifier.stepCount)!
         self.healthStore.requestAuthorization(toShare: [], read: [stepsCount]) { (success, error) in
             if success {
+                let wasToday = self.isToday
                 self.retrieveStepCount { (steps) in
                     DispatchQueue.main.async{
+                        guard self.isToday == wasToday else { return }   // the other day was tapped meanwhile
+                        // Nothing readable (empty, or access refused): keep the phone's own count.
+                        guard let steps = steps else { return }
                         self.isHealthStore = true
-                        self.stepCount = String(Int(steps))
+                        self.stepCount = String(steps)
                     }
                 }
             }
