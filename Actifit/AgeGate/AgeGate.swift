@@ -346,6 +346,8 @@ enum AgeGate {
         guard let window = keyWindow(), !(window.rootViewController is AgeBlockedViewController) else { return }
         window.rootViewController = AgeBlockedViewController()
         window.makeKeyAndVisible()
+        // The loader is on the window, and the screen that would have hidden it may be gone.
+        ActifitLoader.hide()
     }
 
     private static func keyWindow() -> UIWindow? {

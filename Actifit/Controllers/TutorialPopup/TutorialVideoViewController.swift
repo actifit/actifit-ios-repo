@@ -25,10 +25,13 @@ class TutorialVideoViewController: UIViewController {
     }
     
     private func getVideoTutorial() {
-        SwiftLoader().sharedInstance.show(title: "Loading...", animated: true)
+        let loader = SwiftLoader().sharedInstance
+        loader.show(title: "Loading...", animated: true)
+        // The popup can be closed before the reply; by then the loader may be another screen's.
+        let show = loader.currentShow
         API().getVideoTutorial { info, statusCode in
             DispatchQueue.main.async {
-                SwiftLoader().sharedInstance.hide()
+                if let show = show { loader.hide(ifStill: show) }
                 if let response = info as? String {
                     let data = response.utf8Data()
                     let decoder = JSONDecoder()
@@ -41,7 +44,7 @@ class TutorialVideoViewController: UIViewController {
                 }
             }
         } failure: { error in
-            
+            if let show = show { loader.hide(ifStill: show) }
         }
 
     }
