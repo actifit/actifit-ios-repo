@@ -185,7 +185,8 @@ final class ThreeSpeakVideoViewController: UIViewController, VideoPickerDelegate
             if let url = video.thumbnail.flatMap({ URL(string: $0) }) {
                 let picture = UIImageView(frame: CGRect(x: 0, y: 0, width: 72, height: 72))
                 picture.contentMode = .scaleAspectFill
-                thumb.insertSubview(picture, at: 0)
+                picture.layer.zPosition = -1   // under the play icon
+                thumb.addSubview(picture)
                 WorkoutImages.load(url) { picture.image = $0 }
             }
         } else {
