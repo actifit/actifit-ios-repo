@@ -263,10 +263,7 @@ struct PostToSeemitView: View {
       }
     }
     .sheet(isPresented: $isVideoPickerPresented, content: {
-      ThreeSpeakVideoView(isPresented: $isVideoPickerPresented, video: $viewModel.selectedVideo)
-    })
-    .onChange(of: viewModel.selectedVideo, perform: { value in
-      viewModel.handle3speakVideo()
+      ThreeSpeakVideoView(attached: viewModel.attachedVideo?.permlink) { viewModel.attach($0) }
     })
     .navigationBarHidden(true)
   }
@@ -531,8 +528,8 @@ struct PostToSeemitView: View {
         }
         Spacer()
         HStack(spacing: 2) {
-          Text("\(viewModel.markDownContent.count)")
-            .foregroundStyle(viewModel.markDownContent.count < 100 ? brandRed : successGreen)
+          Text("\(viewModel.writtenContent.count)")
+            .foregroundStyle(viewModel.writtenContent.count < 100 ? brandRed : successGreen)
           Text("/100").foregroundStyle(textSecondary)
         }
         .font(.system(size: 13, weight: .semibold))
@@ -550,8 +547,8 @@ struct PostToSeemitView: View {
         ZStack(alignment: .leading) {
           Capsule().fill(separator)
           Capsule()
-            .fill(viewModel.markDownContent.count >= 100 ? successGreen : brandRed)
-            .frame(width: geo.size.width * min(CGFloat(viewModel.markDownContent.count) / 100.0, 1))
+            .fill(viewModel.writtenContent.count >= 100 ? successGreen : brandRed)
+            .frame(width: geo.size.width * min(CGFloat(viewModel.writtenContent.count) / 100.0, 1))
         }
       }
       .frame(height: 3)

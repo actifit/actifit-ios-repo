@@ -115,7 +115,7 @@ class TabbarController: UITabBarController {
             .init(title: FriendsText.title, systemIcon: "person.crop.circle.badge.plus") { [weak self] in self?.showFriends() },
             .init(title: "Daily Leaderboard", systemIcon: "list.number") { [weak self] in self?.showInMoreTab(self?.dailyLeaderBoardVC) },
             .init(title: "Upload Video", systemIcon: "video.fill") { [weak self] in
-                self?.present(ThreeSpeakVideoViewController.create(), animated: true)
+                self?.present(ThreeSpeakVideoViewController(), animated: true)
             },
             .init(title: "Follow Us", systemIcon: "person.2.fill") { [weak self] in
                 self?.present(SocialMediaPopupViewController.create(), animated: true)
