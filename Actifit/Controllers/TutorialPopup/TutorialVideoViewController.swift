@@ -37,7 +37,7 @@ class TutorialVideoViewController: UIViewController {
                     let decoder = JSONDecoder()
                     do {
                         let videoURL = try decoder.decode(VideoTutorial.self, from: data)
-                        self.loadURL(url: URL(string: videoURL.vidUrl ?? "")!)
+                        if let url = URL(string: videoURL.vidUrl ?? "") { self.loadURL(url: url) }
                     }catch _ {
                        
                     }

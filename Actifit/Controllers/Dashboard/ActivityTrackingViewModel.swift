@@ -299,9 +299,11 @@ class ActivityTrackingViewModel {
       if let response = info as? String {
         let data = response.utf8Data()
         do {
-          if var jsonArray = try? JSONSerialization.jsonObject(with: data, options: []) as? [Any], jsonArray != nil {
-            jsonArray?.removeFirst()
-            if let jsonData = try? JSONSerialization.data(withJSONObject: jsonArray, options: []),
+          if let reply = (try? JSONSerialization.jsonObject(with: data, options: [])) as? [Any], !reply.isEmpty {
+            let lists = Array(reply.dropFirst())
+            // A number too big to write back (-1e400) throws an exception that try? can't catch.
+            if JSONSerialization.isValidJSONObject(lists),
+               let jsonData = try? JSONSerialization.data(withJSONObject: lists, options: []),
                let decodedArray = try? JSONDecoder().decode([[ReadChatNotification]].self, from: jsonData) {
               if decodedArray.isEmpty {
                 self.chatBlinkingTriggerSubject.send(true)
@@ -324,14 +326,11 @@ class ActivityTrackingViewModel {
       if let response = info as? String {
         let data = response.utf8Data()
         do {
-          if var jsonArray = try? JSONSerialization.jsonObject(with: data, options: []) as? [Any] {
-            jsonArray?.removeFirst()
-            if var list = jsonArray?.first as? [Any] {
-              if list.count > 1 {
-                list.removeLast()
-              }
-              if let jsonData = try? JSONSerialization.data(withJSONObject: list.first, options: []),
-
+          // [true, [[one entry per day], {}]]. Another server's reply: any other shape is ignored.
+          if let reply = (try? JSONSerialization.jsonObject(with: data, options: [])) as? [Any] {
+            if let list = reply.dropFirst().first as? [Any], let days = list.first as? [Any] {
+              if JSONSerialization.isValidJSONObject(days),
+                  let jsonData = try? JSONSerialization.data(withJSONObject: days, options: []),
                   let decodedArray = try? JSONDecoder().decode([ChatNotificationCount].self, from: jsonData) {
                 let reversedNotifications = Array(decodedArray.reversed())
                 var notificationCount = 0
