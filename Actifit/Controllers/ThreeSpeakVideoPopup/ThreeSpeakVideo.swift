@@ -37,6 +37,8 @@ struct ThreeSpeakVideo: Codable, Equatable {
     var status = Status.unknown
     var encodingProgress: Double = 0
     var created = ""
+    /// The day of the report this video was sent with, in `sent` only.
+    var sentFor: String?
 
     /// A row of GET /video/myUploads; nil without a permlink.
     init?(owner: String, row: [String: Any]) {
@@ -50,7 +52,8 @@ struct ThreeSpeakVideo: Codable, Equatable {
 
     /// The link goes into the report and is searched for there, so only a real 3Speak one will do.
     private static func isPlayer(_ link: String) -> Bool {
-        guard let url = URL(string: link), url.scheme == "https", let host = url.host else { return false }
+        guard link.rangeOfCharacter(from: .whitespacesAndNewlines) == nil,
+              let url = URL(string: link), url.scheme == "https", let host = url.host else { return false }
         return host == "3speak.tv" || host.hasSuffix(".3speak.tv")
     }
 
@@ -111,7 +114,7 @@ struct ThreeSpeakVideo: Codable, Equatable {
     /// and Ecency build the player from info.author and info.permlink), 3Speak's beneficiaries
     /// for regular accounts, and the permlink the post takes.
     func postFields(title: String) -> [String: Any] {
-        let picture = thumbnail ?? frame
+        let picture = frame ?? thumbnail
         var info: [String: Any] = [
             "platform": "3speak", "author": owner, "permlink": permlink, "title": title,
             "sourceMap": picture.map { [["type": "thumbnail", "url": $0]] } ?? []
@@ -140,14 +143,24 @@ struct ThreeSpeakVideo: Codable, Equatable {
 
     // MARK: Draft
 
-    private static let savedKey = "threeSpeakVideo"
-
     /// The video picked for the report being written, kept with the draft text.
     static var saved: ThreeSpeakVideo? {
-        get {
-            return UserDefaults.standard.data(forKey: savedKey).flatMap { try? JSONDecoder().decode(ThreeSpeakVideo.self, from: $0) }
-        }
-        set { UserDefaults.standard.set(newValue.flatMap { try? JSONEncoder().encode($0) }, forKey: savedKey) }
+        get { return stored("threeSpeakVideo") }
+        set { store(newValue, "threeSpeakVideo") }
+    }
+
+    /// The video of a report that was sent without a success reply: it may be on Hive anyway.
+    static var sent: ThreeSpeakVideo? {
+        get { return stored("threeSpeakSent") }
+        set { store(newValue, "threeSpeakSent") }
+    }
+
+    private static func stored(_ key: String) -> ThreeSpeakVideo? {
+        return UserDefaults.standard.data(forKey: key).flatMap { try? JSONDecoder().decode(ThreeSpeakVideo.self, from: $0) }
+    }
+
+    private static func store(_ video: ThreeSpeakVideo?, _ key: String) {
+        UserDefaults.standard.set(video.flatMap { try? JSONEncoder().encode($0) }, forKey: key)
     }
 
     // MARK: Labels

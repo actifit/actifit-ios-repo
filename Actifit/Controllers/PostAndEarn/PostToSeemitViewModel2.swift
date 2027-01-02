@@ -56,6 +56,8 @@ class PostToSeemitViewModel2: ObservableObject {
     @Published var showNoActivitiesAlert: Bool = false
     @Published var showNotReachedMinimumAlert: Bool = false
     @Published var showSuccessPosting: Bool = false
+    @Published var showVideoNotice = false
+    private(set) var videoNotice = ""
     private var isPosting = false
     @Published var postState: PostState = .none
     var selectedActivitiesString: String {
@@ -396,25 +398,40 @@ class PostToSeemitViewModel2: ObservableObject {
         }
         let finalJsonObject = activityJson
         let video = attachedVideo
+        let day = activityDate
         isPosting = true
         showLoader = true
         Task { @MainActor in
             var json = finalJsonObject
+            defer { self.isPosting = false }
+            // A report whose reply got lost may be on Hive: then it is done, not sent again.
+            if let sent = ThreeSpeakVideo.sent, sent.owner == arenaCurrentUser(), sent.sentFor == day {
+                let posted = await ThreeSpeakUploader.isPosted(sent)
+                if posted == true { return self.reportPosted(PostActivityModel(status: "success", permlink: sent.permlink)) }
+                if posted == nil { return self.stop(VideoText.cannotCheck) }
+            }
             // The post takes the video's permlink, so a video already in an earlier report would
             // overwrite that report. Only a clear "no such post" lets it in; otherwise nothing is
             // posted, since a report can't be taken back to add its video.
-            defer { self.isPosting = false }
             if let video = video {
                 let posted = await ThreeSpeakUploader.isPosted(video)
                 guard posted == false else {
-                    self.showLoader = false
                     if posted == true { self.detach(video) }
-                    return ThreeSpeakUploader.tell(posted == true ? VideoText.alreadyPosted : VideoText.cannotCheck)
+                    return self.stop(posted == true ? VideoText.alreadyPosted : VideoText.cannotCheck)
                 }
+                ThreeSpeakVideo.sent = video
+                ThreeSpeakVideo.sent?.sentFor = day
                 json.merge(video.postFields(title: self.postTitle)) { current, _ in current }
             }
             await self.postActvityWith(json: json)
         }
+    }
+
+    /// Nothing was posted; `notice` says why.
+    private func stop(_ notice: String) {
+        showLoader = false
+        videoNotice = notice
+        showVideoNotice = true
     }
 
     @MainActor
@@ -424,17 +441,22 @@ class PostToSeemitViewModel2: ObservableObject {
         showLoader = false
         switch postActivity {
         case .success(let activityModel):
-            self.activityPostModel = activityModel
-            ThreeSpeakVideo.saved = nil
-            self.postState = .success
-            UserDefaults.standard.postContent = ""
-            UserDefaults.standard.set(true, forKey: DhfVotePrompt.justPostedKey)
-            if let currentUser =  User.current() {
-                
-                currentUser.updateUser(steemit_username: currentUser.steemit_username, private_posting_key: "", last_post_date: self.activityDateToSave)
-            }
+            reportPosted(activityModel)
         case .failure(let failure):
             self.postState = .failure
+        }
+    }
+
+    private func reportPosted(_ model: PostActivityModel) {
+        showLoader = false
+        activityPostModel = model
+        ThreeSpeakVideo.saved = nil
+        ThreeSpeakVideo.sent = nil
+        postState = .success
+        updatePostContent(content: "")
+        UserDefaults.standard.set(true, forKey: DhfVotePrompt.justPostedKey)
+        if let currentUser = User.current() {
+            currentUser.updateUser(steemit_username: currentUser.steemit_username, private_posting_key: "", last_post_date: activityDateToSave)
         }
     }
 

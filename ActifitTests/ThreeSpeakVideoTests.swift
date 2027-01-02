@@ -11,7 +11,8 @@ final class ThreeSpeakVideoTests: XCTestCase {
         XCTAssertEqual(v.statusURL?.absoluteString, "https://embed2.3speak.tv/video/abc123")
         XCTAssertEqual(v.status, .unknown)
         XCTAssertEqual(video(["embed_url": "https://play.3speak.tv/embed?v=alice/x"]).embedURL, "https://play.3speak.tv/embed?v=alice/x")
-        for bad in ["", " ", "http://play.3speak.tv/x", "https://evil3speak.tv/x", "https://3speak.tv.evil.com/x", "x"] {
+        for bad in ["", " ", "http://play.3speak.tv/x", "https://evil3speak.tv/x", "https://3speak.tv.evil.com/x", "https://play.3speak.tv.evil.com/x",
+                    "https://play.3speak.tv/x\ny", "https://play.3speak.tv/x y", "x"] {
             XCTAssertEqual(video(["embed_url": bad]).embedURL, v.embedURL)
         }
         XCTAssertNil(ThreeSpeakVideo(owner: "alice", row: [:]))
@@ -74,6 +75,8 @@ final class ThreeSpeakVideoTests: XCTestCase {
         v.frame = "https://usermedia.actifit.io/f"
         v.duration = 8
         let f = v.postFields(title: "My report")
+        v.thumbnail = "https://img.3speak.tv/t"   // the phone's own frame wins
+        XCTAssertEqual(v.postFields(title: "My report")["video"] as? String, f["video"] as? String)
         XCTAssertEqual(f["spkPermlink"] as? String, "abc123")
         let shares = try XCTUnwrap(f["spkBenefic"] as? [[String: Any]])
         XCTAssertEqual(shares.map { $0["account"] as? String }, ["encoder.pay", "threespeakfund"])
@@ -122,6 +125,7 @@ final class ThreeSpeakVideoTests: XCTestCase {
         defer { ThreeSpeakVideo.saved = nil }
         ThreeSpeakVideo.saved = video()
         XCTAssertEqual(ThreeSpeakVideo.saved, video())
+        XCTAssertNil(ThreeSpeakVideo.sent)   // kept apart
         ThreeSpeakVideo.saved = nil
         XCTAssertNil(ThreeSpeakVideo.saved)
     }

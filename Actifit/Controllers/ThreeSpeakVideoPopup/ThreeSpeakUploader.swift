@@ -54,7 +54,7 @@ final class ThreeSpeakUploader {
     }
 
     /// On whatever screen is open by then, except the age block screen.
-    static func tell(_ message: String) {
+    private static func tell(_ message: String) {
         guard !AgeGate.mustBlock else { return }
         var top = UIApplication.shared.keyWindow?.rootViewController
         while let next = top?.presentedViewController, !(next is UIAlertController) { top = next }
@@ -72,6 +72,8 @@ final class ThreeSpeakUploader {
         current?.seconds = seconds
         current?.frame = frame
 
+        // The token goes to whoever is logged in now.
+        guard owner == arenaCurrentUser() else { return VideoText.failed }
         let reply = await ThreeSpeakUploader.session("video/uploadToken", body: ["short": false])
         guard let token = reply?["token"] as? String, !token.isEmpty,
               let permlink = reply?["permlink"] as? String, !permlink.isEmpty,
@@ -197,12 +199,16 @@ final class ThreeSpeakUploader {
 private final class TusTransfer: TUSClientDelegate {
     private static let chunk = 1024 * 1024
     private static let maxRetries = 6
+    /// Checks, 2 seconds apart, without progress before giving up: 3 minutes. Counted
+    /// rather than timed, so a pause while iOS suspends the app doesn't end the upload.
+    private static let maxIdleChecks = 90
 
     private var client: TUSClient?
     private var onProgress: ((Int) -> Void)?
     private var done: ((Bool) -> Void)?
     private var retries = 0
     private var sent = 0
+    private var idleChecks = 0
 
     func send(file: URL, to server: URL, token: String, seconds: Double, progress: @escaping (Int) -> Void) async -> Bool {
         onProgress = progress
@@ -210,9 +216,7 @@ private final class TusTransfer: TUSClientDelegate {
             done = { c.resume(returning: $0) }
             DispatchQueue.global(qos: .userInitiated).async {
                 do {
-                    let configuration = URLSessionConfiguration.default
-                    configuration.timeoutIntervalForRequest = 30   // without any byte moving
-                    let client = try TUSClient(server: server, sessionIdentifier: "3speak", sessionConfiguration: configuration,
+                    let client = try TUSClient(server: server, sessionIdentifier: "3speak", sessionConfiguration: .default,
                                                chunkSize: TusTransfer.chunk)
                     try client.reset()   // leftovers of an earlier run: their tokens are dead
                     client.start()
@@ -234,6 +238,8 @@ private final class TusTransfer: TUSClientDelegate {
     private func watch(_ id: UUID) {
         guard done != nil, let client = client else { return }
         if let stored = try? client.getStoredUploads(), !stored.contains(where: { $0.id == id }) { return finish(true) }
+        idleChecks += 1
+        guard idleChecks < TusTransfer.maxIdleChecks else { return finish(false) }
         DispatchQueue.main.asyncAfter(deadline: .now() + 2) { self.watch(id) }
     }
 
@@ -250,6 +256,7 @@ private final class TusTransfer: TUSClientDelegate {
             guard bytesUploaded > self.sent else { return }
             self.sent = bytesUploaded
             self.retries = 0
+            self.idleChecks = 0
             self.onProgress?(min(bytesUploaded, totalBytes))
         }
     }

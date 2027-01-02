@@ -170,6 +170,11 @@ struct PostToSeemitView: View {
       }, message: {
         Text(Messages.error_need_select_one_activity)
       })
+    .alert("", isPresented: $viewModel.showVideoNotice, actions: {
+      Button("OK") {}
+    }, message: {
+      Text(viewModel.videoNotice)
+    })
     .alert("", isPresented: $viewModel.showCharityAlert, actions: {
       Button("YES") {
         viewModel.showCharityAlert = false
@@ -240,8 +245,9 @@ struct PostToSeemitView: View {
             case .share:
               coordinator.action = .sharePost(url: "http://actifit.io/\(viewModel.username)/\(viewModel.activityPostModel?.permlink ?? "")")
             case .dismiss:
+              let posted = viewModel.postState == .success
               viewModel.postState = .none
-              if viewModel.postState == .success {
+              if posted {
                 coordinator.action = .dismiss
               }
             }
