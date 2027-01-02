@@ -22,66 +22,6 @@ public class API : NSObject{
     return API()
   }
 
-  func submitVideo3Speak(params: [String: Any], completion: APICompletionHandler, failure: APIFailureHandler) {
-    let url = "https://studio.3speak.tv/mobile/api/upload_info?app=actifit"
-    var request = URLRequest.init(url: URL(string: url)!)
-    request.addBasicHeaderFieldsForUpdateSettings()
-    request.appendBodyWith(json: params)
-    forwardRequest(request: request, httpMethod: HttpMethods.HttpMethod_POST, completion: completion, failure: failure, handleCookies: true)
-  }
-
-  func loginThroughVideo3Speak( username: String, completion: APICompletionHandler, failure: APIFailureHandler) {
-    let url = "https://studio.3speak.tv/mobile/login?username=\(username)"
-    var request = URLRequest.init(url: URL(string: url)!)
-    request.addBasicHeaderFields()
-    forwardRequest(request: request, httpMethod: HttpMethods.HttpMethod_GET, completion: completion, failure: failure)
-  }
-
-
-  /// Decrypts 3Speak's login memo with the posting key on the device (the backend's /memoDecode
-  /// was removed with server-side key handling). Answers in the shape the caller already reads.
-  func verifyActifit3SpeakVideoMemo(username: String,body: [String: Any], completion: APICompletionHandler, failure: APIFailureHandler) {
-    let memo = body["memo"] as? String ?? ""
-    DispatchQueue.global(qos: .userInitiated).async {
-      do {
-        let token = try HiveCrypto.decodeMemo(memo, wif: HiveBroadcaster.storedPostingKey)
-        let json = "{\"xcstkn\":" + HiveJSON.string(token) + "}"
-        DispatchQueue.main.async { completion?(json, 200) }
-      } catch {
-        DispatchQueue.main.async {
-          failure?(NSError(domain: "Actifit", code: -1, userInfo: [NSLocalizedDescriptionKey: HiveText.noPostingKey]))
-        }
-      }
-    }
-  }
-
-  func grab3SpeakCookie(username: String, token: String, completion: APICompletionHandler, failure: APIFailureHandler) {
-    // The token comes from a memo decoded on the device: encode it, and never crash on odd input.
-    guard let url = URL(string: "https://studio.3speak.tv/mobile/login?username=\(HiveURL.component(username))&access_token=\(HiveURL.component(token))") else {
-      failure?(NSError(domain: "Actifit", code: -1, userInfo: [NSLocalizedDescriptionKey: HiveText.generic]))
-      return
-    }
-    let request = URLRequest.init(url: url)
-   // request.addBasicHeaderFieldsForUpdateSettings()
-    forwardRequest(request: request, httpMethod: HttpMethods.HttpMethod_GET, completion: completion, failure: failure, handleCookies: true)
-
-  }
-
-  func fetchUserVideosFrom3Speak(completion: APICompletionHandler, failure: APIFailureHandler) {
-    let url = "https://studio.3speak.tv/mobile/api/my-videos"
-    var request = URLRequest.init(url: URL(string: url)!)
-    request.addBasicHeaderFieldsForUpdateSettings()
-    forwardRequest(request: request, httpMethod: HttpMethods.HttpMethod_GET, completion: completion, failure: failure, handleCookies: true)
-  }
-
-  func deleteVideo(videoPermlLink: String, completion: APICompletionHandler, failure: APIFailureHandler) {
-    let url = "https://studio.3speak.tv/mobile/api/video/\(videoPermlLink)/delete"
-    var request = URLRequest.init(url: URL(string: url)!)
-    request.addBasicHeaderFieldsForUpdateSettings()
-    forwardRequest(request: request, httpMethod: HttpMethods.HttpMethod_GET, completion: completion, failure: failure, handleCookies: true)
-  }
-
-
   func sendHiveOrHBDAPI(from: String, to: String, amount: String, memo: String?,completion: APICompletionHandler, failure: APIFailureHandler, blockChain: String, activeKey: String) {
     let op = HiveOp.transfer(from: from, to: to, amount: HiveAmount.normalize(amount), memo: memo ?? "")
     signAndBroadcast([op], role: .active, key: activeKey, completion: completion, failure: failure)
@@ -497,23 +437,15 @@ public class API : NSObject{
 
   //MARK: Dispatching Request to server
 
-  func forwardRequest(request : URLRequest, httpMethod : String, completion : APICompletionHandler, failure : APIFailureHandler, handleCookies: Bool = false) {
+  func forwardRequest(request : URLRequest, httpMethod : String, completion : APICompletionHandler, failure : APIFailureHandler) {
     var statusCode: Int? = nil
     var sendRequest:URLRequest = request
     
     sendRequest.httpMethod = httpMethod as String
 
-    sendRequest.httpShouldHandleCookies = handleCookies
-    var session = URLSession.shared
-    if handleCookies {
-    let configs = URLSessionConfiguration.default
-      configs.httpCookieStorage = HTTPCookieStorage.shared
-      sendRequest.timeoutInterval = 15.0
-      session = URLSession(configuration: configs)
-    }
+    sendRequest.httpShouldHandleCookies = false
 
-
-    let task = session.dataTask(with: sendRequest, completionHandler: { data, response, error in
+    let task = URLSession.shared.dataTask(with: sendRequest, completionHandler: { data, response, error in
       if let httpResponse = response as? HTTPURLResponse {
         statusCode = httpResponse.statusCode
         print(httpResponse.statusCode)
@@ -568,11 +500,6 @@ extension URLRequest {
   mutating func addBroadCastHeaderWhenAfitSent() {
     self.setValue("application/json", forHTTPHeaderField: "Content-Type")
     self.setValue("Bearer \(UserDefaults.standard.authToken)", forHTTPHeaderField: "x-acti-token")
-  }
-
-  mutating func addThreeSpeakHeaders(token: String) {
-    self.setValue("application/json", forHTTPHeaderField: "Content-Type")
-    self.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
   }
 
   mutating func appendBodyWith(json : [String : Any]) {

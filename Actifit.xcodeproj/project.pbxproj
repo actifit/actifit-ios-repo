@@ -61,7 +61,6 @@
 		4E26F5212AAB1D7600D63749 /* SocialMediaPopupViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E26F5202AAB1D7600D63749 /* SocialMediaPopupViewController.swift */; };
 		4E2B16312CCAE3370057BD69 /* MarkDownViewWrapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E2B16302CCAE3370057BD69 /* MarkDownViewWrapper.swift */; };
 		4E2B16342CD022B70057BD69 /* ChildCommentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E2B16332CD022B70057BD69 /* ChildCommentView.swift */; };
-		4E2B8EEC2C075E04006D3648 /* PostToSeemitViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E2B8EEB2C075E04006D3648 /* PostToSeemitViewModel.swift */; };
 		4E313D042C2A06ED005CE06C /* AuthenticationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E313D032C2A06ED005CE06C /* AuthenticationManager.swift */; };
 		4E341EA32B06B19A002E51C0 /* SendAfit.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 4E341EA22B06B19A002E51C0 /* SendAfit.storyboard */; };
 		4E341EA52B06B611002E51C0 /* SendAfitViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E341EA42B06B611002E51C0 /* SendAfitViewController.swift */; };
@@ -120,20 +119,14 @@
 		4E68D18E2C18F711009C9F80 /* SurveyStatusEndPoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E68D18D2C18F711009C9F80 /* SurveyStatusEndPoint.swift */; };
 		4E68D1902C18F995009C9F80 /* NotificationsReadEndPoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E68D18F2C18F995009C9F80 /* NotificationsReadEndPoint.swift */; };
 		4E68D1AC2C1C319F009C9F80 /* NotificationCountEndPoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E68D1AB2C1C319F009C9F80 /* NotificationCountEndPoint.swift */; };
-		4E697BCC2BEAB0A400F3E588 /* ThreeSpeakVideo.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 4E697BCB2BEAB0A400F3E588 /* ThreeSpeakVideo.storyboard */; };
 		4E697BD02BEAB29E00F3E588 /* FontAwesomeButtonCodes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E697BCF2BEAB29E00F3E588 /* FontAwesomeButtonCodes.swift */; };
-		4E697BD22BEAB44600F3E588 /* ThreeSpeakViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E697BD12BEAB44600F3E588 /* ThreeSpeakViewModel.swift */; };
+		4E697BD22BEAB44600F3E588 /* ThreeSpeakVideo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E697BD12BEAB44600F3E588 /* ThreeSpeakVideo.swift */; };
 		4E697BD42BEAB46200F3E588 /* ThreeSpeakVideoViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E697BD32BEAB46200F3E588 /* ThreeSpeakVideoViewController.swift */; };
-		4E697BD82BEAB64200F3E588 /* VideoCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E697BD62BEAB64200F3E588 /* VideoCell.swift */; };
-		4E697BD92BEAB64200F3E588 /* VideoCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = 4E697BD72BEAB64200F3E588 /* VideoCell.xib */; };
 		4E6A61A62C4AC6B2008EF7D3 /* MarkDownInfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E6A61A52C4AC6B2008EF7D3 /* MarkDownInfoView.swift */; };
 		4E6A61A82C4ACE81008EF7D3 /* PostSubmittionAlert.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E6A61A72C4ACE81008EF7D3 /* PostSubmittionAlert.swift */; };
 		4E6A61B22C5001AF008EF7D3 /* MarkDownTextView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E6A61B12C5001AE008EF7D3 /* MarkDownTextView.swift */; };
 		4E7455C52A793B4200041D6A /* AfitTokenModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E7455C42A793B4200041D6A /* AfitTokenModel.swift */; };
 		4E7455C72A793B7800041D6A /* AccountData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E7455C62A793B7800041D6A /* AccountData.swift */; };
-		4E79AB472BFA3F1D00056B45 /* ThreeSpeakLoginModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E79AB462BFA3F1D00056B45 /* ThreeSpeakLoginModel.swift */; };
-		4E79AB492BFA4C2A00056B45 /* ActifitMemoVerificationModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E79AB482BFA4C2A00056B45 /* ActifitMemoVerificationModel.swift */; };
-		4E79AB4B2BFA589600056B45 /* Videos.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E79AB4A2BFA589600056B45 /* Videos.swift */; };
 		4E79E5182A705B4A000F2458 /* Notifications.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 4E79E5172A705B4A000F2458 /* Notifications.storyboard */; };
 		4E79E51A2A706033000F2458 /* NotificationsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E79E5192A706033000F2458 /* NotificationsViewController.swift */; };
 		4E79E51D2A706119000F2458 /* NotificationsCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E79E51B2A706119000F2458 /* NotificationsCell.swift */; };
@@ -173,7 +166,7 @@
 		4E962CCE2CE69F6D001F3E5F /* ImageUploadManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E962CCD2CE69F6D001F3E5F /* ImageUploadManager.swift */; };
 		4EA1FAB228483DAB00DF00AD /* NotificationServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EA1FAB128483DAB00DF00AD /* NotificationServer.swift */; };
 		4EA3FA742AC1DAB300B866F8 /* ColorsExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EA3FA732AC1DAB300B866F8 /* ColorsExtension.swift */; };
-		4EA8A4032BF54E7400C4B377 /* ThreSpeakVideoUploadManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EA8A4022BF54E7400C4B377 /* ThreSpeakVideoUploadManager.swift */; };
+		4EA8A4032BF54E7400C4B377 /* ThreeSpeakUploader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EA8A4022BF54E7400C4B377 /* ThreeSpeakUploader.swift */; };
 		4EB3B33D2A5C5510005EC15A /* Charts.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4EB3B3372A5C54C0005EC15A /* Charts.framework */; };
 		4EB4F3C42A58A84900A76E19 /* UITextField+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EB4F3C32A58A84900A76E19 /* UITextField+Extensions.swift */; };
 		4EB9B2D12A9FDE1E000F7B5A /* ReferralModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EB9B2D02A9FDE1E000F7B5A /* ReferralModel.swift */; };
@@ -202,7 +195,6 @@
 		4ED397BD2AB766430072FDA2 /* VideoTutorialModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4ED397BC2AB766430072FDA2 /* VideoTutorialModel.swift */; };
 		4ED689B92BC4809100E82EF9 /* HivePostsModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4ED689B82BC4809100E82EF9 /* HivePostsModel.swift */; };
 		4ED689BC2BC48DEA00E82EF9 /* HivePostComment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4ED689BB2BC48DEA00E82EF9 /* HivePostComment.swift */; };
-		4EE0FF8C2C0FBE6E0042FB44 /* PlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EE0FF8B2C0FBE6E0042FB44 /* PlayerView.swift */; };
 		4EE421972C7E678F001F8C75 /* PostActivityModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EE421962C7E678F001F8C75 /* PostActivityModel.swift */; };
 		4EE4219A2C7E67D2001F8C75 /* PostActivityEndPoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EE421992C7E67D2001F8C75 /* PostActivityEndPoint.swift */; };
 		4EE5B2C72ACDBDE9001F2E59 /* ChatViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EE5B2C52ACDBDE9001F2E59 /* ChatViewController.swift */; };
@@ -373,7 +365,6 @@
 		4E26F5202AAB1D7600D63749 /* SocialMediaPopupViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SocialMediaPopupViewController.swift; sourceTree = "<group>"; };
 		4E2B16302CCAE3370057BD69 /* MarkDownViewWrapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkDownViewWrapper.swift; sourceTree = "<group>"; };
 		4E2B16332CD022B70057BD69 /* ChildCommentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChildCommentView.swift; sourceTree = "<group>"; };
-		4E2B8EEB2C075E04006D3648 /* PostToSeemitViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostToSeemitViewModel.swift; sourceTree = "<group>"; };
 		4E313D032C2A06ED005CE06C /* AuthenticationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthenticationManager.swift; sourceTree = "<group>"; };
 		4E341EA22B06B19A002E51C0 /* SendAfit.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = SendAfit.storyboard; sourceTree = "<group>"; };
 		4E341EA42B06B611002E51C0 /* SendAfitViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SendAfitViewController.swift; sourceTree = "<group>"; };
@@ -430,20 +421,14 @@
 		4E68D18D2C18F711009C9F80 /* SurveyStatusEndPoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurveyStatusEndPoint.swift; sourceTree = "<group>"; };
 		4E68D18F2C18F995009C9F80 /* NotificationsReadEndPoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationsReadEndPoint.swift; sourceTree = "<group>"; };
 		4E68D1AB2C1C319F009C9F80 /* NotificationCountEndPoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationCountEndPoint.swift; sourceTree = "<group>"; };
-		4E697BCB2BEAB0A400F3E588 /* ThreeSpeakVideo.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = ThreeSpeakVideo.storyboard; sourceTree = "<group>"; };
 		4E697BCF2BEAB29E00F3E588 /* FontAwesomeButtonCodes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FontAwesomeButtonCodes.swift; sourceTree = "<group>"; };
-		4E697BD12BEAB44600F3E588 /* ThreeSpeakViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThreeSpeakViewModel.swift; sourceTree = "<group>"; };
+		4E697BD12BEAB44600F3E588 /* ThreeSpeakVideo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThreeSpeakVideo.swift; sourceTree = "<group>"; };
 		4E697BD32BEAB46200F3E588 /* ThreeSpeakVideoViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThreeSpeakVideoViewController.swift; sourceTree = "<group>"; };
-		4E697BD62BEAB64200F3E588 /* VideoCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoCell.swift; sourceTree = "<group>"; };
-		4E697BD72BEAB64200F3E588 /* VideoCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = VideoCell.xib; sourceTree = "<group>"; };
 		4E6A61A52C4AC6B2008EF7D3 /* MarkDownInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkDownInfoView.swift; sourceTree = "<group>"; };
 		4E6A61A72C4ACE81008EF7D3 /* PostSubmittionAlert.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostSubmittionAlert.swift; sourceTree = "<group>"; };
 		4E6A61B12C5001AE008EF7D3 /* MarkDownTextView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkDownTextView.swift; sourceTree = "<group>"; };
 		4E7455C42A793B4200041D6A /* AfitTokenModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AfitTokenModel.swift; sourceTree = "<group>"; };
 		4E7455C62A793B7800041D6A /* AccountData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountData.swift; sourceTree = "<group>"; };
-		4E79AB462BFA3F1D00056B45 /* ThreeSpeakLoginModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThreeSpeakLoginModel.swift; sourceTree = "<group>"; };
-		4E79AB482BFA4C2A00056B45 /* ActifitMemoVerificationModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActifitMemoVerificationModel.swift; sourceTree = "<group>"; };
-		4E79AB4A2BFA589600056B45 /* Videos.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Videos.swift; sourceTree = "<group>"; };
 		4E79E5172A705B4A000F2458 /* Notifications.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = Notifications.storyboard; sourceTree = "<group>"; };
 		4E79E5192A706033000F2458 /* NotificationsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationsViewController.swift; sourceTree = "<group>"; };
 		4E79E51B2A706119000F2458 /* NotificationsCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationsCell.swift; sourceTree = "<group>"; };
@@ -483,7 +468,7 @@
 		4E962CCD2CE69F6D001F3E5F /* ImageUploadManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageUploadManager.swift; sourceTree = "<group>"; };
 		4EA1FAB128483DAB00DF00AD /* NotificationServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationServer.swift; sourceTree = "<group>"; };
 		4EA3FA732AC1DAB300B866F8 /* ColorsExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorsExtension.swift; sourceTree = "<group>"; };
-		4EA8A4022BF54E7400C4B377 /* ThreSpeakVideoUploadManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThreSpeakVideoUploadManager.swift; sourceTree = "<group>"; };
+		4EA8A4022BF54E7400C4B377 /* ThreeSpeakUploader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThreeSpeakUploader.swift; sourceTree = "<group>"; };
 		4EB3B3372A5C54C0005EC15A /* Charts.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = Charts.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		4EB4F3C32A58A84900A76E19 /* UITextField+Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UITextField+Extensions.swift"; sourceTree = "<group>"; };
 		4EB9B2D02A9FDE1E000F7B5A /* ReferralModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReferralModel.swift; sourceTree = "<group>"; };
@@ -512,7 +497,6 @@
 		4ED397BC2AB766430072FDA2 /* VideoTutorialModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoTutorialModel.swift; sourceTree = "<group>"; };
 		4ED689B82BC4809100E82EF9 /* HivePostsModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HivePostsModel.swift; sourceTree = "<group>"; };
 		4ED689BB2BC48DEA00E82EF9 /* HivePostComment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HivePostComment.swift; sourceTree = "<group>"; };
-		4EE0FF8B2C0FBE6E0042FB44 /* PlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerView.swift; sourceTree = "<group>"; };
 		4EE421962C7E678F001F8C75 /* PostActivityModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostActivityModel.swift; sourceTree = "<group>"; };
 		4EE421992C7E67D2001F8C75 /* PostActivityEndPoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PostActivityEndPoint.swift; sourceTree = "<group>"; };
 		4EE5B2C52ACDBDE9001F2E59 /* ChatViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatViewController.swift; sourceTree = "<group>"; };
@@ -996,11 +980,9 @@
 		4E697BCA2BEAB08000F3E588 /* ThreeSpeakVideoPopup */ = {
 			isa = PBXGroup;
 			children = (
-				4E697BD52BEAB61C00F3E588 /* VideoCell */,
-				4E697BCB2BEAB0A400F3E588 /* ThreeSpeakVideo.storyboard */,
-				4E697BD12BEAB44600F3E588 /* ThreeSpeakViewModel.swift */,
+				4E697BD12BEAB44600F3E588 /* ThreeSpeakVideo.swift */,
 				4E697BD32BEAB46200F3E588 /* ThreeSpeakVideoViewController.swift */,
-				4EA8A4022BF54E7400C4B377 /* ThreSpeakVideoUploadManager.swift */,
+				4EA8A4022BF54E7400C4B377 /* ThreeSpeakUploader.swift */,
 			);
 			path = ThreeSpeakVideoPopup;
 			sourceTree = "<group>";
@@ -1023,15 +1005,6 @@
 				4E697BCF2BEAB29E00F3E588 /* FontAwesomeButtonCodes.swift */,
 			);
 			path = AwesomeButtonStyles;
-			sourceTree = "<group>";
-		};
-		4E697BD52BEAB61C00F3E588 /* VideoCell */ = {
-			isa = PBXGroup;
-			children = (
-				4E697BD62BEAB64200F3E588 /* VideoCell.swift */,
-				4E697BD72BEAB64200F3E588 /* VideoCell.xib */,
-			);
-			path = VideoCell;
 			sourceTree = "<group>";
 		};
 		4E6A61B32C52E458008EF7D3 /* ActivityHistory */ = {
@@ -1067,16 +1040,6 @@
 				4E7455C42A793B4200041D6A /* AfitTokenModel.swift */,
 			);
 			path = AfitTokenModel;
-			sourceTree = "<group>";
-		};
-		4E79AB452BFA3EFE00056B45 /* ThreeSpeakVideo */ = {
-			isa = PBXGroup;
-			children = (
-				4E79AB462BFA3F1D00056B45 /* ThreeSpeakLoginModel.swift */,
-				4E79AB482BFA4C2A00056B45 /* ActifitMemoVerificationModel.swift */,
-				4E79AB4A2BFA589600056B45 /* Videos.swift */,
-			);
-			path = ThreeSpeakVideo;
 			sourceTree = "<group>";
 		};
 		4E79E5162A705B37000F2458 /* Notifications */ = {
@@ -1441,7 +1404,6 @@
 		4ED8095C2A5DF1F2005CC4BD /* PostToSteemitVC */ = {
 			isa = PBXGroup;
 			children = (
-				4E2B8EEB2C075E04006D3648 /* PostToSeemitViewModel.swift */,
 			);
 			path = PostToSteemitVC;
 			sourceTree = "<group>";
@@ -1553,7 +1515,6 @@
 				4E7BF42D2C6EA6DB00EA95A0 /* UserPostsModel */,
 				4E7BF4242C6C918300EA95A0 /* CreateWaveModel */,
 				4E7BF4082C5C380600EA95A0 /* DeeplTranslation */,
-				4E79AB452BFA3EFE00056B45 /* ThreeSpeakVideo */,
 				4ED689BA2BC48DD800E82EF9 /* HivePostComment */,
 				4ED689B72BC4807400E82EF9 /* HivePostsModel */,
 				4E341EBA2B0D07AF002E51C0 /* BlurtResponse */,
@@ -1636,7 +1597,6 @@
 				BE925D9B21273F7E00C87803 /* TransactionTableViewCell.swift */,
 				166EEA7721F3D9FD00ECF8F9 /* ReportPreView.swift */,
 				4E7C54D02A6ACDC700C023FF /* GradientView.swift */,
-				4EE0FF8B2C0FBE6E0042FB44 /* PlayerView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -1931,14 +1891,12 @@
 				1D8DAFB02338D6880078253F /* Localizable.strings in Resources */,
 				4E26F51F2AAB1CF300D63749 /* SocialMediaPopup.storyboard in Resources */,
 				BE272637211452890020E32D /* Main.storyboard in Resources */,
-				4E697BCC2BEAB0A400F3E588 /* ThreeSpeakVideo.storyboard in Resources */,
 				4E341EBF2B0E33C5002E51C0 /* SendHivePopup.storyboard in Resources */,
 				4EE5B2C82ACDBDE9001F2E59 /* ChatViewController.xib in Resources */,
 				4E67FB5F2AD6D7B800691082 /* chatjs.js in Resources */,
 				4E7C54CF2A6A592200C023FF /* BannerImageCell.xib in Resources */,
 				8AAD14DE22E211D200A39934 /* GoogleService-Info.plist in Resources */,
 				4E41EDDE2BC0A89200C6A9D0 /* WaveCell.xib in Resources */,
-				4E697BD92BEAB64200F3E588 /* VideoCell.xib in Resources */,
 				4E79E5182A705B4A000F2458 /* Notifications.storyboard in Resources */,
 				4E48872E2C879EB600E33AA7 /* Tabbar.storyboard in Resources */,
 				4ED397B82AB731610072FDA2 /* TutorialPopup.storyboard in Resources */,
@@ -2082,7 +2040,6 @@
 				AF5EC0DE0000000000000002 /* Secrets.swift in Sources */,
 				1D8AF8422362167A00B6DF29 /* L102Language.swift in Sources */,
 				4E12DC102C91E6EB0022BC04 /* DailyLeaderboardViewModel.swift in Sources */,
-				4E79AB4B2BFA589600056B45 /* Videos.swift in Sources */,
 				4E198E2E2AC61FC300DFF427 /* PollTextCell.swift in Sources */,
 				4ED689B92BC4809100E82EF9 /* HivePostsModel.swift in Sources */,
 				8AC2C84322D3771100AA2F81 /* DayHistroyVC.swift in Sources */,
@@ -2091,7 +2048,6 @@
 				BE222CF621237BDB00AD025F /* ActivityTypeTableViewCell.swift in Sources */,
 				4E41EDDF2BC0A89200C6A9D0 /* WaveCell.swift in Sources */,
 				4E8C2A882A8C849000393142 /* ApplicationHelper.swift in Sources */,
-				4E2B8EEC2C075E04006D3648 /* PostToSeemitViewModel.swift in Sources */,
 				4E341EBC2B0D07C8002E51C0 /* BlurtResponse.swift in Sources */,
 				4EE746422CF11D660034F623 /* GetSnapEndPoint.swift in Sources */,
 				4E0AC4382C493CF500703583 /* SwiftUIImagePicker.swift in Sources */,
@@ -2104,7 +2060,7 @@
 				4EA1FAB228483DAB00DF00AD /* NotificationServer.swift in Sources */,
 				4E352ECB2A5310C300EDE3AE /* UILabel+Extensions.swift in Sources */,
 				BE0AB411211A29B1000E9AEA /* Activity.swift in Sources */,
-				4EA8A4032BF54E7400C4B377 /* ThreSpeakVideoUploadManager.swift in Sources */,
+				4EA8A4032BF54E7400C4B377 /* ThreeSpeakUploader.swift in Sources */,
 				8ADF574922D788C5002D8C84 /* UIApplication+Extension.swift in Sources */,
 				4E5B31F62C17A95500B9E81E /* LoginBannerEndPoint.swift in Sources */,
 				4EF591692CACA09A00C26FF8 /* GetPostRewardEndPoint.swift in Sources */,
@@ -2119,7 +2075,6 @@
 				4EBB23FB2BBDF298005688D6 /* WavesPopupViewController.swift in Sources */,
 				4EF5914B2C94AD4000C26FF8 /* SocialView.swift in Sources */,
 				8A7EFB4B22E70CA000A4B32E /* ActivityFifteenMinutesInterval.swift in Sources */,
-				4EE0FF8C2C0FBE6E0042FB44 /* PlayerView.swift in Sources */,
 				4E341EAA2B081736002E51C0 /* TransactionBroadCastResponse.swift in Sources */,
 				4E198E1E2AC5D40B00DFF427 /* SurveyModel.swift in Sources */,
 				4E2215112A72B0760014BE8D /* NotificationsModel.swift in Sources */,
@@ -2146,7 +2101,6 @@
 				4E7BF4262C6C919700EA95A0 /* CreateWaveModel.swift in Sources */,
 				BE222CF12123652100AD025F /* User.swift in Sources */,
 				BE0AB428211BF64D000E9AEA /* StoryboardInstantiation.swift in Sources */,
-				4E697BD82BEAB64200F3E588 /* VideoCell.swift in Sources */,
 				4E341EB62B0C0AB2002E51C0 /* AllHiveEngineTokenResponse.swift in Sources */,
 				4EC44B612C49CA06003D1213 /* ThreeSpeakVideoWrapper.swift in Sources */,
 				4E0E38F62C485C16004CB0C3 /* Coordinator.swift in Sources */,
@@ -2204,7 +2158,6 @@
 				4E79E5202A7062AF000F2458 /* NotificationViewModel.swift in Sources */,
 				4EEC87132B0280520061B2AC /* CommonWalletHeader.swift in Sources */,
 				4ED397BD2AB766430072FDA2 /* VideoTutorialModel.swift in Sources */,
-				4E79AB492BFA4C2A00056B45 /* ActifitMemoVerificationModel.swift in Sources */,
 				4E68D17E2C18ED76009C9F80 /* SurveysEndPoint.swift in Sources */,
 				4E26F5212AAB1D7600D63749 /* SocialMediaPopupViewController.swift in Sources */,
 				4E198E232AC61BC500DFF427 /* PollDisplayViewController.swift in Sources */,
@@ -2249,7 +2202,7 @@
 				4E5B31F42C175D3E00B9E81E /* LoginEndpoint.swift in Sources */,
 				4E79E5252A7154DB000F2458 /* DateConverter.swift in Sources */,
 				BE925D8F2125EA9F00C87803 /* DailyLeaderboardTableCell.swift in Sources */,
-				4E697BD22BEAB44600F3E588 /* ThreeSpeakViewModel.swift in Sources */,
+				4E697BD22BEAB44600F3E588 /* ThreeSpeakVideo.swift in Sources */,
 				163EF95F21F8E15D00E52B5C /* DayAxisValueFormatter.swift in Sources */,
 				4E65575C2ABB41B100AFBFC1 /* KeychainUserModel.swift in Sources */,
 				4E352EE52A547BD300EDE3AE /* LoginBannerModel.swift in Sources */,
@@ -2262,7 +2215,6 @@
 				4E68D1842C18F26D009C9F80 /* AccountDataEndPoint.swift in Sources */,
 				4E79E51D2A706119000F2458 /* NotificationsCell.swift in Sources */,
 				4E6A61A62C4AC6B2008EF7D3 /* MarkDownInfoView.swift in Sources */,
-				4E79AB472BFA3F1D00056B45 /* ThreeSpeakLoginModel.swift in Sources */,
 				4E940C8D2A7BF62100F15CB5 /* CircularImage.swift in Sources */,
 				4E7C54CB2A6A4DDC00C023FF /* BannerImages.swift in Sources */,
 				4EA3FA742AC1DAB300B866F8 /* ColorsExtension.swift in Sources */,

@@ -8,7 +8,6 @@
 import Foundation
 import UIKit
 import MobileCoreServices
-import TUSKit
 import UniformTypeIdentifiers
 protocol VideoPickerDelegate: AnyObject {
     func didSelect(videoUrl: URL)
@@ -29,7 +28,6 @@ class VideoPickerManager: NSObject, UIImagePickerControllerDelegate, UINavigatio
         picker.mediaTypes = [kUTTypeMovie as String]
         picker.delegate = self
         picker.videoQuality = .typeMedium
-        picker.videoMaximumDuration = TimeInterval(30)
 
         viewController.present(picker, animated: true)
     }

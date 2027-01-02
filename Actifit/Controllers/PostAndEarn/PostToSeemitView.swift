@@ -170,6 +170,11 @@ struct PostToSeemitView: View {
       }, message: {
         Text(Messages.error_need_select_one_activity)
       })
+    .alert("", isPresented: $viewModel.showVideoNotice, actions: {
+      Button("OK") {}
+    }, message: {
+      Text(viewModel.videoNotice)
+    })
     .alert("", isPresented: $viewModel.showCharityAlert, actions: {
       Button("YES") {
         viewModel.showCharityAlert = false
@@ -240,8 +245,9 @@ struct PostToSeemitView: View {
             case .share:
               coordinator.action = .sharePost(url: "http://actifit.io/\(viewModel.username)/\(viewModel.activityPostModel?.permlink ?? "")")
             case .dismiss:
+              let posted = viewModel.postState == .success
               viewModel.postState = .none
-              if viewModel.postState == .success {
+              if posted {
                 coordinator.action = .dismiss
               }
             }
@@ -263,10 +269,7 @@ struct PostToSeemitView: View {
       }
     }
     .sheet(isPresented: $isVideoPickerPresented, content: {
-      ThreeSpeakVideoView(isPresented: $isVideoPickerPresented, video: $viewModel.selectedVideo)
-    })
-    .onChange(of: viewModel.selectedVideo, perform: { value in
-      viewModel.handle3speakVideo()
+      ThreeSpeakVideoView(attached: viewModel.attachedVideo?.permlink) { viewModel.attach($0) }
     })
     .navigationBarHidden(true)
   }
@@ -524,15 +527,16 @@ struct PostToSeemitView: View {
 
       // Toolbar
       HStack(spacing: 10) {
-        toolbarIcon("photo") { isPickerPresented = true }
-        toolbarIcon("video.fill") { isVideoPickerPresented = true }
-        toolbarIcon(isEditorExpanded ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right") {
+        toolbarIcon("photo", "Add photo") { isPickerPresented = true }
+        toolbarIcon("video.fill", "Add video") { isVideoPickerPresented = true }
+        toolbarIcon(isEditorExpanded ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right",
+                    isEditorExpanded ? "Smaller editor" : "Larger editor") {
           withAnimation(.easeInOut(duration: 0.2)) { isEditorExpanded.toggle() }
         }
         Spacer()
         HStack(spacing: 2) {
-          Text("\(viewModel.markDownContent.count)")
-            .foregroundStyle(viewModel.markDownContent.count < 100 ? brandRed : successGreen)
+          Text("\(viewModel.writtenContent.count)")
+            .foregroundStyle(viewModel.writtenContent.count < 100 ? brandRed : successGreen)
           Text("/100").foregroundStyle(textSecondary)
         }
         .font(.system(size: 13, weight: .semibold))
@@ -550,8 +554,8 @@ struct PostToSeemitView: View {
         ZStack(alignment: .leading) {
           Capsule().fill(separator)
           Capsule()
-            .fill(viewModel.markDownContent.count >= 100 ? successGreen : brandRed)
-            .frame(width: geo.size.width * min(CGFloat(viewModel.markDownContent.count) / 100.0, 1))
+            .fill(viewModel.writtenContent.count >= 100 ? successGreen : brandRed)
+            .frame(width: geo.size.width * min(CGFloat(viewModel.writtenContent.count) / 100.0, 1))
         }
       }
       .frame(height: 3)
@@ -599,7 +603,7 @@ struct PostToSeemitView: View {
     .clipShape(RoundedRectangle(cornerRadius: 12))
   }
 
-  private func toolbarIcon(_ systemName: String, action: @escaping () -> Void) -> some View {
+  private func toolbarIcon(_ systemName: String, _ label: String, action: @escaping () -> Void) -> some View {
     Button(action: action, label: {
       Image(systemName: systemName)
         .font(.system(size: 15, weight: .semibold))
@@ -608,6 +612,7 @@ struct PostToSeemitView: View {
         .background(chipBg)
         .clipShape(RoundedRectangle(cornerRadius: 8))
     })
+    .accessibilityLabel(label)
   }
 
   // MARK: - Chip primitive

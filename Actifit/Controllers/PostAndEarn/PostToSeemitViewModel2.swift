@@ -17,7 +17,6 @@ enum PostState {
 }
 
 class PostToSeemitViewModel2: ObservableObject {
-    var viewModel: PostToSeemitViewModel = PostToSeemitViewModel()
     var activityTypes = ["Aerobics", "BasketBall","Badminton", "Boxing", "Bootcamp","Calisthenics", "Chasing Pokemons", "Cricket", "Crossfit", "Cycling", "Daily Activity", "Dancing", "Elliptical", "Fitness Gaming", "Football", "Gardening", "Geocaching", "Golf", "Gym", "Hiking", "Hockey", "Home Improvement", "House Chores", "Jogging", "Kayaking", "Kettlebell Training", "Kid Play", "Martial Arts", "Moving Around Office", "Photowalking","Pickle Ball", "Plogging" ,"Rollerblading", "Rope Skipping", "Running", "Sailing", "Scootering", "Shopping", "Shoveling", "Skating", "Skiing", "Snowshoeing", "Stair Climbing", "Stair Mill", "Street Workout", "Stretching", "Swimming", "Table Tennis", "Tennis", "Treadmill", "Volleyball", "Walking", "Weight Lifting", "Yard Work", "Yoga"].sorted()
     /// The common activities shown up-front as chips; the rest sit behind "Show more" (Android parity).
     let topActivities = ["Walking", "Running", "Cycling", "Gym", "Dancing", "Yoga", "Swimming", "Hiking", "Daily Activity", "Weight Lifting"]
@@ -57,7 +56,11 @@ class PostToSeemitViewModel2: ObservableObject {
     @Published var showNoActivitiesAlert: Bool = false
     @Published var showNotReachedMinimumAlert: Bool = false
     @Published var showSuccessPosting: Bool = false
-    @Published var selectedVideo: Video? = nil
+    @Published var showVideoNotice = false
+    private(set) var videoNotice = ""
+    /// Shared: going back and opening the screen again mid-post must not send a second report.
+    private static var isPosting = false
+    private static let posted = Notification.Name("ReportPosted")
     @Published var postState: PostState = .none
     var selectedActivitiesString: String {
         selectedActivities.joined(separator: ", ")
@@ -77,6 +80,11 @@ class PostToSeemitViewModel2: ObservableObject {
                 self?.previewContent = value
                 UserDefaults.standard.postContent = value
             }
+            .store(in: &cancellables)
+
+        // The draft is gone once it is posted, on every open report screen.
+        NotificationCenter.default.publisher(for: PostToSeemitViewModel2.posted)
+            .sink { [weak self] _ in self?.getInitialMarkdownContent() }
             .store(in: &cancellables)
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 1, execute: {
@@ -102,6 +110,8 @@ class PostToSeemitViewModel2: ObservableObject {
 
     func getInitialMarkdownContent() {
         markDownContent =  UserDefaults.standard.postContent ?? ""
+        // The draft is shared by the accounts on this phone; a video isn't.
+        if let video = ThreeSpeakVideo.saved, video.owner != arenaCurrentUser() { detach(video) }
         previewContent = markDownContent
     }
 
@@ -220,12 +230,6 @@ class PostToSeemitViewModel2: ObservableObject {
         return currentDate
     }
 
-    func saveVideosLocally(video: Video) {
-        guard let userName = User.current()?.steemit_username else { return }
-        let videoData = viewModel.generate3speakJson(videoObject: video, username: userName)
-        UserDefaults.standard.set3SepakVideo(dictionary: videoData)
-    }
-
     /// The selected day's recorded steps from Apple Health.
     func retrieveStepCount(completion: @escaping (_ stepRetrieved: Int?) -> Void) {
         let day = isToday ? Date() : AppDelegate.todayStartDate().yesterday
@@ -261,56 +265,29 @@ class PostToSeemitViewModel2: ObservableObject {
         }
     }
 
-    func checkIf3SpeakVideoIsStillValid() -> [String: Any]? {
-        let localVideo = UserDefaults.standard.get3SpeakVideodictionary()
-        if let retrievedData = localVideo {
-            if let video = retrievedData["video"] as? String,
-               let videoData = parseFromStringToJson(jsonString: video),
-               let videoData2 = videoData["video"] as? [String: Any],
-               let info = videoData2["info"] as? [String: Any],
-               let sourceMap = info["sourceMap"] as? [[String: Any]] {
-                if let thumbnailDict = sourceMap.first(where: { $0["type"] as? String == "thumbnail" }) {
-                    if let thumbnailURL = thumbnailDict["url"] as? String {
-                        print("Thumbnail URL: \(thumbnailURL)")
-                        if let content = UserDefaults.standard.postContent {
-                            if content != "" {
-                                if content.contains(thumbnailURL.replacingOccurrences(of: "ipfs://", with: "")) {
-                                    return localVideo
-                                    // return the local video to the json object to send to the api
-                                } else {
-                                    UserDefaults.standard.clear()
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        return nil
+    /// The report's video, while its link is still in the text (the user may have deleted it).
+    var attachedVideo: ThreeSpeakVideo? {
+        guard let video = ThreeSpeakVideo.saved, video.owner == arenaCurrentUser(), video.isIn(markDownContent) else { return nil }
+        return video
     }
 
-    func parseFromStringToJson(jsonString: String) -> [String: Any]? {
-        guard let jsonData = jsonString.data(using: .utf8) else { return nil }
-        do {
-            return try JSONSerialization.jsonObject(with: jsonData, options: []) as? [String: Any]
-        } catch {
-            print("Failed to convert JSON string to dictionary: \(error)")
-            return nil
-        }
+    /// Puts the video at the top of the report, in place of an earlier one.
+    func attach(_ video: ThreeSpeakVideo) {
+        let text = ThreeSpeakVideo.saved?.removed(from: markDownContent) ?? markDownContent
+        ThreeSpeakVideo.saved = video
+        markDownContent = video.addedToTop(of: text)
+        UserDefaults.standard.postContent = markDownContent
     }
 
-    func handle3speakVideo() {
-        guard let video = selectedVideo else { return }
-        self.saveVideosLocally(video: video)
-        guard let videoURL = video.thumbnail else { return }
-        let urlString  = "https://ipfs-3speak.b-cdn.net/ipfs/\(videoURL.replacingOccurrences(of: "ipfs://", with: ""))"
-        let finalURL =  "[![](\(urlString))](https://3speak.tv/watch?v=\(User.current()?.steemit_username ?? "")/\(video.permlink ?? ""))"
-        var content = postContent ?? ""
-        content = content + "\n" + finalURL + "\n"
-        UserDefaults.standard.postContent = content
-        markDownContent = content
+    private func detach(_ video: ThreeSpeakVideo) {
+        ThreeSpeakVideo.saved = nil
+        updatePostContent(content: video.removed(from: markDownContent))
     }
 
+    /// What the user wrote: the video's lines don't count toward the minimum length.
+    var writtenContent: String {
+        return attachedVideo?.removed(from: markDownContent) ?? markDownContent
+    }
 
     func postToSteemitBtnAction() {
         var charityDisplayName = ""
@@ -360,6 +337,7 @@ class PostToSeemitViewModel2: ObservableObject {
 
 
     func proceeedPostingWith(json : [String : Any]) {
+        guard !PostToSeemitViewModel2.isPosting else { return }
         // Hard 500-step minimum removed by request; the 5,000 "post anyway?"
         // confirmation on the submit button is the only step-count gate now.
         if selectedActivities.isEmpty || selectedActivities.contains("Activity Type") {
@@ -375,7 +353,7 @@ class PostToSeemitViewModel2: ObservableObject {
             activityJson[PostKeys.dataTrackingSource] = "Device Tracking"
         }
 
-        let contentText = markDownContent.trimmingCharacters(in: .whitespacesAndNewlines)
+        let contentText = writtenContent.trimmingCharacters(in: .whitespacesAndNewlines)
         if contentText.count < PostContentMinCharsCount {
             showMinCharsAlert = true
             return
@@ -425,43 +403,69 @@ class PostToSeemitViewModel2: ObservableObject {
         if !checkKey.isEmpty && !checkValue.isEmpty && !checkKey.hasPrefix("YOUR_") && !checkValue.hasPrefix("YOUR_") {
             activityJson[checkKey] = checkValue
         }
-        if markDownContent != "" {
-            if let video = selectedVideo {
-                if markDownContent.contains(video.thumbnail!.replacingOccurrences(of: "ipfs://", with: "")) {
-                    activityJson.merge(viewModel.generate3speakJson(videoObject: video, username: User.current()?.steemit_username ?? "")) { (current, _) in current }
-                } else {
-                    selectedVideo = nil
-                }
-            } else {
-                if let videoData = checkIf3SpeakVideoIsStillValid() {
-                    activityJson.merge(videoData) { (current, _) in current }
-                }
-            }
-        }
         let finalJsonObject = activityJson
-        Task {
-            await self.postActvityWith(json: finalJsonObject)
+        let video = attachedVideo
+        let day = activityDate
+        PostToSeemitViewModel2.isPosting = true
+        showLoader = true
+        Task { @MainActor in
+            var json = finalJsonObject
+            defer { PostToSeemitViewModel2.isPosting = false }
+            // A report whose reply got lost may be on Hive: then it is done, not sent again.
+            if let sent = ThreeSpeakVideo.sent, sent.owner == arenaCurrentUser(), sent.sentFor == day {
+                let posted = await ThreeSpeakUploader.isPosted(sent)
+                if posted == true { return self.reportPosted(PostActivityModel(status: "success", permlink: sent.permlink), day: day) }
+                if posted == nil { return self.stop(VideoText.cannotCheckLast) }
+            }
+            // The post takes the video's permlink, so a video already in an earlier report would
+            // overwrite that report. Only a clear "no such post" lets it in; otherwise nothing is
+            // posted, since a report can't be taken back to add its video.
+            if let video = video {
+                let posted = await ThreeSpeakUploader.isPosted(video)
+                guard posted == false else {
+                    if posted == true { self.detach(video) }
+                    return self.stop(posted == true ? VideoText.alreadyPosted : VideoText.cannotCheck)
+                }
+                ThreeSpeakVideo.sent = video
+                ThreeSpeakVideo.sent?.sentFor = day
+                json.merge(video.postFields(title: self.postTitle)) { current, _ in current }
+            }
+            await self.postActvityWith(json: json, day: day)
         }
     }
 
+    /// Nothing was posted; `notice` says why.
+    private func stop(_ notice: String) {
+        showLoader = false
+        videoNotice = notice
+        showVideoNotice = true
+    }
+
     @MainActor
-    func postActvityWith(json : [String : Any]) async {
+    func postActvityWith(json : [String : Any], day: String) async {
         showLoader = true
         let postActivity = await HTTPClient().postActivity(body: json)
         showLoader = false
         switch postActivity {
-        case .success(let activityModel):
-            self.activityPostModel = activityModel
-            self.selectedVideo = nil
-            self.postState = .success
-            UserDefaults.standard.postContent = ""
-            UserDefaults.standard.set(true, forKey: DhfVotePrompt.justPostedKey)
-            if let currentUser =  User.current() {
-                
-                currentUser.updateUser(steemit_username: currentUser.steemit_username, private_posting_key: "", last_post_date: self.activityDateToSave)
-            }
-        case .failure(let failure):
+        case .success(let activityModel) where activityModel.status == "success":
+            reportPosted(activityModel, day: day)
+        default:
             self.postState = .failure
+        }
+    }
+
+    private func reportPosted(_ model: PostActivityModel, day: String) {
+        showLoader = false
+        activityPostModel = model
+        ThreeSpeakVideo.saved = nil
+        // Another day's or account's report stays remembered.
+        if let sent = ThreeSpeakVideo.sent, sent.owner == arenaCurrentUser(), sent.sentFor == day { ThreeSpeakVideo.sent = nil }
+        postState = .success
+        UserDefaults.standard.postContent = ""
+        NotificationCenter.default.post(name: PostToSeemitViewModel2.posted, object: nil)
+        UserDefaults.standard.set(true, forKey: DhfVotePrompt.justPostedKey)
+        if let currentUser = User.current() {
+            currentUser.updateUser(steemit_username: currentUser.steemit_username, private_posting_key: "", last_post_date: activityDateToSave)
         }
     }
 
@@ -469,88 +473,6 @@ class PostToSeemitViewModel2: ObservableObject {
         return UserDefaults.standard.postContent
     }
 
-
-    func grab3SpeakDefaultBenefic() -> [[String: Any]] {
-        let firstBenefic: [String: Any] =
-        ["account": "spk.beneficiary", "weight": 1000]
-        return [firstBenefic]
-    }
-
-    func generate3speakJson(videoObject: Video, username: String) -> [String: Any]{
-        var data: [String: Any] = [:]
-        var sourceArray: [Any] = []
-        let thumbnailDict: [String: Any] =
-        ["type": "thumbnail",
-         "url": videoObject.thumbnail ?? ""]
-
-        sourceArray.append(thumbnailDict)
-        let videoDict: [String: Any] = [
-            "type": "video",
-            "url": videoObject.videoV2 ?? "",
-            "format" : "m3u8",
-        ]
-        sourceArray.append(videoDict)
-
-        let tags = ["actifit", "3speak"]
-
-        let contentDict: [String: Any] = [
-            "description": "",
-            "tags" : tags
-        ]
-
-        let info: [String: Any] = [
-            "platform": "3speak",
-            "title" : videoObject.title ?? "",
-            "author": username,
-            "permlink": videoObject.permlink ?? "",
-            "duration": videoObject.duration ?? 0.0,
-            "filesize": videoObject.size ?? 0.0,
-            "file": videoObject.filename ?? "",
-            "lang": "en",
-            "firstUpload": false,
-            "video_v2": videoObject.videoV2 ?? "",
-            "sourceMap": sourceArray
-        ]
-
-        let videoJsonObject: [String: Any] = [//video in android
-            "info": info,
-            "content": contentDict
-        ]
-
-        let videoMetadata: [String: Any] = [
-            "video": videoJsonObject,
-
-        ]
-        data.updateValue(parseFromJsonToString(json: videoMetadata) ?? "", forKey: "video")
-        data.updateValue(videoObject.permlink ?? "", forKey: "spkPermlink")
-
-        var spkBenefics: [[String: Any]] = grab3SpeakDefaultBenefic()
-        let beneficiariesArray: [Beneficiary] = videoObject.extractBeneficiaries() ?? []
-        beneficiariesArray.forEach { beneficiary in
-            spkBenefics.append(["account": beneficiary.account, "weight": beneficiary.weight])
-        }
-
-        data.updateValue(spkBenefics, forKey: "spkBenefic")
-        return data
-    }
-
-    func parseFromJsonToString(json: [String: Any]) -> String? {
-        let jsonData: Data?
-        do {
-            jsonData = try JSONSerialization.data(withJSONObject: json, options: [])
-        } catch {
-            print("Error encoding video metadata:", error)
-            jsonData = nil
-        }
-        // Convert the data to a string using UTF-8 encoding
-        let jsonString = String(data: jsonData!, encoding: .utf8)
-        if let jsonString = jsonString {
-            print("Video metadata JSON string:", jsonString)
-        } else {
-            print("Failed to convert encoded data to string")
-        }
-        return jsonString
-    }
 }
 
 extension Data {

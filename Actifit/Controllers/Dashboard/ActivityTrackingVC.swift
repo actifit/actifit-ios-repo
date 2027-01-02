@@ -356,7 +356,7 @@ class ActivityTrackingVC: UIViewController, UIImagePickerControllerDelegate,UINa
   }
 
   @IBAction func threeSpeakVideoBtnTapped(_ sender: Any) {
-    self.present(ThreeSpeakVideoViewController.create(), animated: true)
+    self.present(ThreeSpeakVideoViewController(), animated: true)
   }
   
   override var preferredStatusBarStyle: UIStatusBarStyle {
