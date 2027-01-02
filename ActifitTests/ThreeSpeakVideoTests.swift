@@ -72,6 +72,9 @@ final class ThreeSpeakVideoTests: XCTestCase {
 
     func testPostFields() throws {
         var v = video()
+        v.thumbnail = "https://img.3speak.tv/t"
+        XCTAssertTrue((v.postFields(title: "")["video"] as? String ?? "").contains("img.3speak.tv"))
+        v.thumbnail = nil
         v.frame = "https://usermedia.actifit.io/f"
         v.duration = 8
         let f = v.postFields(title: "My report")
@@ -95,20 +98,22 @@ final class ThreeSpeakVideoTests: XCTestCase {
     }
 
     func testIsExistingPost() {
-        XCTAssertEqual(ThreeSpeakVideo.isExistingPost(["result": ["author": "alice"]]), true)
-        XCTAssertEqual(ThreeSpeakVideo.isExistingPost(["result": ["author": ""]]), false)
+        XCTAssertEqual(video().isExistingPost(["result": ["author": "alice", "permlink": "abc123"]]), true)
+        XCTAssertNil(video().isExistingPost(["result": ["author": "bob", "permlink": "abc123"]]))   // another post
+        XCTAssertNil(video().isExistingPost(["result": ["author": "alice", "permlink": "other"]]))
+        XCTAssertEqual(video().isExistingPost(["result": ["author": ""]]), false)
         // what hiveapi.actifit.io, api.hive.blog and the others send for a post that isn't there
         func refused(_ text: String) -> [String: Any] {
             return ["jsonrpc": "2.0", "id": 1, "error": ["code": -32602, "message": "Invalid parameters", "data": [
                 "extension": ["assertion_expression": text], "message": "Assert Exception", "name": "assert_exception"]]]
         }
-        XCTAssertEqual(ThreeSpeakVideo.isExistingPost(refused("Post alice/abc123 does not exist")), false)
-        XCTAssertEqual(ThreeSpeakVideo.isExistingPost(refused("Post alice/abc123 was deleted 1 time(s)")), false)
-        XCTAssertNil(ThreeSpeakVideo.isExistingPost(refused("Method does not exist")))
-        XCTAssertNil(ThreeSpeakVideo.isExistingPost(["error": ["code": -32000]]))
-        XCTAssertNil(ThreeSpeakVideo.isExistingPost(["error": "busy"]))
-        XCTAssertNil(ThreeSpeakVideo.isExistingPost(["result": [String: Any]()]))
-        XCTAssertNil(ThreeSpeakVideo.isExistingPost(nil))
+        XCTAssertEqual(video().isExistingPost(refused("Post alice/abc123 does not exist")), false)
+        XCTAssertEqual(video().isExistingPost(refused("Post alice/abc123 was deleted 1 time(s)")), false)
+        XCTAssertNil(video().isExistingPost(refused("Method does not exist")))
+        XCTAssertNil(video().isExistingPost(["error": ["code": -32000]]))
+        XCTAssertNil(video().isExistingPost(["error": "busy"]))
+        XCTAssertNil(video().isExistingPost(["result": [String: Any]()]))
+        XCTAssertNil(video().isExistingPost(nil))
     }
 
     func testLabelsAndDailyCount() {
@@ -122,11 +127,15 @@ final class ThreeSpeakVideoTests: XCTestCase {
     }
 
     func testSavedDraft() {
-        defer { ThreeSpeakVideo.saved = nil }
+        defer { ThreeSpeakVideo.saved = nil; ThreeSpeakVideo.sent = nil }
         ThreeSpeakVideo.saved = video()
         XCTAssertEqual(ThreeSpeakVideo.saved, video())
         XCTAssertNil(ThreeSpeakVideo.sent)   // kept apart
+        var sent = video()
+        sent.sentFor = "2026-11-21"
+        ThreeSpeakVideo.sent = sent
         ThreeSpeakVideo.saved = nil
         XCTAssertNil(ThreeSpeakVideo.saved)
+        XCTAssertEqual(ThreeSpeakVideo.sent?.sentFor, "2026-11-21")
     }
 }

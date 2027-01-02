@@ -160,7 +160,7 @@ final class ThreeSpeakUploader {
             request.addBasicHeaderFields()
             request.appendBodyWith(json: ["jsonrpc": "2.0", "id": 1, "method": "condenser_api.get_content",
                                           "params": [video.owner, video.permlink]])
-            if let answer = ThreeSpeakVideo.isExistingPost(await json(request)) { return answer }
+            if let answer = video.isExistingPost(await json(request)) { return answer }
         }
         return nil
     }

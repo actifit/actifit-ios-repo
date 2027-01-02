@@ -130,15 +130,16 @@ struct ThreeSpeakVideo: Codable, Equatable {
         ]
     }
 
-    /// Whether a condenser_api.get_content reply is an existing post; nil when it isn't an answer.
+    /// Whether a condenser_api.get_content reply is the post with this video's permlink; nil when it isn't an answer.
     /// For no such post, nodes answer with an error that says so, or (older ones) an empty author.
-    static func isExistingPost(_ reply: [String: Any]?) -> Bool? {
+    func isExistingPost(_ reply: [String: Any]?) -> Bool? {
         if let error = reply?["error"] as? [String: Any], let data = try? JSONSerialization.data(withJSONObject: error) {
             let text = String(data: data, encoding: .utf8) ?? ""
             return text.range(of: "Post \\S+ (does not exist|was deleted)", options: .regularExpression) == nil ? nil : false
         }
-        guard let author = (reply?["result"] as? [String: Any])?["author"] as? String else { return nil }
-        return !author.isEmpty
+        guard let post = reply?["result"] as? [String: Any], let author = post["author"] as? String else { return nil }
+        if author.isEmpty { return false }
+        return author == owner && post["permlink"] as? String == permlink ? true : nil
     }
 
     // MARK: Draft
@@ -214,6 +215,7 @@ enum VideoText {
     static var noPicture: String { return Copy.text("vid_no_picture_ios", "This file can't be read as a video. Please pick another one.") }
     static var alreadyPosted: String { return Copy.text("vid_already_posted_ios", "This video is already in an earlier report, so it was taken out of this one. Tap Post again to post without it.") }
     static var cannotCheck: String { return Copy.text("vid_cannot_check_ios", "Could not check if this video is already in another report. Please try again in a moment.") }
+    static var cannotCheckLast: String { return Copy.text("vid_cannot_check_last_ios", "Could not check if your last report went through. Please try again in a moment.") }
     static var loadFailed: String { return Copy.text("vids_list_load_failed", "Could not load your videos. Tap refresh to try again.") }
     static var emptyTitle: String { return Copy.text("vids_empty_title", "Show your workout") }
     static var emptyBody: String { return Copy.text("vids_empty_body", "Add a short clip to today’s report. It plays right inside your post on Hive.") }

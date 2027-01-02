@@ -58,7 +58,9 @@ class PostToSeemitViewModel2: ObservableObject {
     @Published var showSuccessPosting: Bool = false
     @Published var showVideoNotice = false
     private(set) var videoNotice = ""
-    private var isPosting = false
+    /// Shared: going back and opening the screen again mid-post must not send a second report.
+    private static var isPosting = false
+    private static let posted = Notification.Name("ReportPosted")
     @Published var postState: PostState = .none
     var selectedActivitiesString: String {
         selectedActivities.joined(separator: ", ")
@@ -78,6 +80,11 @@ class PostToSeemitViewModel2: ObservableObject {
                 self?.previewContent = value
                 UserDefaults.standard.postContent = value
             }
+            .store(in: &cancellables)
+
+        // The draft is gone once it is posted, on every open report screen.
+        NotificationCenter.default.publisher(for: PostToSeemitViewModel2.posted)
+            .sink { [weak self] _ in self?.getInitialMarkdownContent() }
             .store(in: &cancellables)
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 1, execute: {
@@ -330,7 +337,7 @@ class PostToSeemitViewModel2: ObservableObject {
 
 
     func proceeedPostingWith(json : [String : Any]) {
-        guard !isPosting else { return }
+        guard !PostToSeemitViewModel2.isPosting else { return }
         // Hard 500-step minimum removed by request; the 5,000 "post anyway?"
         // confirmation on the submit button is the only step-count gate now.
         if selectedActivities.isEmpty || selectedActivities.contains("Activity Type") {
@@ -399,16 +406,16 @@ class PostToSeemitViewModel2: ObservableObject {
         let finalJsonObject = activityJson
         let video = attachedVideo
         let day = activityDate
-        isPosting = true
+        PostToSeemitViewModel2.isPosting = true
         showLoader = true
         Task { @MainActor in
             var json = finalJsonObject
-            defer { self.isPosting = false }
+            defer { PostToSeemitViewModel2.isPosting = false }
             // A report whose reply got lost may be on Hive: then it is done, not sent again.
             if let sent = ThreeSpeakVideo.sent, sent.owner == arenaCurrentUser(), sent.sentFor == day {
                 let posted = await ThreeSpeakUploader.isPosted(sent)
-                if posted == true { return self.reportPosted(PostActivityModel(status: "success", permlink: sent.permlink)) }
-                if posted == nil { return self.stop(VideoText.cannotCheck) }
+                if posted == true { return self.reportPosted(PostActivityModel(status: "success", permlink: sent.permlink), day: day) }
+                if posted == nil { return self.stop(VideoText.cannotCheckLast) }
             }
             // The post takes the video's permlink, so a video already in an earlier report would
             // overwrite that report. Only a clear "no such post" lets it in; otherwise nothing is
@@ -423,7 +430,7 @@ class PostToSeemitViewModel2: ObservableObject {
                 ThreeSpeakVideo.sent?.sentFor = day
                 json.merge(video.postFields(title: self.postTitle)) { current, _ in current }
             }
-            await self.postActvityWith(json: json)
+            await self.postActvityWith(json: json, day: day)
         }
     }
 
@@ -435,25 +442,27 @@ class PostToSeemitViewModel2: ObservableObject {
     }
 
     @MainActor
-    func postActvityWith(json : [String : Any]) async {
+    func postActvityWith(json : [String : Any], day: String) async {
         showLoader = true
         let postActivity = await HTTPClient().postActivity(body: json)
         showLoader = false
         switch postActivity {
-        case .success(let activityModel):
-            reportPosted(activityModel)
-        case .failure(let failure):
+        case .success(let activityModel) where activityModel.status == "success":
+            reportPosted(activityModel, day: day)
+        default:
             self.postState = .failure
         }
     }
 
-    private func reportPosted(_ model: PostActivityModel) {
+    private func reportPosted(_ model: PostActivityModel, day: String) {
         showLoader = false
         activityPostModel = model
         ThreeSpeakVideo.saved = nil
-        ThreeSpeakVideo.sent = nil
+        // Another day's or account's report stays remembered.
+        if let sent = ThreeSpeakVideo.sent, sent.owner == arenaCurrentUser(), sent.sentFor == day { ThreeSpeakVideo.sent = nil }
         postState = .success
-        updatePostContent(content: "")
+        UserDefaults.standard.postContent = ""
+        NotificationCenter.default.post(name: PostToSeemitViewModel2.posted, object: nil)
         UserDefaults.standard.set(true, forKey: DhfVotePrompt.justPostedKey)
         if let currentUser = User.current() {
             currentUser.updateUser(steemit_username: currentUser.steemit_username, private_posting_key: "", last_post_date: activityDateToSave)
